@@ -6,23 +6,29 @@
 <meta name="theme-color" content="#101713">
 <title>Gym Tracker</title>
 <style>
-:root{color-scheme:dark;--bg:#101713;--panel:#1a241e;--panel2:#202d23;--line:#2b3a30;--green:#a3e635;--muted:#9baa9e;--text:#f4f7f4;--red:#542d2d}
+:root{color-scheme:dark;--bg:#0c110e;--panel:rgba(22,31,25,.78);--panel2:rgba(32,45,35,.72);--line:rgba(120,150,125,.22);--photo:url("https://images.unsplash.com/photo-1637430308606-86576d8fef3c?fm=jpg&q=60&w=1600&auto=format&fit=crop");--green:#a3e635;--muted:#9baa9e;--text:#f4f7f4;--red:#542d2d}
 [hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;line-height:1.4}
-header{padding:20px 16px 12px;background:#17221a}
+body{margin:0;background:var(--bg);min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;line-height:1.4}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,12,10,.55) 0%,rgba(8,12,10,.86) 38%,rgba(8,12,10,.93) 100%),var(--photo) center 30%/cover no-repeat,#0c110e}
+header{padding:30px 16px 14px;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,0))}
+header h1{text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.card,.lcard,details,.hitem,.stat{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.stat{border:1px solid var(--line)}
+.credit{text-align:center;font-size:11px;color:#7d8f81;margin:26px 0 0}
+.credit a{color:#9baa9e}
 header h1{margin:0;font-size:24px;letter-spacing:.5px}
 header p{color:var(--muted);font-size:13px;margin:4px 0 12px}
 .dot{color:var(--green)}
 .people{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .people::-webkit-scrollbar{display:none}
-.pchip{display:flex;align-items:center;gap:7px;border-radius:99px;padding:7px 13px 7px 8px;background:#223026;border:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap;color:var(--text)}
+.pchip{display:flex;align-items:center;gap:7px;border-radius:99px;padding:7px 13px 7px 8px;background:rgba(34,48,38,.75);backdrop-filter:blur(8px);border:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap;color:var(--text)}
 .pchip i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;color:#14200e;font-weight:800}
 .pchip.on{border-color:var(--green);background:#2a3b1f}
 .pchip.ghost{padding:7px 12px;color:var(--muted)}
-nav{display:flex;gap:6px;padding:10px 12px;position:sticky;top:0;background:var(--bg);z-index:20;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #18221b}
+nav{display:flex;gap:6px;padding:10px 12px;position:sticky;top:0;background:rgba(10,15,12,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:20;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #18221b}
 nav::-webkit-scrollbar{display:none}
-button{border:0;border-radius:10px;padding:11px 14px;background:#2b3a30;color:var(--text);font-weight:650;font-size:14px;font-family:inherit;cursor:pointer}
+button{border:0;border-radius:10px;padding:11px 14px;background:rgba(43,58,48,.88);color:var(--text);font-weight:650;font-size:14px;font-family:inherit;cursor:pointer}
 button:active{transform:scale(.98)}
 button.primary,nav button.active{background:var(--green);color:#14200e}
 button.danger{background:var(--red)}
@@ -39,7 +45,7 @@ h3{font-size:16px;margin:0 0 8px}
 .muted,small{color:var(--muted);font-size:13px}
 .small{font-size:12.5px}
 label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.5px}
-input,select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#101713;color:var(--text);font-size:15px;min-width:0;font-family:inherit}
+input,select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:rgba(10,15,12,.75);color:var(--text);font-size:15px;min-width:0;font-family:inherit}
 input:focus,select:focus{outline:2px solid #4d6b2a;border-color:transparent}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1;min-width:0}
@@ -88,7 +94,7 @@ input:focus,select:focus{outline:2px solid #4d6b2a;border-color:transparent}
 /* sheet */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:none;align-items:flex-end;justify-content:center}
 .sheet.open{display:flex}
-.sheetIn{background:var(--panel);width:100%;max-width:760px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease;border:1px solid var(--line)}
+.sheetIn{background:rgba(20,28,23,.97);width:100%;max-width:760px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease;border:1px solid var(--line)}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .sheetIn .big{width:100%;max-width:420px;display:block;margin:6px auto 10px;aspect-ratio:200/160;background:#111a14;border-radius:14px}
 .sheetTop{display:flex;align-items:center;gap:10px}
@@ -256,6 +262,7 @@ body.sessionOn #timerFab{bottom:calc(76px + env(safe-area-inset-bottom))}
  <div class="card"><h3>Personal records</h3><div id="prList"></div></div>
  <div class="card"><h3>Training statistics</h3><div id="statistics" class="muted"></div></div>
 </section>
+<p class="credit">Background photo by <a href="https://unsplash.com/@livesbro" target="_blank" rel="noopener">Mohamed Fareed</a> on <a href="https://unsplash.com/photos/rbSNsoXk-3A" target="_blank" rel="noopener">Unsplash</a></p>
 </main>
 
 <div class="savebar" id="saveBar" hidden>

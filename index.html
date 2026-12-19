@@ -246,7 +246,8 @@ html[data-theme=light] .platesvg{background:#eef3ef}
 .mbar{margin:6px 0}.mbar .top{display:flex;justify-content:space-between;gap:6px;font-size:12px}.mbar .top span:last-child{color:var(--muted);white-space:nowrap}
 .mbar .track{height:7px;border-radius:9px;background:var(--panel2);overflow:hidden;margin-top:3px}.mbar .track i{display:block;height:100%;border-radius:9px}
 .over{color:#f87171!important}
-.mealtop{display:flex;align-items:center;gap:8px}.medit{padding:4px 8px!important;font-size:13px!important;background:transparent!important;border:0!important}.mealtop h3{margin:0}.mealtop .kc{margin-left:auto;font-weight:800;color:var(--green);white-space:nowrap}
+.mealtop{display:flex;align-items:center;gap:8px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}.grip{color:var(--muted);font-size:14px;letter-spacing:-3px;margin-right:2px}
+.meal{transition:box-shadow .15s}.meal.dragging{box-shadow:0 14px 34px rgba(0,0,0,.35);border-color:var(--green);z-index:5;position:relative}#mealList.reordering .meal:not(.dragging){opacity:.75}.medit{padding:4px 8px!important;font-size:13px!important;background:transparent!important;border:0!important}.mealtop h3{margin:0}.mealtop .kc{margin-left:auto;font-weight:800;color:var(--green);white-space:nowrap}
 .mtags{font-size:12px;color:var(--muted);margin:3px 0 6px}.mtags i{font-style:normal;font-weight:800}
 button.fitem{display:flex;width:100%;align-items:center;gap:8px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 2px;font-weight:600;color:var(--text)}
 .fitem span{display:block;font-size:12px;color:var(--muted);font-weight:400}.fitem b{margin-left:auto;white-space:nowrap}
@@ -348,7 +349,7 @@ html[data-theme=light] button.ph{background:transparent;border:0}
  <div class="quickfood"><button class="primary" id="addAnyBtn">🔍 Add food</button><button id="barcodeBtn">▥ Barcode</button><button id="smartBtn">✍️ Type food</button><button id="labelBtn">📷 Scan label</button><button id="recipeBtn" class="span2">🍲 Recipe builder</button></div>
  <div class="card" id="foodSum"></div>
  <div class="card" id="waterCard"></div>
- <p class="muted small" style="margin:4px 2px">Tap a food to change the amount or move it · ✏️ renames a meal</p>
+ <p class="muted small" style="margin:4px 2px">Tap a food to change or move it · ✏️ renames a meal · long-press a meal title to drag it into a new order</p>
  <div id="mealList"></div>
  <div class="card"><h3>Last 7 days</h3><canvas id="foodChart" style="height:180px"></canvas><p class="muted small" id="foodWeekInfo"></p></div>
  <p class="muted small" style="text-align:center">Nutrition values are typical averages — check the package for exact numbers.</p>
@@ -1674,7 +1675,26 @@ function shareCard(entries,prs,dur){
 
 /* ================= nutrition / calorie tracker ================= */
 const MEALS=[["breakfast","🍳 Breakfast"],["pre","⚡ Pre-workout"],["post","💪 Post-workout"],["snacks","🍎 Snacks"],["lunch","🍛 Lunch"],["dinner","🍲 Dinner"]];
-const MEAL_DEF=MEALS.map(x=>x[1]);function applyMealNames(){const n=db.settings.mealNames||{};MEALS.forEach((x,i)=>x[1]=n[x[0]]||MEAL_DEF[i])}
+const MEAL_DEF=Object.fromEntries(MEALS.map(x=>[x[0],x[1]])),MEAL_KEYS=MEALS.map(x=>x[0]);
+function applyMealNames(){const n=db.settings.mealNames||{};MEALS.forEach(x=>x[1]=n[x[0]]||MEAL_DEF[x[0]]);applyMealOrder()}
+function applyMealOrder(){const o=db.settings.mealOrder||MEAL_KEYS,ix=k=>{const i=o.indexOf(k);return i<0?99+MEAL_KEYS.indexOf(k):i};MEALS.sort((a,b)=>ix(a[0])-ix(b[0]))}
+let suppressMealClick=false;
+function enableMealDrag(){const L=$("mealList");
+ L.querySelectorAll(".meal").forEach(card=>{const head=card.querySelector(".mealtop");let t=null,sx=0,sy=0,drag=false,grab=0,fy=0,raf=0;
+  const place=()=>{const r=card.getBoundingClientRect(),lr=L.getBoundingClientRect(),vt=clamp(fy-grab,lr.top-8,Math.max(lr.top-8,lr.bottom-r.height+8)),prev=card.previousElementSibling,next=card.nextElementSibling;
+   if(prev&&prev.classList.contains("meal")){const pr=prev.getBoundingClientRect();if(vt<pr.top+pr.height/2){L.insertBefore(card,prev)}}
+   if(next&&next.classList.contains("meal")){const nr=next.getBoundingClientRect();if(vt+r.height>nr.top+nr.height/2){L.insertBefore(card,next.nextSibling)}}
+   card.style.transform=`translateY(${vt-card.getBoundingClientRect().top+(parseFloat((card.style.transform.match(/translateY\((-?[\d.]+)px/)||[0,0])[1])||0)}px) scale(1.03)`};
+  const loop=()=>{if(!drag)return;if(fy<110)window.scrollBy(0,-10);else if(fy>innerHeight-110)window.scrollBy(0,10);place();raf=requestAnimationFrame(loop)};
+  const start=(x,y)=>{sx=x;sy=y;fy=y;clearTimeout(t);t=setTimeout(()=>{drag=true;grab=fy-card.getBoundingClientRect().top;card.classList.add("dragging");L.classList.add("reordering");if(navigator.vibrate)navigator.vibrate(30);raf=requestAnimationFrame(loop)},450)};
+  const move=(x,y,e)=>{fy=y;if(!drag){if(Math.hypot(x-sx,y-sy)>10)clearTimeout(t);return}if(e.cancelable)e.preventDefault()};
+  const end=()=>{clearTimeout(t);if(!drag)return;drag=false;cancelAnimationFrame(raf);card.style.transform="";card.classList.remove("dragging");L.classList.remove("reordering");
+   db.settings.mealOrder=[...L.querySelectorAll(".meal")].map(c=>c.dataset.meal);applyMealOrder();saveDB();suppressMealClick=true;setTimeout(()=>suppressMealClick=false,350);toast("Meal order saved ✓")};
+  head.addEventListener("touchstart",e=>start(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+  head.addEventListener("touchmove",e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
+  head.addEventListener("touchend",end);head.addEventListener("touchcancel",end);
+  head.addEventListener("mousedown",e=>{if(e.button)return;start(e.clientX,e.clientY);const mm=ev=>move(ev.clientX,ev.clientY,ev),mu=()=>{end();clearTimeout(t);removeEventListener("mousemove",mm);removeEventListener("mouseup",mu)};addEventListener("mousemove",mm);addEventListener("mouseup",mu)});
+  head.addEventListener("contextmenu",e=>e.preventDefault())})}
 const MEAL_TIP={pre:"1–2 h before training: easy carbs + a little protein (e.g. banana + yogurt, oats, toast with honey).",post:"Within ~2 h after training: 20–40 g protein + carbs (e.g. whey + banana, chicken + rice, skyr + oats)."};
 const NUTR=[["p","Protein","#38bdf8"],["c","Carbs","#fbbf24"],["f","Fat","#f472b6"],["fi","Fiber","#84cc16"]];
 const FOODS=[];
@@ -1748,7 +1768,7 @@ function renderFood(){
  $("tgBtn").onclick=()=>openTargets(pid);
  const yk=shiftKey(foodDate,-1);
  $("mealList").innerHTML=MEALS.map(([m,label])=>{const I=L.filter(x=>x.meal===m),s=sumN(I),hasY=foodOf(pid,yk).some(x=>x.meal===m);
-  return`<div class="card meal"><div class="mealtop"><h3>${esc(label)}</h3><button class="small medit" data-medit="${m}" aria-label="Rename or move">✏️</button><span class="kc">${fmt(s.kcal)} kcal</span></div>
+  return`<div class="card meal" data-meal="${m}"><div class="mealtop"><span class="grip" aria-hidden="true">⋮⋮</span><h3>${esc(label)}</h3><button class="small medit" data-medit="${m}" aria-label="Rename or move">✏️</button><span class="kc">${fmt(s.kcal)} kcal</span></div>
   <div class="mtags">${NUTR.map(([k,n,col])=>`<span><i style="color:${col}">${k==="fi"?"Fi":n[0]}</i> ${r1(s[k])} g</span>`).join(" · ")}</div>
   ${MEAL_TIP[m]&&!I.length?`<p class="muted small">💡 ${MEAL_TIP[m]}</p>`:""}
   ${I.map(x=>`<button class="fitem" data-fid="${x.id}"><div>${esc(x.name)}<span>${amountText(x)} · P ${r1(x.p)} · C ${r1(x.c)} · F ${r1(x.f)} · Fi ${r1(x.fi)}</span></div><b>${nf(x.kcal)}</b></button>`).join("")}
@@ -1757,7 +1777,8 @@ function renderFood(){
  ML.querySelectorAll("[data-addm]").forEach(b=>b.onclick=()=>openFoodAdd(b.dataset.addm));
  ML.querySelectorAll("[data-copym]").forEach(b=>b.onclick=()=>{foodOf(pid,yk).filter(x=>x.meal===b.dataset.copym).forEach(x=>db.food.push({...x,id:uid(),date:foodDate}));saveDB();renderFood();toast("Copied from yesterday ✓")});
  ML.querySelectorAll("[data-fid]").forEach(b=>b.onclick=()=>editFood(b.dataset.fid));
- ML.querySelectorAll("[data-medit]").forEach(b=>b.onclick=()=>editMeal(b.dataset.medit));
+ ML.querySelectorAll("[data-medit]").forEach(b=>b.onclick=()=>{if(!suppressMealClick)editMeal(b.dataset.medit)});
+ enableMealDrag();
  renderWater();
  drawFoodWeek(pid,T);
 }
@@ -1838,13 +1859,16 @@ function editFood(id){
  $("efSave").onclick=()=>{apply();saveDB();closeSheet();renderFood()};
 }
 function editMeal(m){
- const i=MEALS.findIndex(x=>x[0]===m),cur=MEALS[i][1],pid=db.active,items=foodOf(pid,foodDate).filter(x=>x.meal===m);
+ const i=MEALS.findIndex(x=>x[0]===m),cur=MEALS[i][1],pid=db.active,items=foodOf(pid,foodDate).filter(x=>x.meal===m),def=MEAL_DEF[m];
  openSheet(`<div class="sheetTop"><h2>✏️ ${esc(cur)}</h2><button class="small" data-close>✕</button></div>
  <label>Rename this meal</label><div class="row"><input id="mnName" value="${esc(cur)}" maxlength="30"><button class="primary grow0" id="mnSave">Save</button></div>
- <div class="actions"><button class="small" id="mnReset">↺ Back to “${esc(MEAL_DEF[i])}”</button></div>
+ <div class="actions"><button class="small" id="mnReset">↺ Back to “${esc(def)}”</button></div>
+ <label>Order</label><div class="actions" style="margin-top:0"><button class="small" id="mnUp" ${i?"":"disabled"}>↑ Move up</button><button class="small" id="mnDown" ${i<MEALS.length-1?"":"disabled"}>↓ Move down</button></div>
+ <p class="muted small">Or long-press a meal title in the list and drag it.</p>
  <p class="muted small">Tip: you can add an emoji, e.g. “🥗 Lunch 2”. The name changes for every day and every person.</p>
  ${items.length?`<label>Move all ${items.length} food${items.length===1?"":"s"} from this meal to</label><div class="chips">${MEALS.filter(x=>x[0]!==m).map(([k,l])=>`<button class="chip" data-mvall="${k}">${esc(l)}</button>`).join("")}</div>`:""}`);
- const set=v=>{db.settings.mealNames=db.settings.mealNames||{};if(v&&v!==MEAL_DEF[i])db.settings.mealNames[m]=v;else delete db.settings.mealNames[m];applyMealNames();saveDB();closeSheet();renderFood()};
+ const set=v=>{db.settings.mealNames=db.settings.mealNames||{};if(v&&v!==def)db.settings.mealNames[m]=v;else delete db.settings.mealNames[m];applyMealNames();saveDB();closeSheet();renderFood()};
+ const mv=d=>{const o=MEALS.map(x=>x[0]),j=i+d;[o[i],o[j]]=[o[j],o[i]];db.settings.mealOrder=o;applyMealOrder();saveDB();renderFood();editMeal(m)};$("mnUp").onclick=()=>mv(-1);$("mnDown").onclick=()=>mv(1);
  $("mnSave").onclick=()=>set($("mnName").value.trim());$("mnReset").onclick=()=>set("");
  $("sheetIn").querySelectorAll("[data-mvall]").forEach(b=>b.onclick=()=>{items.forEach(x=>x.meal=b.dataset.mvall);saveDB();closeSheet();renderFood();toast(`Moved ${items.length} food${items.length===1?"":"s"} to ${MEALS.find(q=>q[0]===b.dataset.mvall)[1]} ✓`)});
 }

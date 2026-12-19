@@ -1382,7 +1382,11 @@ function drawChart(list,cid,fit){
  list.forEach(s=>{x.strokeStyle=s.c;x.fillStyle=s.c;x.lineWidth=2.5;x.beginPath();s.d.forEach((p,i)=>i?x.lineTo(X(p.t),Y(p.v)):x.moveTo(X(p.t),Y(p.v)));x.stroke();s.d.forEach(p=>{x.beginPath();x.arc(X(p.t),Y(p.v),4,0,7);x.fill()});x.lineWidth=1});
 }
 ["progPerson","progCompare","chartExercise","chartMetric"].forEach(id=>$(id).onchange=renderProgress);
-window.addEventListener("resize",()=>{if($("progress").classList.contains("show"))renderProgress()});
+/* Redraw charts only when the screen WIDTH changes (rotation) — the keyboard opening only changes height — and never while typing. */
+let lastW=window.innerWidth;
+window.addEventListener("resize",()=>{if(window.innerWidth===lastW)return;lastW=window.innerWidth;
+ const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;
+ if($("progress").classList.contains("show"))renderProgress()});
 
 /* ================= stats tiles ================= */
 function renderProgressExtras(){const pid=$("progPerson").value&&db.people.some(p=>p.id===$("progPerson").value)?$("progPerson").value:db.active;renderMuscleMap(pid);renderBoard();renderBody(pid)}

@@ -253,6 +253,13 @@ button.fitem{display:flex;width:100%;align-items:center;gap:8px;text-align:left;
 @media(max-width:380px){.fsum{flex-direction:column;align-items:stretch}.ring2{margin:auto}}
 html[data-theme=light] .mealtop .kc{color:#4d7c0f}
 html[data-theme=light] button.fitem{background:transparent;border:0;border-bottom:1px solid var(--line)}
+
+.calcbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.calcbtns button{padding:13px 4px;font-size:14px}
+.bigres{text-align:center;margin:14px 0 6px}.bigres b{display:block;font-size:44px;color:var(--green);line-height:1.1}.bigres span{font-weight:700}
+.gauge{position:relative;margin:10px 0 4px}.gz{display:flex;height:12px;border-radius:9px;overflow:hidden}.gz i{display:block}
+.gp{position:absolute;top:-5px;width:4px;height:22px;margin-left:-2px;background:var(--text);border-radius:3px;box-shadow:0 0 0 2px var(--bg)}
+.gl{display:flex;font-size:10.5px;color:var(--muted);text-align:center}.gl span{overflow:hidden;white-space:nowrap}
+html[data-theme=light] .bigres b{color:#4d7c0f}
 </style>
 </head>
 <body>
@@ -369,6 +376,7 @@ html[data-theme=light] button.fitem{background:transparent;border:0;border-botto
  <div class="row" style="margin:4px 0 2px"><label style="margin:0;flex:0 0 auto">Showing</label><select id="progPerson"></select></div>
  <div class="card" id="mmCard"></div>
  <div class="card" id="lbCard"></div>
+ <div class="card" id="calcCard"></div>
  <div class="card" id="bodyCard"></div>
  <div class="card">
   <h3>Strength progress</h3>
@@ -1417,7 +1425,7 @@ window.addEventListener("resize",()=>{if(window.innerWidth===lastW)return;lastW=
  if($("progress").classList.contains("show"))renderProgress();if($("food").classList.contains("show"))renderFood()});
 
 /* ================= stats tiles ================= */
-function renderProgressExtras(){const pid=$("progPerson").value&&db.people.some(p=>p.id===$("progPerson").value)?$("progPerson").value:db.active;renderMuscleMap(pid);renderBoard();renderBody(pid)}
+function renderProgressExtras(){const pid=$("progPerson").value&&db.people.some(p=>p.id===$("progPerson").value)?$("progPerson").value:db.active;renderMuscleMap(pid);renderBoard();renderCalcCard(pid);renderBody(pid)}
 function renderStats(){
  renderWeek();
  const H=histOf(db.active),now=new Date(),wk=weekKey(now),thisWeek=H.filter(w=>weekKey(w.date)===wk).length;
@@ -1545,7 +1553,7 @@ function renderBoard(){
 }
 
 /* ================= body weight & measurements ================= */
-const BODYF=[["weight","Weight","kg"],["fat","Body fat","%"],["waist","Waist","cm"],["chest","Chest","cm"],["arm","Arm","cm"],["thigh","Thigh","cm"]];
+const BODYF=[["weight","Weight","kg"],["fat","Body fat","%"],["waist","Waist","cm"],["neck","Neck","cm"],["hip","Hip","cm"],["chest","Chest","cm"],["arm","Arm","cm"],["thigh","Thigh","cm"]];
 let bodyMetric="weight";
 function renderBody(pid){
  const L=db.body.filter(b=>b.pid===pid).sort((a,b)=>new Date(a.date)-new Date(b.date)),p=person(pid);
@@ -1807,6 +1815,70 @@ function openTargets(pid){
 
 $("fdPrev").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),-1);renderFood()};
 $("fdNext").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),1);renderFood()};
+/* ================= calculators: BMI, calories, body fat ================= */
+function profileOf(pid){const p=person(pid),c=p.calc||{},bw=(db.body.filter(b=>b.pid===pid&&b.weight).sort((a,b)=>new Date(b.date)-new Date(a.date))[0]||{}).weight;return{s:c.s||"m",a:c.a||"",h:c.h||"",w:bw||c.w||"",act:c.act||"1.55",g:c.g||"keep"}}
+function saveProfile(pid,o){const p=person(pid);p.calc={...(p.calc||{}),...o};saveDB()}
+const profFields=(P,ids)=>`<div class="bgrid">${ids.includes("s")?`<div><label>Sex</label><select id="kS"><option value="m" ${P.s==="m"?"selected":""}>Male</option><option value="f" ${P.s==="f"?"selected":""}>Female</option></select></div>`:""}
+ ${ids.includes("a")?`<div><label>Age</label><input id="kA" type="number" inputmode="numeric" value="${P.a}"></div>`:""}
+ <div><label>Height (cm)</label><input id="kH" type="number" inputmode="decimal" value="${P.h}"></div><div><label>Weight (kg)</label><input id="kW" type="number" inputmode="decimal" value="${P.w}"></div></div>`;
+function gauge(val,min,max,zones,label){const pos=Math.max(0,Math.min(100,(val-min)/(max-min)*100));
+ return`<div class="gauge"><div class="gz">${zones.map(z=>`<i style="flex:${z[1]-z[0]};background:${z[2]}"></i>`).join("")}</div><div class="gp" style="left:${pos}%"></div></div>
+ <div class="gl">${zones.map(z=>`<span style="flex:${z[1]-z[0]}">${z[3]}</span>`).join("")}</div>`}
+const BMIZ=[[14,18.5,"#38bdf8","Under"],[18.5,25,"#84cc16","Normal"],[25,30,"#fbbf24","Over"],[30,40,"#f87171","Obese"]];
+const bmiCat=b=>b<18.5?"Underweight":b<25?"Normal weight":b<30?"Overweight":"Obesity";
+function openBMI(pid){const P=profileOf(pid);
+ openSheet(`<div class="sheetTop"><h2>BMI calculator — ${esc(person(pid).name)}</h2><button class="small" data-close>✕</button></div>${profFields(P,[])}<div id="kOut"></div>
+ <p class="muted small">BMI = weight ÷ height². It's a quick screening number for adults: it doesn't tell muscle from fat, so muscular people often score “overweight”. Use body fat % for a better picture.</p>`);
+ const calc=()=>{const h=+$("kH").value,w=+$("kW").value;if(!(h>100&&w>25)){$("kOut").innerHTML=`<p class="muted">Enter height and weight.</p>`;return}
+  const b=w/((h/100)**2),lo=18.5*(h/100)**2,hi=24.9*(h/100)**2;saveProfile(pid,{h,w});
+  $("kOut").innerHTML=`<div class="bigres"><b>${b.toFixed(1)}</b><span>${bmiCat(b)}</span></div>${gauge(b,14,40,BMIZ)}
+  <p class="small">Healthy BMI range for ${h} cm: <b>${lo.toFixed(1)}–${hi.toFixed(1)} kg</b>.</p>`};
+ $("kH").oninput=calc;$("kW").oninput=calc;calc();
+}
+function macroSplit(kcal,w,goal){const pr=Math.round(w*(goal==="lose"?2:1.8)),fat=Math.round(kcal*.27/9);return{kcal,p:pr,c:Math.max(0,Math.round((kcal-pr*4-fat*9)/4)),f:fat,fi:Math.round(kcal/1000*14)}}
+function openCalories(pid){const P=profileOf(pid);
+ openSheet(`<div class="sheetTop"><h2>Calorie calculator — ${esc(person(pid).name)}</h2><button class="small" data-close>✕</button></div>${profFields(P,["s","a"])}
+ <label>Activity</label><select id="kAct"><option value="1.2">Mostly sitting, little exercise</option><option value="1.375">Light: training 1–3×/week</option><option value="1.55">Moderate: training 3–5×/week</option><option value="1.725">Very active: hard training 6–7×/week or physical job</option><option value="1.9">Extremely active</option></select>
+ <div id="kOut"></div><p class="muted small">Estimate (Mifflin–St Jeor). Your real needs can differ by ±10% — check your weight trend after 2–3 weeks and adjust.</p>`);
+ $("kAct").value=P.act;
+ const calc=()=>{const s=$("kS").value,a=+$("kA").value,h=+$("kH").value,w=+$("kW").value,act=+$("kAct").value;
+  if(!(a>12&&h>100&&w>25)){$("kOut").innerHTML=`<p class="muted">Enter age, height and weight.</p>`;return}
+  saveProfile(pid,{s,a,h,w,act:String(act)});const bmr=10*w+6.25*h-5*a+(s==="m"?5:-161),tdee=bmr*act,floor=s==="m"?1500:1200;
+  const rows=[["lose","Lose fat (~0.5 kg/week)",tdee-500],["lose","Lose slowly (~0.25 kg/week)",tdee-250],["keep","Maintain weight",tdee],["gain","Lean muscle gain",tdee+300]].map(r=>[r[0],r[1],Math.max(floor,Math.round(r[2]/10)*10)]);
+  $("kOut").innerHTML=`<div class="stats" style="margin-top:12px"><div class="stat"><strong>${fmt(bmr)}</strong><span>BMR — calories at complete rest</span></div><div class="stat"><strong>${fmt(tdee)}</strong><span>Maintenance per day</span></div></div>
+  <table style="margin-top:10px">${rows.map((r,i)=>`<tr><td>${r[1]}<br><small>${(()=>{const m=macroSplit(r[2],w,r[0]);return`P ${m.p} g · C ${m.c} g · F ${m.f} g · Fiber ${m.fi} g`})()}</small></td><td>${fmt(r[2])} kcal<br><button class="small" data-use="${i}">Use</button></td></tr>`).join("")}</table>`;
+  $("kOut").querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.use];person(pid).targets=macroSplit(r[2],w,r[0]);saveProfile(pid,{g:r[0]});closeSheet();toast("Saved as daily food targets 🎯");if($("food").classList.contains("show"))renderFood()})};
+ ["kS","kA","kH","kW","kAct"].forEach(id=>$(id).oninput=calc);$("kS").onchange=calc;$("kAct").onchange=calc;calc();
+}
+const BFZ={m:[[2,6,"#38bdf8","Essential"],[6,14,"#2dd4bf","Athletic"],[14,18,"#84cc16","Fitness"],[18,25,"#fbbf24","Average"],[25,40,"#f87171","High"]],
+ f:[[10,14,"#38bdf8","Essential"],[14,21,"#2dd4bf","Athletic"],[21,25,"#84cc16","Fitness"],[25,32,"#fbbf24","Average"],[32,45,"#f87171","High"]]};
+function navyBF(s,h,neck,waist,hip){if(s==="m"){if(waist<=neck)return null;return 495/(1.0324-0.19077*Math.log10(waist-neck)+0.15456*Math.log10(h))-450}
+ if(waist+hip<=neck)return null;return 495/(1.29579-0.35004*Math.log10(waist+hip-neck)+0.22100*Math.log10(h))-450}
+function openBodyFat(pid){const P=profileOf(pid),last=db.body.filter(b=>b.pid===pid).sort((a,b)=>new Date(b.date)-new Date(a.date)),lv=k=>(last.find(b=>b[k])||{})[k]||"";
+ openSheet(`<div class="sheetTop"><h2>Body fat calculator — ${esc(person(pid).name)}</h2><button class="small" data-close>✕</button></div>
+ ${profFields(P,["s"])}<div class="bgrid"><div><label>Neck (cm)</label><input id="kN" type="number" inputmode="decimal" value="${lv("neck")}"></div><div><label>Waist (cm)</label><input id="kWa" type="number" inputmode="decimal" value="${lv("waist")}"></div>
+ <div id="hipBox"><label>Hip (cm)</label><input id="kHi" type="number" inputmode="decimal" value="${lv("hip")}"></div></div>
+ <details style="margin:10px 0"><summary>📏 How to measure</summary><div><ul><li><b>Neck:</b> just below the Adam's apple, tape sloping slightly down to the front.</li><li><b>Waist:</b> men — at the belly button; women — at the narrowest point. Relaxed, after breathing out.</li><li><b>Hip</b> (women): around the widest part of the bum.</li><li>Measure in the morning, tape snug but not squeezing.</li></ul></div></details>
+ <div id="kOut"></div><p class="muted small">US Navy tape method — usually within about ±3–4% of lab tests. Track the trend over time rather than one number.</p>`);
+ const calc=()=>{const s=$("kS").value;$("hipBox").style.display=s==="f"?"":"none";const h=+$("kH").value,w=+$("kW").value,n=+$("kN").value,wa=+$("kWa").value,hi=+$("kHi").value;
+  if(!(h>100&&n>15&&wa>40&&(s==="m"||hi>50))){$("kOut").innerHTML=`<p class="muted">Enter height, neck, waist${s==="f"?" and hip":""}.</p>`;return}
+  const bf=navyBF(s,h,n,wa,hi);if(bf==null||!isFinite(bf)||bf<2||bf>60){$("kOut").innerHTML=`<p class="muted">Those measurements don't look right — please re-check them.</p>`;return}
+  saveProfile(pid,{s,h,w:w||P.w});const Z=BFZ[s],cat=(Z.find(z=>bf>=z[0]&&bf<z[1])||(bf<Z[0][0]?Z[0]:Z[Z.length-1]))[3];
+  $("kOut").innerHTML=`<div class="bigres"><b>${bf.toFixed(1)}%</b><span>${cat}</span></div>${gauge(bf,Z[0][0],Z[Z.length-1][1],Z)}
+  ${w>25?`<div class="stats"><div class="stat"><strong>${(w*bf/100).toFixed(1)} kg</strong><span>Fat mass</span></div><div class="stat"><strong>${(w*(1-bf/100)).toFixed(1)} kg</strong><span>Lean mass (muscle, bone, water)</span></div></div>`:""}
+  <div class="actions"><button class="primary" id="kSave">Save to body log</button></div>`;
+  $("kSave").onclick=()=>{const e={id:uid(),pid,date:new Date().toISOString(),fat:Math.round(bf*10)/10,neck:n,waist:wa};if(s==="f")e.hip=hi;if(w>25)e.weight=w;db.body.push(e);saveDB();closeSheet();if($("progress").classList.contains("show"))renderProgress();toast("Body fat saved ✓")}};
+ ["kS","kH","kW","kN","kWa","kHi"].forEach(id=>$(id).oninput=calc);$("kS").onchange=calc;calc();
+}
+function renderCalcCard(pid){
+ const P=profileOf(pid),L=db.body.filter(b=>b.pid===pid).sort((a,b)=>new Date(b.date)-new Date(a.date)),bf=(L.find(b=>b.fat)||{}).fat,w=P.w,h=+P.h;
+ const bmi=w&&h>100?w/((h/100)**2):null;
+ $("calcCard").innerHTML=`<h3>🧮 Calculators</h3>
+ <div class="stats"><div class="stat"><strong>${bmi?bmi.toFixed(1):"—"}</strong><span>BMI${bmi?" · "+bmiCat(bmi):""}</span></div><div class="stat"><strong>${bf?bf+"%":"—"}</strong><span>Body fat${bf?"":" — not measured yet"}</span></div></div>
+ <div class="calcbtns"><button data-calc="bmi">⚖️ BMI</button><button data-calc="kcal">🔥 Calories</button><button data-calc="bf">📏 Body fat</button></div>`;
+ $("calcCard").querySelectorAll("[data-calc]").forEach(b=>b.onclick=()=>({bmi:openBMI,kcal:openCalories,bf:openBodyFat})[b.dataset.calc](pid));
+}
+
 /* ================= tabs & init ================= */
 function showTab(id){
  document.querySelectorAll("main section").forEach(s=>s.classList.toggle("show",s.id===id));

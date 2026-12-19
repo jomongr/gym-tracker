@@ -263,7 +263,8 @@ html[data-theme=light] .bigres b{color:#4d7c0f}
 
 textarea{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:rgba(10,15,12,.75);color:var(--text);font-size:15px;font-family:inherit;resize:vertical}
 html[data-theme=light] textarea{background:rgba(255,255,255,.92)}
-.quickfood{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.quickfood button{padding:13px 6px}
+.quickfood{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.quickfood button{font-size:13.5px}
+.mealpick{margin:6px 0 2px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.mealpick select{font-weight:700}.quickfood button{padding:13px 6px}
 .sarow{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--panel2)}.sarow.bad{border-color:#f87171}
 .sainfo{margin:6px 0 2px}
 .btnlike{display:inline-flex;align-items:center;justify-content:center;flex:1;border-radius:10px;padding:11px 14px;background:rgba(43,58,48,.88);color:var(--text);font-weight:650;font-size:14px;text-transform:none;letter-spacing:0;margin:0;cursor:pointer}
@@ -331,7 +332,7 @@ html[data-theme=light] .btnlike{background:#fff;border:1px solid var(--line)}htm
 <!-- FOOD -->
 <section id="food">
  <div class="daybar"><button class="small" id="fdPrev">‹</button><h2 id="foodDay">Today</h2><button class="small" id="fdNext">›</button></div>
- <div class="quickfood"><button class="primary" id="smartBtn">✍️ Type your food</button><button id="labelBtn">📷 Scan a label</button></div>
+ <div class="quickfood"><button class="primary" id="addAnyBtn">🔍 Add food</button><button id="smartBtn">✍️ Type food</button><button id="labelBtn">📷 Scan label</button></div>
  <div class="card" id="foodSum"></div>
  <div id="mealList"></div>
  <div class="card"><h3>Last 7 days</h3><canvas id="foodChart" style="height:180px"></canvas><p class="muted small" id="foodWeekInfo"></p></div>
@@ -1746,8 +1747,9 @@ function mkItem(pid,meal,food,g){const k=g/100;return{id:uid(),pid,date:foodDate
 function recentFoods(pid){const seen=new Set(),out=[];db.food.filter(x=>x.pid===pid&&x.per).slice().reverse().forEach(x=>{if(!seen.has(x.name)&&out.length<10){seen.add(x.name);out.push({n:x.name,...x.per,sl:x.sl,sg:x.sv})}});return out}
 const foodRow=(fd,i)=>`<button class="pick" data-fi="${i}"><div style="flex:1">${esc(fd.n)}<span>${fd.sg?`${fd.sl} (${fd.sg} g): ${nf(fd.kcal*fd.sg/100)} kcal · P ${r1(fd.p*fd.sg/100)} g`:`100 g: ${nf(fd.kcal)} kcal · P ${r1(fd.p)} g`}</span></div><b style="color:var(--muted);font-size:18px">+</b></button>`;
 function openFoodAdd(meal){
- const pid=db.active,mname=MEALS.find(m=>m[0]===meal)[1];let tab="search";
- openSheet(`<div class="sheetTop"><h2>Add to ${mname}</h2><button class="small" data-close>✕</button></div>
+ meal=meal||guessMeal();const pid=db.active;let tab="search";
+ openSheet(`<div class="sheetTop"><h2>Add food</h2><button class="small" data-close>✕</button></div>
+ <div class="row mealpick"><label style="margin:0;flex:0 0 auto">Add to</label><select id="faMeal">${MEALS.map(([m,l])=>`<option value="${m}" ${m===meal?"selected":""}>${l}</option>`).join("")}</select></div>
  <div class="chips" id="faTabs" style="margin:8px 0"></div><div id="faBody"></div>`);
  const tabs=()=>{$("faTabs").innerHTML=[["search","🔍 Search"],["type","✍️ Type"],["label","📷 Label"],["mine","⭐ My foods"],["quick","⚡ Quick add"]].map(([k,l])=>`<button class="chip ${k===tab?"on":""}" data-t="${k}">${l}</button>`).join("");
   $("faTabs").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(b.dataset.t==="type"){closeSheet();setTimeout(()=>openSmartAdd(meal),60);return}if(b.dataset.t==="label"){closeSheet();setTimeout(()=>openLabel("",f=>{setTimeout(()=>{openFoodAdd(meal);tab="search";},80)}),60);return}tab=b.dataset.t;tabs();body()})};
@@ -1787,6 +1789,7 @@ function openFoodAdd(meal){
    $("qaAdd").onclick=()=>{const v=id=>parseFloat($(id).value)||0,it={id:uid(),pid,date:foodDate,meal,name:$("qaN").value.trim()||"Quick add",g:0,per:null,kcal:v("qaK"),p:v("qaP"),c:v("qaC"),f:v("qaF"),fi:v("qaFi")};
     if(!it.kcal&&!it.p&&!it.c&&!it.f){toast("Enter at least calories");return}if(!it.kcal)it.kcal=it.p*4+it.c*4+it.f*9;db.food.push(it);saveDB();closeSheet();renderFood();toast("Added ✓")};
   }};
+ $("faMeal").onchange=e=>{meal=e.target.value};
  tabs();body();
 }
 function editFood(id){
@@ -1824,7 +1827,7 @@ function openTargets(pid){
  $("tSave").onclick=()=>{const v=id=>Math.max(0,parseFloat($(id).value)||0);p.targets={kcal:v("tK")||2000,p:v("tP"),c:v("tC"),f:v("tF"),fi:v("tFi")};saveDB();closeSheet();renderFood();toast("Targets saved 🎯")};
 }
 
-$("smartBtn").onclick=()=>openSmartAdd();$("labelBtn").onclick=()=>openLabel();
+$("addAnyBtn").onclick=()=>openFoodAdd();$("smartBtn").onclick=()=>openSmartAdd();$("labelBtn").onclick=()=>openLabel();
 $("fdPrev").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),-1);renderFood()};
 $("fdNext").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),1);renderFood()};
 /* ================= calculators: BMI, calories, body fat ================= */
@@ -1999,7 +2002,9 @@ function openLabel(prefName,onSaved){
  <div><label>Calories (kcal)</label><input id="lbK" type="number" inputmode="decimal"></div><div><label>Protein (g)</label><input id="lbP" type="number" inputmode="decimal"></div>
  <div><label>Carbs (g)</label><input id="lbC" type="number" inputmode="decimal"></div><div><label>Fat (g)</label><input id="lbF" type="number" inputmode="decimal"></div>
  <div><label>Fiber (g)</label><input id="lbFi" type="number" inputmode="decimal"></div></div>
- <p class="small" id="lbChk"></p><div class="actions"><button class="primary" id="lbSave">💾 Save food for future</button></div>`);
+ <p class="small" id="lbChk"></p>
+ ${onSaved?"":`<div class="mealpick" style="display:block"><label style="margin:0 0 6px">Also add it to a meal now?</label><div class="row"><select id="lbMeal"><option value="">— Only save, don't add —</option>${MEALS.map(([m,l])=>`<option value="${m}" ${m===guessMeal()?"selected":""}>${l}</option>`).join("")}</select><input id="lbAmt" class="grow0" style="width:90px" type="number" inputmode="decimal" placeholder="1 serv."><span class="grow0 muted small">g</span></div></div>`}
+ <div class="actions"><button class="primary" id="lbSave">💾 Save food</button></div>`);
  let per="100";const setPer=v=>{per=v;$("lbPer").querySelectorAll("[data-per]").forEach(b=>b.classList.toggle("on",b.dataset.per===v))};
  $("lbPer").querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>setPer(b.dataset.per));
  const fill=o=>{const set=(id,v)=>{if(v!=null&&isFinite(v))$(id).value=r1(v)};set("lbK",o.kcal);set("lbP",o.p);set("lbC",o.c);set("lbF",o.f);set("lbFi",o.fi);if(o.sg)$("lbSg").value=o.sg;setPer(o.per);
@@ -2014,7 +2019,9 @@ function openLabel(prefName,onSaved){
  $("lbSave").onclick=()=>{const n=$("lbN").value.trim();if(!n){toast("Give the food a name");$("lbN").focus();return}
   const v=id=>parseFloat($(id).value)||0,sg=v("lbSg")||100,k=per==="100"?1:100/sg;if(!v("lbK")&&!v("lbP")&&!v("lbC")&&!v("lbF")){toast("Enter at least the calories");return}
   const f={n:n.slice(0,50),sl:$("lbSl").value.trim()||"1 serving",sg,kcal:v("lbK")*k,p:v("lbP")*k,c:v("lbC")*k,f:v("lbF")*k,fi:v("lbFi")*k,cat:"My food"};
-  const i=db.foods.findIndex(x=>x.n.toLowerCase()===f.n.toLowerCase());if(i>=0)db.foods[i]=f;else db.foods.push(f);saveDB();closeSheet();toast(`“${f.n}” saved ⭐ — find it in search`);
+  const i=db.foods.findIndex(x=>x.n.toLowerCase()===f.n.toLowerCase());if(i>=0)db.foods[i]=f;else db.foods.push(f);
+  const lm=$("lbMeal")&&$("lbMeal").value;if(lm){if(!foodDate)foodDate=dkey(new Date());db.food.push(mkItem(db.active,lm,f,parseFloat($("lbAmt").value)||f.sg))}
+  saveDB();closeSheet();toast(lm?`“${f.n}” saved ⭐ and added to ${MEALS.find(m=>m[0]===lm)[1]}`:`“${f.n}” saved ⭐ — find it in search`);
   if(onSaved)onSaved(f);else if($("food").classList.contains("show"))renderFood()};
 }
 

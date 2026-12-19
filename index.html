@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101713">
+<script>
+/* Phone forced into "Desktop site" mode? Scale the app back to phone size. */
+(function(){try{var touch=("ontouchstart"in window)||navigator.maxTouchPoints>0,sw=Math.min(screen.width,screen.height),iw=window.innerWidth;
+ if(touch&&sw<760&&iw>sw*1.25){document.documentElement.style.zoom=(iw/screen.width).toFixed(3);document.documentElement.dataset.desk="1"}}catch(e){}})();
+</script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("gymTheme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <title>Gym Tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1401,6 +1406,10 @@ if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("installBtn").hidden=false});
 $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;$("installBtn").hidden=true;if(r.outcome==="accepted")toast("Installing Gym Tracker 📲")};
 window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;toast("Gym Tracker installed ✓ — find it on your home screen")});
+if(document.documentElement.dataset.desk&&!localStorage.getItem("deskTipSeen")){setTimeout(()=>{openSheet(`<div class="sheetTop"><h2>Phone looks like a desktop?</h2><button class="small" data-close>✕</button></div>
+ <p>Chrome's <b>Desktop site</b> setting is on, so pages are drawn at computer size. I've scaled the app to fit your phone, but for the best result:</p>
+ <ol><li>Open this page in Chrome, tap <b>⋮</b> and <b>untick “Desktop site”</b>.</li><li>If you already installed the app: long-press its icon → <b>Uninstall</b>, then install it again from Chrome (⋮ → <b>Install app</b>). Your workouts stay saved.</li></ol>
+ <div class="actions"><button class="primary" data-close>Got it</button></div>`);localStorage.setItem("deskTipSeen","1")},900)}
 loadDB();
 try{const a=JSON.parse(localStorage.getItem(ACT2));if(a&&Array.isArray(a.exercises)&&Array.isArray(a.pids))session=a}catch(e){}
 if(!session){try{const o=JSON.parse(localStorage.getItem(ACT1));const s=o&&(o.session||o);if(s&&Array.isArray(s.exercises)&&!o.editingIndex){session={date:s.date||new Date().toISOString(),pids:["me"],editId:null,exercises:s.exercises.map(e=>({name:e.name,sets:{me:(e.sets||[]).map(x=>newSet(x))}}))};saveActive()}localStorage.removeItem(ACT1)}catch(e){}}

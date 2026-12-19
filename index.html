@@ -260,6 +260,16 @@ html[data-theme=light] button.fitem{background:transparent;border:0;border-botto
 .gp{position:absolute;top:-5px;width:4px;height:22px;margin-left:-2px;background:var(--text);border-radius:3px;box-shadow:0 0 0 2px var(--bg)}
 .gl{display:flex;font-size:10.5px;color:var(--muted);text-align:center}.gl span{overflow:hidden;white-space:nowrap}
 html[data-theme=light] .bigres b{color:#4d7c0f}
+
+textarea{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:rgba(10,15,12,.75);color:var(--text);font-size:15px;font-family:inherit;resize:vertical}
+html[data-theme=light] textarea{background:rgba(255,255,255,.92)}
+.quickfood{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.quickfood button{padding:13px 6px}
+.sarow{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--panel2)}.sarow.bad{border-color:#f87171}
+.sainfo{margin:6px 0 2px}
+.btnlike{display:inline-flex;align-items:center;justify-content:center;flex:1;border-radius:10px;padding:11px 14px;background:rgba(43,58,48,.88);color:var(--text);font-weight:650;font-size:14px;text-transform:none;letter-spacing:0;margin:0;cursor:pointer}
+.btnlike.primary{background:var(--green);color:#14200e}
+html[data-theme=light] .btnlike{background:#fff;border:1px solid var(--line)}html[data-theme=light] .btnlike.primary{background:#84cc16;border-color:#84cc16;color:#13200b}
+.lbimg{max-width:100%;max-height:220px;border-radius:12px;display:block;margin:8px auto}
 </style>
 </head>
 <body>
@@ -321,6 +331,7 @@ html[data-theme=light] .bigres b{color:#4d7c0f}
 <!-- FOOD -->
 <section id="food">
  <div class="daybar"><button class="small" id="fdPrev">‹</button><h2 id="foodDay">Today</h2><button class="small" id="fdNext">›</button></div>
+ <div class="quickfood"><button class="primary" id="smartBtn">✍️ Type your food</button><button id="labelBtn">📷 Scan a label</button></div>
  <div class="card" id="foodSum"></div>
  <div id="mealList"></div>
  <div class="card"><h3>Last 7 days</h3><canvas id="foodChart" style="height:180px"></canvas><p class="muted small" id="foodWeekInfo"></p></div>
@@ -1738,8 +1749,8 @@ function openFoodAdd(meal){
  const pid=db.active,mname=MEALS.find(m=>m[0]===meal)[1];let tab="search";
  openSheet(`<div class="sheetTop"><h2>Add to ${mname}</h2><button class="small" data-close>✕</button></div>
  <div class="chips" id="faTabs" style="margin:8px 0"></div><div id="faBody"></div>`);
- const tabs=()=>{$("faTabs").innerHTML=[["search","🔍 Search"],["mine","⭐ My foods"],["quick","⚡ Quick add"]].map(([k,l])=>`<button class="chip ${k===tab?"on":""}" data-t="${k}">${l}</button>`).join("");
-  $("faTabs").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;tabs();body()})};
+ const tabs=()=>{$("faTabs").innerHTML=[["search","🔍 Search"],["type","✍️ Type"],["label","📷 Label"],["mine","⭐ My foods"],["quick","⚡ Quick add"]].map(([k,l])=>`<button class="chip ${k===tab?"on":""}" data-t="${k}">${l}</button>`).join("");
+  $("faTabs").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(b.dataset.t==="type"){closeSheet();setTimeout(()=>openSmartAdd(meal),60);return}if(b.dataset.t==="label"){closeSheet();setTimeout(()=>openLabel("",f=>{setTimeout(()=>{openFoodAdd(meal);tab="search";},80)}),60);return}tab=b.dataset.t;tabs();body()})};
  const detail=(fd)=>{let mode=fd.sg?"sv":"g";const el=$("faDetail");
   const draw=()=>{el.innerHTML=`<div class="card" style="margin:8px 0"><h3>${esc(fd.n)}</h3>
    <div class="chips">${fd.sg?`<button class="chip ${mode==="sv"?"on":""}" data-md="sv">Servings (${esc(fd.sl)} = ${fd.sg} g)</button>`:""}<button class="chip ${mode==="g"?"on":""}" data-md="g">Grams</button></div>
@@ -1813,6 +1824,7 @@ function openTargets(pid){
  $("tSave").onclick=()=>{const v=id=>Math.max(0,parseFloat($(id).value)||0);p.targets={kcal:v("tK")||2000,p:v("tP"),c:v("tC"),f:v("tF"),fi:v("tFi")};saveDB();closeSheet();renderFood();toast("Targets saved 🎯")};
 }
 
+$("smartBtn").onclick=()=>openSmartAdd();$("labelBtn").onclick=()=>openLabel();
 $("fdPrev").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),-1);renderFood()};
 $("fdNext").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),1);renderFood()};
 /* ================= calculators: BMI, calories, body fat ================= */
@@ -1877,6 +1889,133 @@ function renderCalcCard(pid){
  <div class="stats"><div class="stat"><strong>${bmi?bmi.toFixed(1):"—"}</strong><span>BMI${bmi?" · "+bmiCat(bmi):""}</span></div><div class="stat"><strong>${bf?bf+"%":"—"}</strong><span>Body fat${bf?"":" — not measured yet"}</span></div></div>
  <div class="calcbtns"><button data-calc="bmi">⚖️ BMI</button><button data-calc="kcal">🔥 Calories</button><button data-calc="bf">📏 Body fat</button></div>`;
  $("calcCard").querySelectorAll("[data-calc]").forEach(b=>b.onclick=()=>({bmi:openBMI,kcal:openCalories,bf:openBodyFat})[b.dataset.calc](pid));
+}
+
+/* ================= smart add (type / paste meals) ================= */
+const MEAL_RX=[["pre",/\bpre[\s-]*(work\s*out|workout|training|gym)\b/i],["post",/\bpost[\s-]*(work\s*out|workout|training|gym)\b/i],["breakfast",/\b(break\s*fast|frühstück)\b/i],["lunch",/\b(lunch|mittagessen)\b/i],["dinner",/\b(dinner|supper|abendessen)\b/i],["snacks",/\bsnacks?\b/i]];
+const FOOD_ALIAS=[["boiled egg","Egg, whole (boiled)"],["egg white","Egg white"],["omelette","Omelette (2 eggs)"],["omelet","Omelette (2 eggs)"],["egg","Egg, whole (boiled)"],["brown rice","Rice, brown, cooked"],["basmati","Rice, basmati, cooked"],["biryani","Chicken biryani"],["rice cake","Rice cake"],["rice","Rice, white, cooked"],["oatmeal","Oatmeal, cooked with water"],["porridge","Oatmeal, cooked with water"],["oat","Oats (dry)"],["chicken curry","Chicken curry"],["chicken thigh","Chicken thigh, cooked"],["chicken sandwich","Chicken sandwich"],["chicken","Chicken breast, cooked"],["chapathi","Chapati / roti"],["chapati","Chapati / roti"],["roti","Chapati / roti"],["paratha","Paratha"],["parotta","Paratha"],["porotta","Paratha"],["dosa","Dosa, plain"],["idli","Idli"],["sambar","Sambar"],["dal","Dal tadka"],["dhal","Dal tadka"],["lentil","Lentils / dal, cooked"],["rajma","Kidney beans / rajma, cooked"],["kidney bean","Kidney beans / rajma, cooked"],["chana","Chana masala"],["chickpea","Chickpeas, cooked"],["paneer butter","Paneer butter masala"],["paneer","Paneer"],["fish curry","Fish curry"],["salmon","Salmon, cooked"],["tuna","Tuna, canned in water"],["fish","White fish, cooked"],["prawn","Shrimp / prawns, cooked"],["shrimp","Shrimp / prawns, cooked"],["steak","Beef steak, cooked"],["beef","Beef mince 10% fat, cooked"],["mince","Beef mince 10% fat, cooked"],["tofu","Tofu, firm"],["whey","Whey protein powder"],["protein shake","Whey protein powder"],["protein powder","Whey protein powder"],["protein bar","Protein bar"],["skimmed milk","Milk, skimmed"],["skim milk","Milk, skimmed"],["low fat milk","Milk, semi-skimmed 1.5%"],["semi skimmed","Milk, semi-skimmed 1.5%"],["milk","Milk, whole 3.5%"],["greek yogurt","Greek yogurt, 0% fat"],["greek yoghurt","Greek yogurt, 0% fat"],["curd","Yogurt / curd, plain"],["dahi","Yogurt / curd, plain"],["yogurt","Yogurt / curd, plain"],["yoghurt","Yogurt / curd, plain"],["skyr","Skyr"],["quark","Quark, low fat (Magerquark)"],["cottage cheese","Cottage cheese"],["mozzarella","Mozzarella"],["cheese","Cheddar / Gouda cheese"],["peanut butter","Peanut butter"],["butter","Butter"],["ghee","Ghee"],["olive oil","Olive oil"],["coconut oil","Coconut oil"],["coconut water","Coconut water"],["oil","Olive oil"],["brown bread","Wholemeal bread"],["wholemeal","Wholemeal bread"],["whole wheat bread","Wholemeal bread"],["toast","White bread"],["bread","White bread"],["brötchen","Bread roll (Brötchen)"],["bun","Bread roll (Brötchen)"],["roll","Bread roll (Brötchen)"],["bagel","Bagel"],["croissant","Croissant"],["pancake","Pancake"],["cornflake","Cornflakes"],["muesli","Muesli"],["granola","Granola"],["pasta","Pasta, cooked"],["spaghetti","Pasta, cooked"],["noodle","Pasta, cooked"],["quinoa","Quinoa, cooked"],["sweet potato","Sweet potato, baked"],["potato","Potato, boiled"],["fries","French fries"],["chips","Potato chips / crisps"],["crisps","Potato chips / crisps"],["banana","Banana"],["apple","Apple"],["orange juice","Orange juice"],["juice","Orange juice"],["orange","Orange"],["grape","Grapes"],["strawberr","Strawberries"],["blueberr","Blueberries"],["mango","Mango"],["pineapple","Pineapple"],["papaya","Papaya"],["watermelon","Watermelon"],["dates","Dates"],["raisin","Raisins"],["avocado","Avocado"],["broccoli","Broccoli, cooked"],["spinach","Spinach, raw"],["salad","Green salad / lettuce"],["tomato","Tomato"],["cucumber","Cucumber"],["carrot","Carrot"],["onion","Onion"],["vegetable","Mixed vegetables, cooked"],["veggies","Mixed vegetables, cooked"],["peas","Green peas, cooked"],["corn","Sweet corn"],["mushroom","Mushrooms"],["almond","Almonds"],["peanut","Peanuts"],["cashew","Cashews"],["walnut","Walnuts"],["chia","Chia seeds"],["hummus","Hummus"],["dark chocolate","Dark chocolate 70%"],["chocolate","Dark chocolate 70%"],["biscuit","Biscuits / cookies"],["cookie","Biscuits / cookies"],["pizza","Pizza, cheese"],["burger","Burger"],["doner","Döner kebab"],["döner","Döner kebab"],["kebab","Döner kebab"],["sandwich","Chicken sandwich"],["cola","Cola"],["coke","Cola"],["beer","Beer"],["latte","Latte / cappuccino"],["cappuccino","Latte / cappuccino"],["coffee","Coffee, black"],["chai","Chai (milk tea with sugar)"],["tea","Chai (milk tea with sugar)"],["honey","Honey"],["sugar","Sugar"],["jam","Jam"]].sort((a,b)=>b[0].length-a[0].length);
+const NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:.5,quarter:.25};
+const UNITS="kg|g|gm|gms|grams?|ml|l|ltr|litres?|liters?|cups?|bowls?|slices?|scoops?|pieces?|pcs?|tbsps?|tablespoons?|tsps?|teaspoons?|handfuls?|glass(?:es)?|cans?|plates?|servings?|portions?|x";
+const NUMRX="(\\d+(?:[.,]\\d+)?(?:\\s+\\d+\\/\\d+)?|\\d+\\/\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|half|quarter)";
+function numVal(t){t=String(t).toLowerCase().trim();if(t in NUMW)return NUMW[t];let s=0;t.split(/\s+/).forEach(p=>{if(p.includes("/")){const[a,b]=p.split("/").map(Number);s+=b?a/b:0}else s+=parseFloat(p.replace(",","."))||0});return s}
+function parseQty(s){s=s.replace(/½/g," 1/2").replace(/¼/g," 1/4").replace(/¾/g," 3/4").replace(/\s+/g," ").trim();
+ let m=s.match(new RegExp("^"+NUMRX+"\\s*("+UNITS+")?\\.?\\s+(?:of\\s+)?(.+)$","i"))||s.match(new RegExp("^"+NUMRX+"("+UNITS+")\\s*(?:of\\s+)?(.+)$","i"));
+ if(m)return{n:numVal(m[1]),u:m[2]||"",name:m[3]};
+ m=s.match(new RegExp("^(.+?)\\s*[x×]\\s*(\\d+(?:[.,]\\d+)?)$","i"));if(m)return{n:numVal(m[2]),u:"",name:m[1]};
+ m=s.match(new RegExp("^(.+?)\\s*[-:(]?\\s*"+NUMRX.replace("|a|an|one|two|three|four|five|six|seven|eight|nine|ten|half|quarter","")+"\\s*("+UNITS+")\\)?$","i"));if(m)return{n:numVal(m[2]),u:m[3]||"",name:m[1]};
+ return{n:null,u:"",name:s}}
+const normName=s=>s.toLowerCase().replace(/[^a-z0-9äöüß%\s]/g," ").replace(/\s+/g," ").trim();
+function matchFood(name){const t=normName(name);if(!t)return null;const all=[...db.foods,...FOODS];
+ const ex=all.find(f=>normName(f.n)===t);if(ex)return ex;
+ const mine=db.foods.filter(f=>t.includes(normName(f.n))||normName(f.n).includes(t)).sort((a,b)=>b.n.length-a.n.length)[0];if(mine)return mine;
+ for(const[a,fn]of FOOD_ALIAS)if(new RegExp("(^|\\s)"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(t))return FOODS.find(f=>f.n===fn)||null;
+ const tok=t.split(" ").filter(w=>w.length>2).map(w=>w.replace(/(es|s)$/,""));let best=null,bs=0;
+ all.forEach(f=>{const ft=normName(f.n).split(" ").filter(w=>w.length>2).map(w=>w.replace(/(es|s)$/,""));if(!ft.length)return;const hit=tok.filter(w=>ft.some(x=>x.startsWith(w)||w.startsWith(x))).length;const sc=hit/Math.max(ft.length,tok.length);if(sc>bs){bs=sc;best=f}});
+ return bs>=.6?best:null}
+function toGrams(f,n,u){n=n??1;u=(u||"").toLowerCase();const sl=(f.sl||"").toLowerCase();
+ if(/^(g|gm|gms|grams?)$/.test(u))return n;if(u==="kg")return n*1000;if(u==="ml")return n;if(/^(l|ltr|litres?|liters?)$/.test(u))return n*1000;
+ if(/^(tbsp|tablespoon)/.test(u))return n*(sl.includes("tbsp")?f.sg:15);if(/^(tsp|teaspoon)/.test(u))return n*(sl.includes("tsp")?f.sg:5);
+ if(/^cup/.test(u)&&!sl.includes("cup"))return n*240;if(/^glass/.test(u)&&!sl.includes("glass"))return n*250;
+ return n*(f.sg||100)}
+const guessMeal=()=>{const h=new Date().getHours();return h<10?"breakfast":h<15?"lunch":h<18?"snacks":"dinner"};
+function parseMeals(text,defMeal){const rows=[];let cur=defMeal;
+ text.split(/\n+/).forEach(line=>{let l=line.trim();if(!l)return;
+  for(const[m,rx]of MEAL_RX){const mm=l.match(rx);if(mm){cur=m;l=(l.slice(0,mm.index)+" "+l.slice(mm.index+mm[0].length)).replace(/^[\s:–—-]*(i\s+(had|ate)|for|at|-)?\s*/i,"").replace(/^(i\s+(had|ate)\s*)/i,"").trim();break}}
+  l.replace(/^(i\s+(had|ate)|ate|had)\s+/i,"").split(/\s*(?:,|;|\+|&|\band\b|\bwith\b|•|·)\s*/i).forEach(part=>{part=part.replace(/^[-*•\d]+[.)]\s+/,"").replace(/[.!]+$/,"").trim();if(!part||/^(i|had|ate|for)$/i.test(part))return;
+   const q=parseQty(part),f=matchFood(q.name);rows.push({meal:cur,text:part,food:f,n:q.n,u:q.u,g:f?Math.round(toGrams(f,q.n,q.u)):0})})});
+ return rows}
+function openSmartAdd(defMeal){
+ let rows=[];const pid=db.active;
+ openSheet(`<div class="sheetTop"><h2>✍️ Type your food</h2><button class="small" data-close>✕</button></div>
+ <p class="muted small">Write it like a chat message or a list. Put the meal name first, and amounts like <b>200g</b>, <b>2</b>, <b>1 cup</b>, <b>1 scoop</b> or <b>½</b>.</p>
+ <textarea id="saT" rows="6" placeholder="Breakfast: 2 eggs, 2 slices brown bread, 1 banana&#10;Post workout: 1 scoop whey + 300ml milk&#10;Lunch: 200g rice, chicken curry and salad&#10;Snacks: handful of almonds"></textarea>
+ <label>Lines without a meal name go to</label><select id="saDef">${MEALS.map(([m,l])=>`<option value="${m}">${l}</option>`).join("")}</select>
+ <div class="actions"><button class="primary" id="saGo">Read my food →</button></div><div id="saOut"></div>
+ <datalist id="foodNames">${[...db.foods,...FOODS].map(f=>`<option value="${esc(f.n)}">`).join("")}</datalist>`);
+ $("saDef").value=defMeal||guessMeal();
+ const totals=()=>{const ok=rows.filter(r=>r.food&&r.g>0),S=sumN(ok.map(r=>mkItem(pid,r.meal,r.food,r.g)));
+  $("saTot").innerHTML=`<b>${nf(S.kcal)} kcal</b> · Protein ${r1(S.p)} g · Carbs ${r1(S.c)} g · Fat ${r1(S.f)} g · Fiber ${r1(S.fi)} g`;
+  $("saAdd").textContent=`Add ${ok.length} food${ok.length===1?"":"s"}`;$("saAdd").disabled=!ok.length};
+ const info=(r)=>r.food?(()=>{const k=r.g/100;return`${nf(r.food.kcal*k)} kcal · P ${r1(r.food.p*k)} · C ${r1(r.food.c*k)} · F ${r1(r.food.f*k)} · Fi ${r1(r.food.fi*k)}${r.food.sg?` <span class="muted">(${r1(r.g/r.food.sg)} × ${esc(r.food.sl)})</span>`:""}`})():`<span class="over">Not recognised — type a food name from the list, or</span> <button class="small" data-new="ROW">+ Add as new food</button>`;
+ const draw=()=>{if(!rows.length){$("saOut").innerHTML=`<p class="muted">Nothing found — check the text.</p>`;return}
+  $("saOut").innerHTML=`<h3 style="margin-top:14px">Check &amp; adjust</h3>${rows.map((r,i)=>`<div class="sarow ${r.food?"":"bad"}" data-row="${i}">
+   <div class="row"><input class="saName" list="foodNames" value="${esc(r.food?r.food.n:r.text)}" data-i="${i}"><button class="small danger grow0" data-del="${i}">✕</button></div>
+   <div class="row" style="margin-top:6px"><select class="saMeal" data-i="${i}">${MEALS.map(([m,l])=>`<option value="${m}" ${m===r.meal?"selected":""}>${l}</option>`).join("")}</select><input class="saG grow0" style="width:96px" type="number" inputmode="decimal" value="${r.g||""}" placeholder="grams" data-i="${i}"><span class="grow0 muted small">g</span></div>
+   <div class="small sainfo" id="sai${i}">${info(r).replace("ROW",i)}</div><small class="muted">You wrote: “${esc(r.text)}”</small></div>`).join("")}
+   <div class="card" style="margin:10px 0"><span id="saTot"></span></div><div class="actions"><button class="primary" id="saAdd">Add</button></div>`;
+  const O=$("saOut");
+  O.querySelectorAll(".saName").forEach(el=>el.onchange=()=>{const r=rows[+el.dataset.i],f=matchFood(el.value);r.food=f;if(f){r.g=Math.round(toGrams(f,r.n,r.u))}draw()});
+  O.querySelectorAll(".saMeal").forEach(el=>el.onchange=()=>{rows[+el.dataset.i].meal=el.value});
+  O.querySelectorAll(".saG").forEach(el=>el.oninput=()=>{const r=rows[+el.dataset.i];r.g=parseFloat(el.value)||0;$("sai"+el.dataset.i).innerHTML=info(r).replace("ROW",el.dataset.i);totals()});
+  O.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{rows.splice(+b.dataset.del,1);draw()});
+  O.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>{const i=+b.dataset.new,txt=$("saT").value,keep=rows;
+   openLabel(parseQty(rows[i].text).name,f=>{setTimeout(()=>{const d=$("saDef")?null:0;openSmartAdd(defMeal);$("saT").value=txt;keep[i].food=f;keep[i].g=Math.round(toGrams(f,keep[i].n,keep[i].u));openSmartAdd._redraw(keep)},80)})});
+  $("saAdd").onclick=()=>{const ok=rows.filter(r=>r.food&&r.g>0);ok.forEach(r=>db.food.push(mkItem(pid,r.meal,r.food,r.g)));saveDB();closeSheet();renderFood();
+   const bad=rows.length-ok.length;toast(`Added ${ok.length} food${ok.length===1?"":"s"} ✓${bad?` · ${bad} skipped`:""}`)};
+  totals()};
+ const reattach=()=>{draw()};
+ $("saGo").onclick=()=>{rows=parseMeals($("saT").value,$("saDef").value);draw();setTimeout(()=>$("saOut").scrollIntoView({behavior:"smooth",block:"start"}),50)};
+ openSmartAdd._redraw=d=>{rows=d;draw()};
+}
+
+/* ================= nutrition label scan ================= */
+let ocrWorker=null;
+function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>bad(new Error("load "+src));document.head.appendChild(s)})}
+async function prepImage(file){const img=await createImageBitmap(file),mx=Math.max(img.width,img.height),sc=mx<1400?1600/mx:Math.min(1,2200/mx),c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+ const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.35)";x.drawImage(img,0,0,c.width,c.height);return c}
+async function ocrImage(file,onProg){
+ if(!window.Tesseract)await loadScript("ocr/tesseract.min.js");
+ const base=new URL("ocr/",location.href).href;
+ if(!ocrWorker)ocrWorker=await Tesseract.createWorker(["eng","deu"],1,{workerPath:base+"worker.min.js",corePath:base,langPath:base+"lang",gzip:true,logger:m=>onProg&&onProg(m)});
+ const {data}=await ocrWorker.recognize(await prepImage(file));return data.text;
+}
+function parseLabel(raw){
+ const t=raw.replace(/(\d),(\d)/g,"$1.$2").replace(/[Oo](?=\s*g\b)/g,"0"),lines=t.split(/\n/).map(l=>l.trim()).filter(Boolean),out={};
+ /* OCR often reads the unit "g" as "9" (or " g" as "49"): "7,1 g"→"7.19", "10 g"→"1049". Undo that when no unit was found. */
+ const fixG=s=>{if(/49$/.test(s)&&s.replace(".","").length>2)s=s.slice(0,-2);else if(/[94]$/.test(s)&&s.length>1)s=s.slice(0,-1);s=s.replace(/\.$/,"");let v=parseFloat(s);if(v>100&&!s.includes("."))v=parseFloat(s.slice(0,-1)+"."+s.slice(-1));return v};
+ const numAfter=(i,rx)=>{const l=lines[i],m=l.match(rx),rest=m?l.slice(m.index+m[0].length):l,n=rest.match(/(\d+(?:\.\d+)?)\s*(mg|g\b|kcal|kj)?/i);
+  if(n){if(n[2]&&/^mg$/i.test(n[2]))return parseFloat(n[1])/1000;return n[2]?parseFloat(n[1]):fixG(n[1])}
+  const nx=(lines[i+1]||"").match(/^[<~]?\s*(\d+(?:\.\d+)?)\s*(g\b)?/i);return nx?(nx[2]?parseFloat(nx[1]):fixG(nx[1])):null};
+ lines.forEach((l,i)=>{const low=l.toLowerCase(),sub=/(saturat|gesätt|davon|of which|trans|mono|poly|zucker|sugar)/.test(low);
+  if(out.kcal==null){const m=l.match(/(\d+(?:\.\d+)?)\s*kcal/i);if(m)out.kcal=parseFloat(m[1]);else if(/(energy|energie|brennwert|calories|kalorien)/i.test(l)){const kj=l.match(/(\d+(?:\.\d+)?)\s*kj/i);if(kj)out.kj=parseFloat(kj[1]);else{const v=numAfter(i,/(calories|kalorien)/i);if(v!=null&&/calor|kalor/i.test(l))out.kcal=v}}}
+  if(out.f==null&&!sub&&/\b(total\s+)?(fat|fett)\b/i.test(l))out.f=numAfter(i,/(fat|fett)/i);
+  if(out.c==null&&!sub&&/(carbohydrate|kohlenhydrat|total carb|\bcarbs?\b)/i.test(l))out.c=numAfter(i,/(carbohydrates?|kohlenhydrate|total carbs?|carbs?)/i);
+  if(out.p==null&&/(protein|eiwei)/i.test(l))out.p=numAfter(i,/(protein|eiwei(ß|ss)?)/i);
+  if(out.fi==null&&/(fib(re|er)|ballaststoff)/i.test(l))out.fi=numAfter(i,/(dietary\s+)?(fib(re|er)|ballaststoffe?)/i);
+  if(out.sg==null){const m=l.match(/(serving size|portion(sgröße)?|per serving|pro portion)[^\d]{0,15}(\d+(?:\.\d+)?)\s*(g|ml)/i);if(m)out.sg=parseFloat(m[3])}
+ });
+ if(out.kcal==null&&out.kj)out.kcal=Math.round(out.kj/4.184);
+ out.per=/(per|pro|je)\s*100\s*(g|ml)/i.test(t)||!out.sg?"100":"serving";
+ return out}
+function openLabel(prefName,onSaved){
+ openSheet(`<div class="sheetTop"><h2>📷 Nutrition label</h2><button class="small" data-close>✕</button></div>
+ <p class="muted small">Take a sharp, straight photo of the nutrition table. Reading happens on your phone — nothing is uploaded.</p>
+ <div class="actions"><label class="btnlike primary">📷 Take photo<input type="file" accept="image/*" capture="environment" id="lbCam" hidden></label><label class="btnlike">🖼 From gallery<input type="file" accept="image/*" id="lbGal" hidden></label></div>
+ <p class="small" id="lbStat"></p><img id="lbImg" class="lbimg" hidden alt="">
+ <details style="margin:8px 0"><summary>📝 Or paste / edit the label text</summary><div><textarea id="lbTxt" rows="6" placeholder="Energy 1580 kJ / 377 kcal&#10;Fat 7.1 g&#10;Carbohydrate 58 g&#10;Fibre 9.8 g&#10;Protein 13 g"></textarea><div class="actions"><button id="lbRead">Read text</button></div></div></details>
+ <h3>Check the values</h3><input id="lbN" placeholder="Food name (e.g. Kölln Oats)" value="${esc(prefName||"")}">
+ <label>Values on the label are</label><div class="chips" id="lbPer"><button class="chip on" data-per="100">per 100 g / 100 ml</button><button class="chip" data-per="serving">per serving</button></div>
+ <div class="bgrid"><div><label>Serving name</label><input id="lbSl" placeholder="1 serving" value="1 serving"></div><div><label>Serving size (g or ml)</label><input id="lbSg" type="number" inputmode="decimal" value="100"></div>
+ <div><label>Calories (kcal)</label><input id="lbK" type="number" inputmode="decimal"></div><div><label>Protein (g)</label><input id="lbP" type="number" inputmode="decimal"></div>
+ <div><label>Carbs (g)</label><input id="lbC" type="number" inputmode="decimal"></div><div><label>Fat (g)</label><input id="lbF" type="number" inputmode="decimal"></div>
+ <div><label>Fiber (g)</label><input id="lbFi" type="number" inputmode="decimal"></div></div>
+ <p class="small" id="lbChk"></p><div class="actions"><button class="primary" id="lbSave">💾 Save food for future</button></div>`);
+ let per="100";const setPer=v=>{per=v;$("lbPer").querySelectorAll("[data-per]").forEach(b=>b.classList.toggle("on",b.dataset.per===v))};
+ $("lbPer").querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>setPer(b.dataset.per));
+ const fill=o=>{const set=(id,v)=>{if(v!=null&&isFinite(v))$(id).value=r1(v)};set("lbK",o.kcal);set("lbP",o.p);set("lbC",o.c);set("lbF",o.f);set("lbFi",o.fi);if(o.sg)$("lbSg").value=o.sg;setPer(o.per);
+  const found=["kcal","p","c","f","fi"].filter(k=>o[k]!=null).length;$("lbStat").innerHTML=found?`✅ Found ${found} of 5 values — please check them against the label.`:`⚠️ Couldn't read the values. Try a sharper photo, or type them in.`;checkSum()};
+ const checkSum=()=>{const v=id=>parseFloat($(id).value)||0,k=v("lbK"),est=v("lbP")*4+v("lbC")*4+v("lbF")*9+v("lbFi")*2;$("lbChk").innerHTML=k&&est?(Math.abs(est-k)/k>.2?`⚠️ The numbers don't add up (protein, carbs and fat give ≈${nf(est)} kcal, label says ${nf(k)}). Please compare with the label.`:`✓ Numbers add up (≈${nf(est)} kcal from protein, carbs, fat).`):""};
+ ["lbK","lbP","lbC","lbF","lbFi"].forEach(id=>$(id).oninput=checkSum);
+ const run=async file=>{if(!file)return;const im=$("lbImg");im.src=URL.createObjectURL(file);im.hidden=false;$("lbStat").textContent="Starting the label reader… (first time takes a little longer)";
+  try{const txt=await ocrImage(file,m=>{if(m.status==="recognizing text")$("lbStat").textContent=`Reading label… ${Math.round(m.progress*100)}%`;else if(/load|initializ/.test(m.status))$("lbStat").textContent="Loading label reader…"});
+   $("lbTxt").value=txt;fill(parseLabel(txt))}catch(e){$("lbStat").textContent="⚠️ Couldn't run the label reader here. Paste the text or type the values instead."}};
+ $("lbCam").onchange=e=>run(e.target.files[0]);$("lbGal").onchange=e=>run(e.target.files[0]);
+ $("lbRead").onclick=()=>fill(parseLabel($("lbTxt").value));
+ $("lbSave").onclick=()=>{const n=$("lbN").value.trim();if(!n){toast("Give the food a name");$("lbN").focus();return}
+  const v=id=>parseFloat($(id).value)||0,sg=v("lbSg")||100,k=per==="100"?1:100/sg;if(!v("lbK")&&!v("lbP")&&!v("lbC")&&!v("lbF")){toast("Enter at least the calories");return}
+  const f={n:n.slice(0,50),sl:$("lbSl").value.trim()||"1 serving",sg,kcal:v("lbK")*k,p:v("lbP")*k,c:v("lbC")*k,f:v("lbF")*k,fi:v("lbFi")*k,cat:"My food"};
+  const i=db.foods.findIndex(x=>x.n.toLowerCase()===f.n.toLowerCase());if(i>=0)db.foods[i]=f;else db.foods.push(f);saveDB();closeSheet();toast(`“${f.n}” saved ⭐ — find it in search`);
+  if(onSaved)onSaved(f);else if($("food").classList.contains("show"))renderFood()};
 }
 
 /* ================= tabs & init ================= */

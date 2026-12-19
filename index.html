@@ -263,7 +263,7 @@ html[data-theme=light] .bigres b{color:#4d7c0f}
 
 textarea{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:rgba(10,15,12,.75);color:var(--text);font-size:15px;font-family:inherit;resize:vertical}
 html[data-theme=light] textarea{background:rgba(255,255,255,.92)}
-.quickfood{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.quickfood button{font-size:13.5px}
+.quickfood{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.quickfood .span2{grid-column:1/-1;padding:9px}.quickfood button{font-size:13.5px}
 .mealpick{margin:6px 0 2px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.mealpick select{font-weight:700}.quickfood button{padding:13px 6px}
 .sarow{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--panel2)}.sarow.bad{border-color:#f87171}
 .sainfo{margin:6px 0 2px}
@@ -271,6 +271,18 @@ html[data-theme=light] textarea{background:rgba(255,255,255,.92)}
 .btnlike.primary{background:var(--green);color:#14200e}
 html[data-theme=light] .btnlike{background:#fff;border:1px solid var(--line)}html[data-theme=light] .btnlike.primary{background:#84cc16;border-color:#84cc16;color:#13200b}
 .lbimg{max-width:100%;max-height:220px;border-radius:12px;display:block;margin:8px auto}
+
+.drops{font-size:15px;letter-spacing:1px;margin:2px 0;min-height:20px}
+.bcwrap{position:relative;border-radius:14px;overflow:hidden;background:#000;margin:10px 0;aspect-ratio:4/3}.bcwrap video{width:100%;height:100%;object-fit:cover;display:block}
+.bcline{position:absolute;left:10%;right:10%;top:50%;height:2px;background:#f87171;box-shadow:0 0 12px #f87171;animation:scan 1.8s ease-in-out infinite}
+@keyframes scan{0%,100%{top:30%}50%{top:70%}}
+.goal{margin:10px 0}.goal .bar{margin:6px 0 3px}.gdel{padding:3px 8px!important}
+.readi{display:flex;gap:14px;align-items:center;margin-top:10px}.readi>b{font-size:40px;line-height:1;min-width:64px;text-align:center}
+.phgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}button.ph{padding:0;background:transparent;border:0;border-radius:10px;overflow:hidden;position:relative}
+.ph img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.ph span{position:absolute;left:0;right:0;bottom:0;font-size:10px;background:rgba(0,0,0,.55);color:#fff;padding:3px}
+.phbig{width:100%;border-radius:12px;display:block}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cmp figure{margin:0}.cmp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}.cmp figcaption{font-size:12px;text-align:center;color:var(--muted);margin-top:4px}
+html[data-theme=light] button.ph{background:transparent;border:0}
 </style>
 </head>
 <body>
@@ -295,6 +307,7 @@ html[data-theme=light] .btnlike{background:#fff;border:1px solid var(--line)}htm
 <section id="workout" class="show">
  <div class="stats" id="statTiles"></div>
  <div class="card" id="weekCard"></div>
+ <div class="card" id="sleepCard"></div>
 
  <div id="startArea">
   <div class="card">
@@ -332,8 +345,9 @@ html[data-theme=light] .btnlike{background:#fff;border:1px solid var(--line)}htm
 <!-- FOOD -->
 <section id="food">
  <div class="daybar"><button class="small" id="fdPrev">‹</button><h2 id="foodDay">Today</h2><button class="small" id="fdNext">›</button></div>
- <div class="quickfood"><button class="primary" id="addAnyBtn">🔍 Add food</button><button id="smartBtn">✍️ Type food</button><button id="labelBtn">📷 Scan label</button></div>
+ <div class="quickfood"><button class="primary" id="addAnyBtn">🔍 Add food</button><button id="barcodeBtn">▥ Barcode</button><button id="smartBtn">✍️ Type food</button><button id="labelBtn">📷 Scan label</button><button id="recipeBtn" class="span2">🍲 Recipe builder</button></div>
  <div class="card" id="foodSum"></div>
+ <div class="card" id="waterCard"></div>
  <div id="mealList"></div>
  <div class="card"><h3>Last 7 days</h3><canvas id="foodChart" style="height:180px"></canvas><p class="muted small" id="foodWeekInfo"></p></div>
  <p class="muted small" style="text-align:center">Nutrition values are typical averages — check the package for exact numbers.</p>
@@ -386,10 +400,14 @@ html[data-theme=light] .btnlike{background:#fff;border:1px solid var(--line)}htm
 <section id="progress">
  <h2>Progress</h2>
  <div class="row" style="margin:4px 0 2px"><label style="margin:0;flex:0 0 auto">Showing</label><select id="progPerson"></select></div>
+ <div class="card" id="wrCard"></div>
+ <div class="card" id="goalCard"></div>
  <div class="card" id="mmCard"></div>
  <div class="card" id="lbCard"></div>
  <div class="card" id="calcCard"></div>
  <div class="card" id="bodyCard"></div>
+ <div class="card" id="sleepStats"></div>
+ <div class="card" id="photoCard"></div>
  <div class="card">
   <h3>Strength progress</h3>
   <label>Compare with</label><select id="progCompare"></select>
@@ -1095,7 +1113,7 @@ let db;
 function loadDB(){
  try{db=JSON.parse(localStorage.getItem(KEY2))}catch(e){db=null}
  if(!db||!Array.isArray(db.people)){
-  db={v:2,people:[{id:"me",name:"Me",color:COLORS[0]}],active:"me",history:[],custom:[],body:[],plans:[],food:[],foods:[],settings:{rest:90,autoRest:true}};
+  db={v:2,people:[{id:"me",name:"Me",color:COLORS[0]}],active:"me",history:[],custom:[],body:[],plans:[],food:[],foods:[],water:{},sleep:{},goals:[],settings:{rest:90,autoRest:true}};
   try{const old=JSON.parse(localStorage.getItem(KEY1));
    if(old&&Array.isArray(old.history)){
     db.history=old.history.map(w=>({id:uid(),pid:"me",date:w.date,end:w.end,exercises:(w.exercises||[]).map(e=>({name:(EXMAP.get(String(e.name).toLowerCase())||{n:e.name}).n,sets:(e.sets||[]).map(s=>({weight:+s.weight||0,reps:+s.reps||0,seconds:+s.seconds||0}))})),with:[]}));
@@ -1104,7 +1122,7 @@ function loadDB(){
    }}catch(e){}
   saveDB();
  }
- db.settings=Object.assign({rest:90,autoRest:true},db.settings||{});db.custom=db.custom||[];db.body=db.body||[];db.plans=db.plans||[];db.food=db.food||[];db.foods=db.foods||[];
+ db.settings=Object.assign({rest:90,autoRest:true},db.settings||{});db.custom=db.custom||[];db.body=db.body||[];db.plans=db.plans||[];db.food=db.food||[];db.foods=db.foods||[];db.water=db.water||{};db.sleep=db.sleep||{};db.goals=db.goals||[];
  if(!db.people.find(p=>p.id===db.active))db.active=db.people[0].id;
 }
 function saveDB(){try{localStorage.setItem(KEY2,JSON.stringify(db))}catch(e){toast("Could not save — storage full?")}}
@@ -1230,7 +1248,7 @@ function finishSession(){
   const entry={id:session.editId||uid(),pid:x.pid,date:session.date,end,exercises:x.exercises,with:per.filter(y=>y.pid!==x.pid).map(y=>y.pid),duration:dur};savedEntries.push(entry);
   if(session.editId){const k=db.history.findIndex(h=>h.id===session.editId);if(k>=0){entry.with=db.history[k].with||[];entry.duration=db.history[k].duration;db.history[k]=entry}else db.history.push(entry)}else db.history.push(entry);saved++});
  saveDB();session=null;localStorage.removeItem(ACT2);showSessionUI();$("workoutDate").value=nowLocal();refreshAll();
- toast(prs.length?`🏆 New PR! ${prs[0]}`:`Saved ${saved>1?saved+" workouts":"workout"} ✓`);showSummary(savedEntries,prs);
+ toast(prs.length?`🏆 New PR! ${prs[0]}`:`Saved ${saved>1?saved+" workouts":"workout"} ✓`);goalHits(savedEntries).forEach(g=>prs.push(g));showSummary(savedEntries,prs);
 }
 function bestWeight(pid,name,excludeId){let b=0;db.history.forEach(h=>{if(h.pid!==pid||h.id===excludeId)return;h.exercises.forEach(e=>{if(sameEx(e.name,name))e.sets.forEach(s=>{if((s.weight||0)>b)b=s.weight})})});return b}
 
@@ -1253,7 +1271,7 @@ function renderLibrary(){
 }
 function openSheet(html){$("sheetIn").innerHTML=html;$("sheet").classList.add("open");$("sheetIn").scrollTop=0;document.body.style.overflow="hidden";
  $("sheetIn").querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet);mountAll($("sheetIn"))}
-function closeSheet(){$("sheet").classList.remove("open");document.body.style.overflow="";$("sheetIn").innerHTML=""}
+function closeSheet(){if(_sheetCleanup){try{_sheetCleanup()}catch(e){}_sheetCleanup=null}$("sheet").classList.remove("open");document.body.style.overflow="";$("sheetIn").innerHTML=""}
 $("sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
 function openGuide(name){
  const e=exInfo(name);
@@ -1333,7 +1351,7 @@ function renderHistory(){
   const head=m!==month?`<div class="month">${m}</div>`:"";month=m;
   return head+`<div class="hitem"><div class="top"><span class="pchip" style="padding:3px 10px 3px 4px"><i style="background:${p.color}">${esc(p.name[0]||"?")}</i>${esc(p.name)}</span><strong>${dateLong(w.date)}</strong></div>
   ${w.with&&w.with.length?`<p class="muted small">🤝 Trained with ${w.with.map(id=>esc(person(id).name)).join(", ")}</p>`:""}
-  <p class="muted small">${sets} sets${vol?" · "+fmt(vol)+" kg volume":""}${w.duration?" · ⏱ "+w.duration+" min":""}</p>
+  <p class="muted small">${sets} sets${vol?" · "+fmt(vol)+" kg volume":""}${w.duration?" · ⏱ "+w.duration+" min":""} · 🔥 ≈${fmt(workoutKcal(w))} kcal</p>
   ${w.exercises.map(e=>{const ty=exInfo(e.name).ty;return`<p><b>${esc(e.name)}</b> <span class="muted">${e.sets.map(s=>setText(s,ty)).join(", ")}</span></p>`}).join("")}
   <div class="actions"><button class="small" data-edit="${w.id}">Edit</button><button class="small" data-repeat="${w.id}">Repeat</button><button class="small" data-saveplan="${w.id}">⭐ Plan</button><button class="small danger" data-delw="${w.id}">Delete</button></div></div>`}).join("");
  root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editWorkout(b.dataset.edit));
@@ -1364,9 +1382,9 @@ $("addPastBtn").onclick=()=>{
 /* ================= export / import ================= */
 function download(obj,name){const b=new Blob([JSON.stringify(obj,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const stamp=()=>new Date().toISOString().slice(0,10);
-$("exportAllBtn").onclick=()=>download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:db.people,history:db.history,custom:db.custom,body:db.body,plans:db.plans,food:db.food,foods:db.foods},`gym-tracker-backup-${stamp()}.json`);
+$("exportAllBtn").onclick=()=>download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:db.people,history:db.history,custom:db.custom,body:db.body,plans:db.plans,food:db.food,foods:db.foods,water:db.water,sleep:db.sleep,goals:db.goals},`gym-tracker-backup-${stamp()}.json`);
 $("exportPersonBtn").onclick=()=>{const pid=$("histPerson").value==="all"?db.active:$("histPerson").value,p=person(pid);
- download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:[p],history:db.history.filter(h=>h.pid===pid).map(h=>({...h,with:[]})),custom:db.custom,body:db.body.filter(b=>b.pid===pid),food:db.food.filter(x=>x.pid===pid),foods:db.foods},`gym-history-${p.name.replace(/[^\w-]+/g,"_")}-${stamp()}.json`)};
+ download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:[p],history:db.history.filter(h=>h.pid===pid).map(h=>({...h,with:[]})),custom:db.custom,body:db.body.filter(b=>b.pid===pid),food:db.food.filter(x=>x.pid===pid),foods:db.foods,water:pickPid(db.water,pid),sleep:pickPid(db.sleep,pid),goals:db.goals.filter(g=>g.pid===pid)},`gym-history-${p.name.replace(/[^\w-]+/g,"_")}-${stamp()}.json`)};
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.history))throw 0;
@@ -1379,6 +1397,8 @@ $("importFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";i
   const bids=new Set(db.body.map(b=>b.id));(d.body||[]).forEach(b=>{if(!b||bids.has(b.id))return;const pid=idMap[b.pid]||b.pid;if(db.people.some(p=>p.id===pid)){db.body.push({...b,pid});bids.add(b.id)}});
   const fids=new Set(db.food.map(x=>x.id));(d.food||[]).forEach(x=>{if(!x||fids.has(x.id))return;const pid=idMap[x.pid]||x.pid;if(db.people.some(p=>p.id===pid)){db.food.push({...x,pid});fids.add(x.id)}});
   (d.foods||[]).forEach(f=>{if(f&&f.n&&!db.foods.some(x=>x.n.toLowerCase()===f.n.toLowerCase()))db.foods.push(f)});
+  const remapKV=(o,tgt)=>Object.entries(o||{}).forEach(([k,v])=>{const[pp,dd]=k.split("|"),pid=idMap[pp]||pp;if(db.people.some(p=>p.id===pid)&&!((pid+"|"+dd)in tgt))tgt[pid+"|"+dd]=v});remapKV(d.water,db.water);remapKV(d.sleep,db.sleep);
+  (d.goals||[]).forEach(g=>{const pid=idMap[g.pid]||g.pid;if(g&&db.people.some(p=>p.id===pid)&&!db.goals.some(x=>x.id===g.id))db.goals.push({...g,pid})});
   (d.plans||[]).forEach(pl=>{if(pl&&pl.name&&Array.isArray(pl.ex)&&!db.plans.some(x=>x.name.toLowerCase()===pl.name.toLowerCase()))db.plans.push({id:uid(),name:pl.name,ex:pl.ex})});
   (d.custom||[]).forEach(c=>{if(c&&c.n&&!db.custom.some(x=>x.n.toLowerCase()===c.n.toLowerCase()))db.custom.push(c)});
   saveDB();renderMyPlans();refreshAll();toast(`Imported ${n} workouts ✓`)}catch(err){alert("That file isn't a Gym Tracker export.")}};
@@ -1437,9 +1457,9 @@ window.addEventListener("resize",()=>{if(window.innerWidth===lastW)return;lastW=
  if($("progress").classList.contains("show"))renderProgress();if($("food").classList.contains("show"))renderFood()});
 
 /* ================= stats tiles ================= */
-function renderProgressExtras(){const pid=$("progPerson").value&&db.people.some(p=>p.id===$("progPerson").value)?$("progPerson").value:db.active;renderMuscleMap(pid);renderBoard();renderCalcCard(pid);renderBody(pid)}
+function renderProgressExtras(){const pid=$("progPerson").value&&db.people.some(p=>p.id===$("progPerson").value)?$("progPerson").value:db.active;renderReport(pid);renderGoals(pid);renderMuscleMap(pid);renderBoard();renderCalcCard(pid);renderBody(pid);renderSleepStats(pid);renderPhotos(pid)}
 function renderStats(){
- renderWeek();
+ renderWeek();renderSleepCard();
  const H=histOf(db.active),now=new Date(),wk=weekKey(now),thisWeek=H.filter(w=>weekKey(w.date)===wk).length;
  $("statTiles").innerHTML=`<div class="stat"><strong>${H.length}</strong><span>${esc(person(db.active).name)} · workouts</span></div>
  <div class="stat"><strong>${thisWeek}</strong><span>This week</span></div>
@@ -1625,6 +1645,7 @@ function showSummary(entries,prs){
  <p class="muted">${dateLong(first.date)}${entries.length>1?" · "+entries.map(e=>esc(person(e.pid).name)).join(" + "):""}</p>
  <div class="stats"><div class="stat"><strong>${dur?dur+" min":"—"}</strong><span>Duration</span></div><div class="stat"><strong>${s0.ex}</strong><span>Exercises</span></div>
  <div class="stat"><strong>${entries.reduce((a,e)=>a+stat(e).sets,0)}</strong><span>Sets${entries.length>1?" (everyone)":""}</span></div><div class="stat"><strong>${fmt(entries.reduce((a,e)=>a+stat(e).vol,0))}</strong><span>Volume kg${entries.length>1?" (everyone)":""}</span></div></div>
+ <p class="small">🔥 About <b>${fmt(entries.reduce((a,e)=>a+workoutKcal(e),0))} kcal</b> burned${entries.length>1?" (everyone)":""} — estimate${db.settings.addBurn===false?"":", added to today's food budget"}.</p>
  ${entries.length>1?`<table style="margin-top:10px">${entries.map(e=>{const s=stat(e);return`<tr><td><b style="color:${person(e.pid).color}">●</b> ${esc(person(e.pid).name)}</td><td>${s.sets} sets · ${fmt(s.vol)} kg</td></tr>`}).join("")}</table>`:""}
  ${prs.length?`<h3 style="margin-top:14px">🏆 New personal records</h3><ul>${prs.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
  <div class="actions"><button class="primary" id="shareSum">📤 Share summary</button><button data-close>Done</button></div>`);
@@ -1693,7 +1714,12 @@ F("Potato chips / crisps",536,7,53,35,4.4,"1 small bag",28,"Snacks");F("Biscuits
 F("Burger",250,13,30,9,1.5,"1 burger",110,"Fast food");F("Döner kebab",215,12,20,10,1.5,"1 döner",350,"Fast food");F("Chicken sandwich",220,14,24,7,2,"1 sandwich",180,"Fast food");
 F("Orange juice",45,0.7,10.4,0.2,0.2,"1 glass",250,"Drinks");F("Cola",42,0,10.6,0,0,"1 can",330,"Drinks");F("Beer",43,0.5,3.6,0,0,"1 bottle",500,"Drinks");
 F("Coffee, black",2,0.3,0,0,0,"1 cup",240,"Drinks");F("Latte / cappuccino",42,2.7,4,1.6,0,"1 cup",350,"Drinks");F("Chai (milk tea with sugar)",50,1.6,7.5,1.5,0,"1 cup",150,"Drinks");
-F("Coconut water",19,0.7,3.7,0.2,1.1,"1 glass",240,"Drinks");F("Honey",304,0.3,82.4,0,0.2,"1 tbsp",21,"Extras");F("Sugar",387,0,100,0,0,"1 tsp",4,"Extras");F("Jam",278,0.4,69,0.1,1,"1 tbsp",20,"Extras");
+F("Coconut water",19,0.7,3.7,0.2,1.1,"1 glass",240,"Drinks");
+/* raw / dry ingredients (for recipes) */
+F("Chicken breast, raw",120,22.5,0,2.6,0,"1 breast",170,"Raw ingredients");F("Chicken thigh, raw",177,17.6,0,11.4,0,"1 thigh",120,"Raw ingredients");F("Beef mince 10% fat, raw",176,20,0,10,0,"1 pack",500,"Raw ingredients");
+F("Rice, uncooked",360,6.6,79,0.6,1.3,"1 cup",185,"Raw ingredients");F("Pasta, dry",371,13,75,1.5,3.2,"1 portion",80,"Raw ingredients");F("Lentils, dry",352,24.6,63,1.1,10.7,"1 cup",192,"Raw ingredients");
+F("Chickpeas, dry",378,20.5,63,6,12.2,"1 cup",200,"Raw ingredients");F("Potato, raw",77,2,17,0.1,2.2,"1 medium",170,"Raw ingredients");F("Fish fillet, raw",82,18,0,0.7,0,"1 fillet",150,"Raw ingredients");
+F("Wheat flour / atta",340,13,72,2,10.7,"1 cup",120,"Raw ingredients");F("Coconut milk",197,2,2.8,21,0,"1 can",400,"Raw ingredients");F("Garlic",149,6.4,33,0.5,2.1,"1 clove",3,"Raw ingredients");F("Honey",304,0.3,82.4,0,0.2,"1 tbsp",21,"Extras");F("Sugar",387,0,100,0,0,"1 tsp",4,"Extras");F("Jam",278,0.4,69,0.1,1,"1 tbsp",20,"Extras");
 
 let foodDate=null;
 const dkey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
@@ -1710,12 +1736,12 @@ function renderFood(){
  const pid=db.active,T=targetsOf(pid),L=foodOf(pid,foodDate),S=sumN(L),p=person(pid),today=dkey(new Date());
  const lbl=foodDate===today?"Today":foodDate===shiftKey(today,-1)?"Yesterday":keyDate(foodDate).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
  $("foodDay").textContent=lbl;
- const left=T.kcal-S.kcal,pct=Math.min(1,S.kcal/T.kcal),C=2*Math.PI*54;
+ const burn=db.settings.addBurn===false?0:burnOn(pid,foodDate),budget=T.kcal+burn,left=budget-S.kcal,pct=Math.min(1,S.kcal/budget),C=2*Math.PI*54;
  $("foodSum").innerHTML=`<div class="row" style="margin-bottom:6px"><h3 style="margin:0">${esc(p.name)}'s day</h3><button class="small grow0" id="tgBtn">🎯 Targets</button></div>
  ${p.targets?"":`<p class="muted small">Using default targets — tap 🎯 Targets to calculate yours.</p>`}
  <div class="fsum"><div class="ring2"><svg width="132" height="132"><circle cx="66" cy="66" r="54" stroke="var(--panel2)" stroke-width="12" fill="none"/><circle cx="66" cy="66" r="54" stroke="${left<0?"#f87171":"var(--green)"}" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg>
  <div class="ctr"><div><b class="${left<0?"over":""}">${fmt(Math.abs(left))}</b><small>${left<0?"kcal over":"kcal remaining"}</small></div></div></div>
- <div style="flex:1;min-width:0"><div class="kline"><span>Eaten</span><b>${fmt(S.kcal)} kcal</b></div><div class="kline"><span>Target</span><b>${fmt(T.kcal)} kcal</b></div>
+ <div style="flex:1;min-width:0"><div class="kline"><span>Eaten</span><b>${fmt(S.kcal)} kcal</b></div><div class="kline"><span>Target</span><b>${fmt(T.kcal)} kcal</b></div>${burn?`<div class="kline"><span>🔥 Workout</span><b>+${fmt(burn)} kcal</b></div>`:""}
  ${NUTR.map(([k,n,col])=>{const v=S[k],t=T[k]||1,l=t-v;return`<div class="mbar"><div class="top"><span><b style="color:${col}">●</b> ${n}</span><span class="${l<0&&k!=="fi"?"over":""}">${nf(v)} / ${nf(t)} g · ${l>=0?nf(l)+" left":nf(-l)+" over"}</span></div><div class="track"><i style="width:${Math.min(100,v/t*100)}%;background:${col}"></i></div></div>`}).join("")}</div></div>`;
  $("tgBtn").onclick=()=>openTargets(pid);
  const yk=shiftKey(foodDate,-1);
@@ -1729,6 +1755,7 @@ function renderFood(){
  ML.querySelectorAll("[data-addm]").forEach(b=>b.onclick=()=>openFoodAdd(b.dataset.addm));
  ML.querySelectorAll("[data-copym]").forEach(b=>b.onclick=()=>{foodOf(pid,yk).filter(x=>x.meal===b.dataset.copym).forEach(x=>db.food.push({...x,id:uid(),date:foodDate}));saveDB();renderFood();toast("Copied from yesterday ✓")});
  ML.querySelectorAll("[data-fid]").forEach(b=>b.onclick=()=>editFood(b.dataset.fid));
+ renderWater();
  drawFoodWeek(pid,T);
 }
 function drawFoodWeek(pid,T){
@@ -1751,8 +1778,8 @@ function openFoodAdd(meal){
  openSheet(`<div class="sheetTop"><h2>Add food</h2><button class="small" data-close>✕</button></div>
  <div class="row mealpick"><label style="margin:0;flex:0 0 auto">Add to</label><select id="faMeal">${MEALS.map(([m,l])=>`<option value="${m}" ${m===meal?"selected":""}>${l}</option>`).join("")}</select></div>
  <div class="chips" id="faTabs" style="margin:8px 0"></div><div id="faBody"></div>`);
- const tabs=()=>{$("faTabs").innerHTML=[["search","🔍 Search"],["type","✍️ Type"],["label","📷 Label"],["mine","⭐ My foods"],["quick","⚡ Quick add"]].map(([k,l])=>`<button class="chip ${k===tab?"on":""}" data-t="${k}">${l}</button>`).join("");
-  $("faTabs").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(b.dataset.t==="type"){closeSheet();setTimeout(()=>openSmartAdd(meal),60);return}if(b.dataset.t==="label"){closeSheet();setTimeout(()=>openLabel("",f=>{setTimeout(()=>{openFoodAdd(meal);tab="search";},80)}),60);return}tab=b.dataset.t;tabs();body()})};
+ const tabs=()=>{$("faTabs").innerHTML=[["search","🔍 Search"],["barcode","▥ Barcode"],["type","✍️ Type"],["label","📷 Label"],["mine","⭐ My foods"],["quick","⚡ Quick add"]].map(([k,l])=>`<button class="chip ${k===tab?"on":""}" data-t="${k}">${l}</button>`).join("");
+  $("faTabs").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(b.dataset.t==="type"){closeSheet();setTimeout(()=>openSmartAdd(meal),60);return}if(b.dataset.t==="barcode"){closeSheet();setTimeout(()=>openBarcode(meal),60);return}if(b.dataset.t==="label"){closeSheet();setTimeout(()=>openLabel("",f=>{setTimeout(()=>{openFoodAdd(meal);tab="search";},80)}),60);return}tab=b.dataset.t;tabs();body()})};
  const detail=(fd)=>{let mode=fd.sg?"sv":"g";const el=$("faDetail");
   const draw=()=>{el.innerHTML=`<div class="card" style="margin:8px 0"><h3>${esc(fd.n)}</h3>
    <div class="chips">${fd.sg?`<button class="chip ${mode==="sv"?"on":""}" data-md="sv">Servings (${esc(fd.sl)} = ${fd.sg} g)</button>`:""}<button class="chip ${mode==="g"?"on":""}" data-md="g">Grams</button></div>
@@ -1773,6 +1800,7 @@ function openFoodAdd(meal){
     $("faList").querySelectorAll("[data-fi]").forEach(b=>b.onclick=()=>detail(L[+b.dataset.fi]))};
    $("faQ").oninput=list;list();
   }else if(tab==="mine"){B.innerHTML=`<div id="faDetail"></div><div id="faList"></div>
+   <button class="wide" id="mkRecipe" style="margin-top:10px">🍲 Create a recipe from ingredients</button>
    <h3 style="margin-top:14px">Create a food</h3><p class="muted small">Copy the values from the package (per serving).</p>
    <input id="cfN" placeholder="Name (e.g. Mom's chicken curry)"><div class="bgrid"><div><label>Serving name</label><input id="cfSl" placeholder="1 bowl"></div><div><label>Serving size (g)</label><input id="cfSg" type="number" inputmode="decimal" value="100"></div>
    <div><label>Calories</label><input id="cfK" type="number" inputmode="decimal"></div><div><label>Protein (g)</label><input id="cfP" type="number" inputmode="decimal"></div>
@@ -1780,6 +1808,7 @@ function openFoodAdd(meal){
    <div><label>Fiber (g)</label><input id="cfFi" type="number" inputmode="decimal"></div></div><div class="actions"><button class="primary" id="cfSave">Save food</button></div>`;
    const list=()=>{const L=db.foods;$("faList").innerHTML=L.length?L.map((f,i)=>foodRow(f,i).replace('<b style="color:var(--muted);font-size:18px">+</b>',`<span class="del" data-cdel="${i}" style="color:#e57373;font-size:18px;padding:0 6px">✕</span>`)).join(""):`<p class="muted small">No saved foods yet.</p>`;
     $("faList").querySelectorAll("[data-fi]").forEach(b=>b.onclick=e=>{if(e.target.dataset.cdel!==undefined){if(confirm(`Delete “${L[+e.target.dataset.cdel].n}”?`)){db.foods.splice(+e.target.dataset.cdel,1);saveDB();list()}return}detail(L[+b.dataset.fi])})};list();
+   $("mkRecipe").onclick=()=>{closeSheet();setTimeout(()=>openRecipe(),60)};
    $("cfSave").onclick=()=>{const n=$("cfN").value.trim(),sg=parseFloat($("cfSg").value)||100,v=id=>(parseFloat($(id).value)||0)/sg*100;if(!n){toast("Enter a name");return}
     db.foods.push({n:n.slice(0,50),sl:$("cfSl").value.trim()||"1 serving",sg,kcal:v("cfK"),p:v("cfP"),c:v("cfC"),f:v("cfF"),fi:v("cfFi"),cat:"My food"});saveDB();toast("Food saved ⭐");body()};
   }else{B.innerHTML=`<p class="muted small">Know the numbers? Add them directly.</p><input id="qaN" placeholder="Name (optional)"><div class="bgrid">
@@ -1809,6 +1838,7 @@ function openTargets(pid){
  <div class="bgrid"><div><label>Calories (kcal)</label><input id="tK" type="number" inputmode="decimal" value="${T.kcal}"></div><div><label>Protein (g)</label><input id="tP" type="number" inputmode="decimal" value="${T.p}"></div>
  <div><label>Carbs (g)</label><input id="tC" type="number" inputmode="decimal" value="${T.c}"></div><div><label>Fat (g)</label><input id="tF" type="number" inputmode="decimal" value="${T.f}"></div>
  <div><label>Fiber (g)</label><input id="tFi" type="number" inputmode="decimal" value="${T.fi}"></div></div>
+ <label style="display:flex;gap:10px;align-items:center;text-transform:none;font-size:14px;color:var(--text);margin-top:12px"><input type="checkbox" id="tBurn" style="width:auto" ${db.settings.addBurn===false?"":"checked"}> Add calories burned in workouts to my daily budget</label>
  <div class="actions"><button class="primary" id="tSave">Save targets</button></div>
  <h3 style="margin-top:18px">Calculate for me</h3><p class="muted small">Estimate using the Mifflin–St Jeor formula. Adjust after 2–3 weeks based on how your weight changes.</p>
  <div class="bgrid"><div><label>Sex</label><select id="cS"><option value="m">Male</option><option value="f">Female</option></select></div><div><label>Age</label><input id="cA" type="number" inputmode="numeric" value="${cp.a||""}"></div>
@@ -1824,10 +1854,10 @@ function openTargets(pid){
   $("tK").value=kcal;$("tP").value=pr;$("tC").value=carb;$("tF").value=fat;$("tFi").value=fib;
   p.calc={s,a,h,w,act:String(act),g};saveDB();
   $("cOut").innerHTML=`Maintenance ≈ <b>${fmt(tdee)} kcal</b>. Filled in above — tap <b>Save targets</b>.`};
- $("tSave").onclick=()=>{const v=id=>Math.max(0,parseFloat($(id).value)||0);p.targets={kcal:v("tK")||2000,p:v("tP"),c:v("tC"),f:v("tF"),fi:v("tFi")};saveDB();closeSheet();renderFood();toast("Targets saved 🎯")};
+ $("tSave").onclick=()=>{const v=id=>Math.max(0,parseFloat($(id).value)||0);db.settings.addBurn=$("tBurn").checked;p.targets={kcal:v("tK")||2000,p:v("tP"),c:v("tC"),f:v("tF"),fi:v("tFi")};saveDB();closeSheet();renderFood();toast("Targets saved 🎯")};
 }
 
-$("addAnyBtn").onclick=()=>openFoodAdd();$("smartBtn").onclick=()=>openSmartAdd();$("labelBtn").onclick=()=>openLabel();
+$("addAnyBtn").onclick=()=>openFoodAdd();$("barcodeBtn").onclick=()=>openBarcode();$("recipeBtn").onclick=()=>openRecipe();$("smartBtn").onclick=()=>openSmartAdd();$("labelBtn").onclick=()=>openLabel();
 $("fdPrev").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),-1);renderFood()};
 $("fdNext").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),1);renderFood()};
 /* ================= calculators: BMI, calories, body fat ================= */
@@ -1908,7 +1938,9 @@ function parseQty(s){s=s.replace(/½/g," 1/2").replace(/¼/g," 1/4").replace(/¾
  m=s.match(new RegExp("^(.+?)\\s*[-:(]?\\s*"+NUMRX.replace("|a|an|one|two|three|four|five|six|seven|eight|nine|ten|half|quarter","")+"\\s*("+UNITS+")\\)?$","i"));if(m)return{n:numVal(m[2]),u:m[3]||"",name:m[1]};
  return{n:null,u:"",name:s}}
 const normName=s=>s.toLowerCase().replace(/[^a-z0-9äöüß%\s]/g," ").replace(/\s+/g," ").trim();
-function matchFood(name){const t=normName(name);if(!t)return null;const all=[...db.foods,...FOODS];
+const RAW_ALIAS=[["chicken thigh","Chicken thigh, raw"],["chicken","Chicken breast, raw"],["mince","Beef mince 10% fat, raw"],["beef","Beef mince 10% fat, raw"],["rice","Rice, uncooked"],["pasta","Pasta, dry"],["spaghetti","Pasta, dry"],["noodle","Pasta, dry"],["lentil","Lentils, dry"],["dal","Lentils, dry"],["chickpea","Chickpeas, dry"],["chana","Chickpeas, dry"],["potato","Potato, raw"],["fish","Fish fillet, raw"],["flour","Wheat flour / atta"],["atta","Wheat flour / atta"],["coconut milk","Coconut milk"],["garlic","Garlic"]];
+function matchFood(name,raw){const t=normName(name);if(!t)return null;const all=[...db.foods,...FOODS];
+ if(raw||/\b(raw|dry|uncooked)\b/.test(t)){for(const[a,fn]of RAW_ALIAS)if(new RegExp("(^|\\s)"+a).test(t)&&!/\b(cooked|boiled|curry|biryani)\b/.test(t))return FOODS.find(f=>f.n===fn)}
  const ex=all.find(f=>normName(f.n)===t);if(ex)return ex;
  const mine=db.foods.filter(f=>t.includes(normName(f.n))||normName(f.n).includes(t)).sort((a,b)=>b.n.length-a.n.length)[0];if(mine)return mine;
  for(const[a,fn]of FOOD_ALIAS)if(new RegExp("(^|\\s)"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(t))return FOODS.find(f=>f.n===fn)||null;
@@ -1990,7 +2022,7 @@ function parseLabel(raw){
  if(out.kcal==null&&out.kj)out.kcal=Math.round(out.kj/4.184);
  out.per=/(per|pro|je)\s*100\s*(g|ml)/i.test(t)||!out.sg?"100":"serving";
  return out}
-function openLabel(prefName,onSaved){
+function openLabel(prefName,onSaved,pre){pre=pre||{};
  openSheet(`<div class="sheetTop"><h2>📷 Nutrition label</h2><button class="small" data-close>✕</button></div>
  <p class="muted small">Take a sharp, straight photo of the nutrition table. Reading happens on your phone — nothing is uploaded.</p>
  <div class="actions"><label class="btnlike primary">📷 Take photo<input type="file" accept="image/*" capture="environment" id="lbCam" hidden></label><label class="btnlike">🖼 From gallery<input type="file" accept="image/*" id="lbGal" hidden></label></div>
@@ -2003,7 +2035,7 @@ function openLabel(prefName,onSaved){
  <div><label>Carbs (g)</label><input id="lbC" type="number" inputmode="decimal"></div><div><label>Fat (g)</label><input id="lbF" type="number" inputmode="decimal"></div>
  <div><label>Fiber (g)</label><input id="lbFi" type="number" inputmode="decimal"></div></div>
  <p class="small" id="lbChk"></p>
- ${onSaved?"":`<div class="mealpick" style="display:block"><label style="margin:0 0 6px">Also add it to a meal now?</label><div class="row"><select id="lbMeal"><option value="">— Only save, don't add —</option>${MEALS.map(([m,l])=>`<option value="${m}" ${m===guessMeal()?"selected":""}>${l}</option>`).join("")}</select><input id="lbAmt" class="grow0" style="width:90px" type="number" inputmode="decimal" placeholder="1 serv."><span class="grow0 muted small">g</span></div></div>`}
+ ${onSaved?"":`<div class="mealpick" style="display:block"><label style="margin:0 0 6px">Also add it to a meal now?</label><div class="row"><select id="lbMeal"><option value="">— Only save, don't add —</option>${MEALS.map(([m,l])=>`<option value="${m}" ${m===(pre.meal||guessMeal())?"selected":""}>${l}</option>`).join("")}</select><input id="lbAmt" class="grow0" style="width:90px" type="number" inputmode="decimal" placeholder="1 serv."><span class="grow0 muted small">g</span></div></div>`}
  <div class="actions"><button class="primary" id="lbSave">💾 Save food</button></div>`);
  let per="100";const setPer=v=>{per=v;$("lbPer").querySelectorAll("[data-per]").forEach(b=>b.classList.toggle("on",b.dataset.per===v))};
  $("lbPer").querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>setPer(b.dataset.per));
@@ -2016,14 +2048,235 @@ function openLabel(prefName,onSaved){
    $("lbTxt").value=txt;fill(parseLabel(txt))}catch(e){$("lbStat").textContent="⚠️ Couldn't run the label reader here. Paste the text or type the values instead."}};
  $("lbCam").onchange=e=>run(e.target.files[0]);$("lbGal").onchange=e=>run(e.target.files[0]);
  $("lbRead").onclick=()=>fill(parseLabel($("lbTxt").value));
+ if(pre.code){if(pre.kcal!=null||pre.p!=null){fill({...pre,per:"100"});if(pre.sl)$("lbSl").value=pre.sl;if(pre.sg)$("lbSg").value=pre.sg}$("lbStat").innerHTML=(pre.note||"")+` <span class="muted">Barcode ${esc(pre.code)}</span>`}
  $("lbSave").onclick=()=>{const n=$("lbN").value.trim();if(!n){toast("Give the food a name");$("lbN").focus();return}
   const v=id=>parseFloat($(id).value)||0,sg=v("lbSg")||100,k=per==="100"?1:100/sg;if(!v("lbK")&&!v("lbP")&&!v("lbC")&&!v("lbF")){toast("Enter at least the calories");return}
-  const f={n:n.slice(0,50),sl:$("lbSl").value.trim()||"1 serving",sg,kcal:v("lbK")*k,p:v("lbP")*k,c:v("lbC")*k,f:v("lbF")*k,fi:v("lbFi")*k,cat:"My food"};
+  const f={n:n.slice(0,50),sl:$("lbSl").value.trim()||"1 serving",sg,kcal:v("lbK")*k,p:v("lbP")*k,c:v("lbC")*k,f:v("lbF")*k,fi:v("lbFi")*k,cat:"My food"};if(pre.code)f.code=pre.code;
   const i=db.foods.findIndex(x=>x.n.toLowerCase()===f.n.toLowerCase());if(i>=0)db.foods[i]=f;else db.foods.push(f);
   const lm=$("lbMeal")&&$("lbMeal").value;if(lm){if(!foodDate)foodDate=dkey(new Date());db.food.push(mkItem(db.active,lm,f,parseFloat($("lbAmt").value)||f.sg))}
   saveDB();closeSheet();toast(lm?`“${f.n}” saved ⭐ and added to ${MEALS.find(m=>m[0]===lm)[1]}`:`“${f.n}” saved ⭐ — find it in search`);
   if(onSaved)onSaved(f);else if($("food").classList.contains("show"))renderFood()};
 }
+
+/* ================= shared helpers ================= */
+function bodyWeight(pid){const b=db.body.filter(x=>x.pid===pid&&x.weight).sort((a,c)=>new Date(c.date)-new Date(a.date))[0];return b?b.weight:((person(pid).calc||{}).w||75)}
+function pickPid(o,pid){const r={};Object.entries(o||{}).forEach(([k,v])=>{if(k.split("|")[0]===pid)r[k]=v});return r}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ================= workout calories (estimate) ================= */
+const CARDIO_MET={"Treadmill":6,"Stationary Bike":7,"Elliptical Trainer":5,"Rowing Machine":7,"Stair Climber":9,"Jumping Jack":8,"Mountain Climber":8};
+function workoutKcal(w){const kg=bodyWeight(w.pid);let cMin=0,cK=0,sets=0;
+ w.exercises.forEach(e=>{const info=exInfo(e.name);
+  if(info.ty==="c"){const min=e.sets.reduce((a,s)=>a+(s.seconds||0),0)/60;let met=CARDIO_MET[info.n]||6;
+   if(info.n==="Treadmill"){const km=e.sets.reduce((a,s)=>a+(s.km||0),0);if(km&&min){const kmh=km/(min/60);met=kmh<5?3.5:kmh<6.5?4.5:kmh<8?7:kmh<10?9.5:11.5}}
+   cMin+=min;cK+=met*kg*min/60}
+  else if(info.ty==="t"){const min=e.sets.reduce((a,s)=>a+(s.seconds||0),0)/60;cMin+=min;cK+=(CARDIO_MET[info.n]||4)*kg*min/60}
+  else sets+=e.sets.length});
+ const strMin=w.duration?Math.max(0,w.duration-cMin):sets*2.5;return Math.round(cK+4.5*kg*strMin/60)}
+const burnOn=(pid,k)=>db.history.filter(h=>h.pid===pid&&dkey(h.date)===k).reduce((a,h)=>a+workoutKcal(h),0);
+
+/* ================= water ================= */
+const waterOf=(pid,k)=>(db.water[pid+"|"+k]||[]).reduce((a,b)=>a+b,0);
+function renderWater(){const pid=db.active,k=foodDate,p=person(pid),goal=p.water||2500,ml=waterOf(pid,k),pct=Math.min(100,ml/goal*100),cups=Math.round(ml/250);
+ $("waterCard").innerHTML=`<div class="mealtop"><h3>💧 Water</h3><span class="kc" style="color:#38bdf8">${fmt(ml)} / ${fmt(goal)} ml</span></div>
+ <div class="bar" style="margin-top:8px"><i style="width:${pct}%;background:#38bdf8"></i></div>
+ <div class="drops">${"💧".repeat(Math.min(cups,16))}${cups>16?" +"+(cups-16):""}</div>
+ <small>${ml>=goal?"Water goal reached 🎉":`${fmt(goal-ml)} ml to go`}</small>
+ <div class="actions"><button class="small" data-w="250">+ Glass 250 ml</button><button class="small" data-w="500">+ Bottle 500 ml</button><button class="small" data-w="c">+ Other</button><button class="small" id="wUndo" ${ml?"":"disabled"}>↶ Undo</button><button class="small" id="wGoal">🎯 Goal</button></div>`;
+ const add=v=>{const key=pid+"|"+k;(db.water[key]=db.water[key]||[]).push(v);saveDB();renderWater();if(waterOf(pid,k)>=goal&&waterOf(pid,k)-v<goal)toast("💧 Water goal reached!")};
+ $("waterCard").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{if(b.dataset.w==="c"){const v=parseFloat(prompt("How many ml?","330"));if(v>0&&v<5000)add(v)}else add(+b.dataset.w)});
+ $("wUndo").onclick=()=>{const a=db.water[pid+"|"+k];if(a&&a.length){a.pop();saveDB();renderWater()}};
+ $("wGoal").onclick=()=>{const sug=Math.round(bodyWeight(pid)*35/100)*100;const v=parseFloat(prompt(`Daily water goal in ml for ${p.name}?\n(A common guide is ~35 ml per kg body weight ≈ ${sug} ml, more on training days.)`,goal));if(v>=500&&v<=8000){p.water=v;saveDB();renderWater()}};
+}
+
+/* ================= barcode scanner (Open Food Facts) ================= */
+let _sheetCleanup=null;
+async function offLookup(code){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);
+ try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_de,product_name_en,brands,nutriments,serving_size,serving_quantity`,{signal:ctl.signal});
+  const d=await r.json();if(!d||d.status!==1||!d.product)return null;const p=d.product,n=p.nutriments||{};
+  const kcal=n["energy-kcal_100g"]??(n["energy_100g"]!=null?n["energy_100g"]/4.184:null);
+  return{name:[p.brands&&p.brands.split(",")[0],p.product_name||p.product_name_en||p.product_name_de].filter(Boolean).join(" ").trim()||("Product "+code),kcal,p:n.proteins_100g,c:n.carbohydrates_100g,f:n.fat_100g,fi:n.fiber_100g,sg:parseFloat(p.serving_quantity)||null,sl:p.serving_size?("1 serving ("+p.serving_size+")").slice(0,40):null}}
+ finally{clearTimeout(t)}}
+function openBarcode(meal){
+ meal=meal||guessMeal();let stream=null,timer=null,busy=false;
+ openSheet(`<div class="sheetTop"><h2>▥ Scan barcode</h2><button class="small" data-close>✕</button></div>
+ <div class="row mealpick"><label style="margin:0;flex:0 0 auto">Add to</label><select id="bcMeal">${MEALS.map(([m,l])=>`<option value="${m}" ${m===meal?"selected":""}>${l}</option>`).join("")}</select></div>
+ <div class="bcwrap"><video id="bcV" playsinline muted></video><div class="bcline"></div></div>
+ <p class="small" id="bcStat">Starting camera…</p>
+ <div class="actions"><label class="btnlike">📷 Photo of barcode<input type="file" accept="image/*" capture="environment" id="bcPhoto" hidden></label></div>
+ <label>Or type the barcode number</label><div class="row"><input id="bcNum" inputmode="numeric" placeholder="e.g. 4000521030014"><button class="primary grow0" id="bcGo">Look up</button></div>
+ <p class="muted small">Product data from Open Food Facts (free, community database). Needs internet. Products you've scanned before work offline.</p>`);
+ const stop=()=>{clearInterval(timer);timer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}};_sheetCleanup=stop;
+ const st=t=>{const e=$("bcStat");if(e)e.innerHTML=t};
+ const found=async code=>{if(busy)return;busy=true;stop();const m=$("bcMeal").value;st(`Found <b>${esc(code)}</b> — looking it up…`);
+  const local=db.foods.find(f=>f.code===code);
+  if(local){closeSheet();setTimeout(()=>{openFoodAdd(m);setTimeout(()=>{const q=$("faQ");if(q){q.value=local.n;q.dispatchEvent(new Event("input"))}},50)},60);toast(`${local.n} — from your foods`);return}
+  let info=null,err=false;try{info=await offLookup(code)}catch(e){err=true}
+  closeSheet();setTimeout(()=>openLabel(info?info.name:"",null,info?{...info,code,meal:m,note:"✅ Found in Open Food Facts — please check the values against the package."}:{code,meal:m,note:err?"⚠️ No internet connection — scan the nutrition label or type the values. The barcode will be remembered.":"⚠️ This product isn't in the database yet — scan the nutrition label instead. The barcode will be remembered for next time."}),60)};
+ const det=("BarcodeDetector"in window)?new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128"]}):null;
+ $("bcGo").onclick=()=>{const c=$("bcNum").value.replace(/\D/g,"");if(c.length<6){toast("Enter the full barcode number");return}found(c)};
+ $("bcPhoto").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!det){st("⚠️ This browser can't read barcodes from photos — type the number instead.");return}
+  try{const r=await det.detect(await createImageBitmap(f));if(r.length)found(r[0].rawValue);else st("No barcode found in the photo — try again closer and sharper, or type the number.")}catch(x){st("Couldn't read the photo.")}};
+ (async()=>{if(!det){st("⚠️ Live scanning isn't supported in this browser. Type the number below.");$("bcV").parentElement.style.display="none";return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280}}});const v=$("bcV");if(!v){stop();return}v.srcObject=stream;await v.play();st("Point the camera at the barcode…");
+   timer=setInterval(async()=>{if(!$("bcV")||busy)return;try{const r=await det.detect($("bcV"));if(r.length)found(r[0].rawValue)}catch(e){}},350)}
+  catch(e){st("⚠️ Camera not available or permission denied. Use a photo or type the number.");$("bcV").parentElement.style.display="none"}})();
+}
+
+/* ================= recipe builder ================= */
+function openRecipe(existing){
+ let rows=[];const R=existing&&existing.recipe||{};
+ openSheet(`<div class="sheetTop"><h2>🍲 Recipe builder</h2><button class="small" data-close>✕</button></div>
+ <p class="muted small">List the ingredients once, as weighed <b>before cooking</b> (raw chicken, uncooked rice…) — the app calculates calories and nutrients per portion and saves it to ⭐ My foods.</p>
+ <input id="rcN" placeholder="Recipe name (e.g. Chicken curry)" value="${esc(existing?existing.n:"")}">
+ <label>Ingredients (one per line or separated by commas)</label>
+ <textarea id="rcT" rows="6" placeholder="500g chicken breast&#10;2 onions&#10;2 tomatoes&#10;2 tbsp oil&#10;200 ml milk">${esc(R.text||"")}</textarea>
+ <div class="bgrid"><div><label>Portions</label><input id="rcP" type="number" inputmode="numeric" min="1" value="${R.portions||4}"></div><div><label>Cooked weight (g, optional)</label><input id="rcW" type="number" inputmode="decimal" placeholder="weigh the pot" value="${R.cooked||""}"></div></div>
+ <div class="actions"><button class="primary" id="rcGo">Calculate</button></div><div id="rcOut"></div>
+ <datalist id="foodNames2">${[...db.foods,...FOODS].filter(f=>!f.recipe).map(f=>`<option value="${esc(f.n)}">`).join("")}</datalist>`);
+ const tot=()=>{const ok=rows.filter(r=>r.food&&r.g>0),S=ok.reduce((a,r)=>{const k=r.g/100;a.kcal+=r.food.kcal*k;NUTR.forEach(([n])=>a[n]+=r.food[n]*k);a.g+=r.g;return a},{kcal:0,p:0,c:0,f:0,fi:0,g:0});
+  const por=Math.max(1,parseInt($("rcP").value)||1),W=parseFloat($("rcW").value)||S.g;return{S,por,W,ok}};
+ const sumHTML=()=>{const{S,por,W}=tot();if(!S.g)return"";const pp=x=>r1(x/por);
+  return`<div class="card" style="margin:10px 0"><b>Whole recipe:</b> ${nf(S.kcal)} kcal · P ${r1(S.p)} · C ${r1(S.c)} · F ${r1(S.f)} · Fi ${r1(S.fi)} g<br>
+  <b>Per portion (${nf(W/por)} g):</b> <span style="color:var(--green);font-weight:800">${nf(S.kcal/por)} kcal</span> · P ${pp(S.p)} · C ${pp(S.c)} · F ${pp(S.f)} · Fi ${pp(S.fi)} g</div>`};
+ const draw=()=>{$("rcOut").innerHTML=(rows.length?rows.map((r,i)=>`<div class="sarow ${r.food?"":"bad"}"><div class="row"><input class="rcName" list="foodNames2" data-i="${i}" value="${esc(r.food?r.food.n:r.text)}"><input class="rcG grow0" data-i="${i}" style="width:84px" type="number" inputmode="decimal" value="${r.g||""}"><span class="grow0 small muted">g</span><button class="small danger grow0" data-rdel="${i}">✕</button></div>
+   <small class="${r.food?"muted":"over"}">${r.food?`${nf(r.food.kcal*r.g/100)} kcal · from “${esc(r.text)}”`:`Not recognised: “${esc(r.text)}” — pick a food from the list`}</small></div>`).join(""):"")+`<div id="rcSum">${sumHTML()}</div>`+(rows.length?`<div class="actions"><button class="primary" id="rcSave">💾 Save recipe</button></div>`:"");
+  const O=$("rcOut");
+  O.querySelectorAll(".rcName").forEach(el=>el.onchange=()=>{const r=rows[+el.dataset.i],f=matchFood(el.value,true);r.food=f;if(f&&!r.g)r.g=Math.round(toGrams(f,r.n,r.u));draw()});
+  O.querySelectorAll(".rcG").forEach(el=>el.oninput=()=>{rows[+el.dataset.i].g=parseFloat(el.value)||0;$("rcSum").innerHTML=sumHTML()});
+  O.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=()=>{rows.splice(+b.dataset.rdel,1);draw()});
+  const sv=$("rcSave");if(sv)sv.onclick=()=>{const n=$("rcN").value.trim();if(!n){toast("Give the recipe a name");return}const{S,por,W,ok}=tot();if(!ok.length){toast("No recognised ingredients");return}
+   const f={n:n.slice(0,50),sl:"1 portion",sg:Math.round(W/por),kcal:S.kcal/W*100,p:S.p/W*100,c:S.c/W*100,f:S.f/W*100,fi:S.fi/W*100,cat:"Recipe",recipe:{text:$("rcT").value,portions:por,cooked:parseFloat($("rcW").value)||null}};
+   const i=db.foods.findIndex(x=>x.n.toLowerCase()===f.n.toLowerCase());if(i>=0)db.foods[i]=f;else db.foods.push(f);saveDB();closeSheet();toast(`Recipe “${f.n}” saved ⭐ — ${nf(S.kcal/por)} kcal per portion`);if($("food").classList.contains("show"))renderFood()}};
+ ["rcP","rcW"].forEach(id=>$(id).oninput=()=>{const e=$("rcSum");if(e)e.innerHTML=sumHTML()});
+ $("rcGo").onclick=()=>{rows=[];$("rcT").value.split(/\n|,|;/).map(x=>x.replace(/^[-*•\d]+[.)]\s+/,"").trim()).filter(Boolean).forEach(part=>{const q=parseQty(part),f=matchFood(q.name,true);rows.push({text:part,food:f,n:q.n,u:q.u,g:f?Math.round(toGrams(f,q.n,q.u)):0})});draw()};
+ if(R.text)$("rcGo").click();
+}
+
+/* ================= progress photos (IndexedDB, stays on the phone) ================= */
+const PDB={d:null,open(){return this.d?Promise.resolve(this.d):new Promise((ok,bad)=>{const r=indexedDB.open("gymTrackerPhotos",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>{this.d=r.result;ok(this.d)};r.onerror=()=>bad(r.error)})},
+ async all(pid){const d=await this.open();return new Promise(ok=>{const out=[];d.transaction("photos").objectStore("photos").openCursor().onsuccess=e=>{const c=e.target.result;if(c){if(c.value.pid===pid)out.push(c.value);c.continue()}else ok(out.sort((a,b)=>new Date(a.date)-new Date(b.date)))}})},
+ async put(o){const d=await this.open();return new Promise((ok,bad)=>{const t=d.transaction("photos","readwrite");t.objectStore("photos").put(o);t.oncomplete=()=>ok();t.onerror=()=>bad(t.error)})},
+ async del(id){const d=await this.open();return new Promise(ok=>{const t=d.transaction("photos","readwrite");t.objectStore("photos").delete(id);t.oncomplete=()=>ok()})}};
+let photoURLs=[];const purl=b=>{const u=URL.createObjectURL(b);photoURLs.push(u);return u};
+async function shrinkPhoto(file){const img=await createImageBitmap(file),sc=Math.min(1,1100/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,"image/jpeg",.78))}
+const weightNear=(pid,date)=>{const t=new Date(date).getTime(),L=db.body.filter(b=>b.pid===pid&&b.weight);if(!L.length)return null;const b=L.reduce((a,x)=>Math.abs(new Date(x.date)-t)<Math.abs(new Date(a.date)-t)?x:a);return Math.abs(new Date(b.date)-t)<14*864e5?b.weight:null};
+async function renderPhotos(pid){
+ const el=$("photoCard");photoURLs.forEach(u=>URL.revokeObjectURL(u));photoURLs=[];
+ let L=[];try{L=await PDB.all(pid)}catch(e){el.innerHTML=`<h3>📸 Progress photos</h3><p class="muted">Photos aren't available in this browser mode.</p>`;return}
+ el.innerHTML=`<div class="row"><h3 style="margin:0">📸 Progress photos</h3>${L.length>1?`<button class="small grow0" id="phCmp">Compare</button>`:""}</div>
+ <p class="muted small">Private — stored only on this phone (not included in exports). Same spot, same light, every 2–4 weeks works best.</p>
+ <div class="row"><select id="phPose" class="grow0" style="width:auto"><option>Front</option><option>Side</option><option>Back</option></select><label class="btnlike primary">📷 Add photo<input type="file" accept="image/*" id="phIn" hidden></label></div>
+ <div class="phgrid">${L.slice().reverse().map(x=>`<button class="ph" data-ph="${x.id}"><img src="${purl(x.blob)}" alt="${esc(x.pose)} photo"><span>${new Date(x.date).toLocaleDateString()} · ${esc(x.pose)}</span></button>`).join("")||`<p class="muted small">No photos yet.</p>`}</div>`;
+ $("phIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const blob=await shrinkPhoto(f);await PDB.put({id:uid(),pid,date:new Date().toISOString(),pose:$("phPose").value,blob});toast("Photo saved 📸");renderPhotos(pid)}catch(x){toast("Couldn't save the photo")}};
+ el.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>{const x=L.find(p=>p.id===b.dataset.ph),w=weightNear(pid,x.date);
+  openSheet(`<div class="sheetTop"><h2>${esc(x.pose)} · ${new Date(x.date).toLocaleDateString()}</h2><button class="small" data-close>✕</button></div><img class="phbig" src="${purl(x.blob)}" alt="">${w?`<p>Weight around then: <b>${w} kg</b></p>`:""}<div class="actions"><button class="danger" id="phDel">Delete photo</button></div>`);
+  $("phDel").onclick=async()=>{if(!confirm("Delete this photo?"))return;await PDB.del(x.id);closeSheet();renderPhotos(pid)}});
+ const c=$("phCmp");if(c)c.onclick=()=>{
+  const opt=sel=>L.map(x=>`<option value="${x.id}" ${x.id===sel?"selected":""}>${new Date(x.date).toLocaleDateString()} · ${esc(x.pose)}</option>`).join("");
+  const last=L[L.length-1],first=L.find(x=>x.pose===last.pose)||L[0];
+  openSheet(`<div class="sheetTop"><h2>Compare</h2><button class="small" data-close>✕</button></div><div class="row"><select id="cA">${opt(first.id)}</select><select id="cB">${opt(last.id)}</select></div><div class="cmp" id="cmpBox"></div>`);
+  const draw=()=>{const a=L.find(x=>x.id===$("cA").value),b=L.find(x=>x.id===$("cB").value),wa=weightNear(pid,a.date),wb=weightNear(pid,b.date),days=Math.round((new Date(b.date)-new Date(a.date))/864e5);
+   $("cmpBox").innerHTML=[a,b].map((x,i)=>`<figure><img src="${purl(x.blob)}" alt=""><figcaption>${new Date(x.date).toLocaleDateString()}${[wa,wb][i]?` · ${[wa,wb][i]} kg`:""}</figcaption></figure>`).join("")+`<p class="small" style="grid-column:1/-1;text-align:center">${Math.abs(days)} days apart${wa&&wb?` · ${(wb-wa>0?"+":"")+r1(wb-wa)} kg`:""}</p>`};
+  $("cA").onchange=draw;$("cB").onchange=draw;draw()};
+}
+
+/* ================= strength goals ================= */
+function renderGoals(pid){
+ const G=db.goals.filter(g=>g.pid===pid);
+ $("goalCard").innerHTML=`<div class="row"><h3 style="margin:0">🎯 Strength goals</h3><button class="small grow0" id="glAdd">+ Add goal</button></div>
+ ${G.length?G.map(g=>{const best=bestWeight(pid,g.ex),pct=g.target<=g.start?100:clamp((best-g.start)/(g.target-g.start)*100,0,100),done=best>=g.target;
+  return`<div class="goal"><div class="row"><b>${esc(g.ex)}</b><span class="grow0">${done?"🏆 ":""}${best} / ${g.target} kg</span><button class="small grow0 gdel" data-gdel="${g.id}">✕</button></div>
+  <div class="bar"><i style="width:${done?100:pct}%;${done?"background:#fbbf24":""}"></i></div><small>${done?`Reached${g.done?" on "+new Date(g.done).toLocaleDateString():""} — set a new goal!`:`${Math.round(pct)}% · started at ${g.start} kg · ${r1(g.target-best)} kg to go`}</small></div>`}).join(""):`<p class="muted small">Set a target like “Bench press 80 kg” and watch the bar fill up.</p>`}`;
+ $("glAdd").onclick=()=>{
+  const names=[...new Set([...histOf(pid).flatMap(w=>w.exercises.map(e=>exInfo(e.name).n)),...EX.filter(e=>e.ty==="w").map(e=>e.n)])].filter(n=>exInfo(n).ty==="w");
+  openSheet(`<div class="sheetTop"><h2>New strength goal</h2><button class="small" data-close>✕</button></div>
+  <label>Exercise</label><select id="gEx">${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select><p class="small" id="gNow"></p>
+  <label>Target weight (kg)</label><input id="gT" type="number" inputmode="decimal" step="2.5"><div class="actions"><button class="primary" id="gSave">Save goal</button></div>`);
+  const now=()=>{const b=bestWeight(pid,$("gEx").value);$("gNow").textContent=b?`Your best so far: ${b} kg`:"Not logged yet — your first workout sets the starting point.";if(!$("gT").value&&b)$("gT").value=Math.ceil(b*1.15/2.5)*2.5};
+  $("gEx").onchange=()=>{$("gT").value="";now()};now();
+  $("gSave").onclick=()=>{const t=parseFloat($("gT").value);if(!(t>0)){toast("Enter a target");return}db.goals.push({id:uid(),pid,ex:$("gEx").value,target:t,start:bestWeight(pid,$("gEx").value),created:new Date().toISOString()});saveDB();closeSheet();renderProgress();toast("Goal set 🎯")}};
+ $("goalCard").querySelectorAll("[data-gdel]").forEach(b=>b.onclick=()=>{if(!confirm("Remove this goal?"))return;db.goals=db.goals.filter(g=>g.id!==b.dataset.gdel);saveDB();renderGoals(pid)});
+}
+function goalHits(entries){const out=[];entries.forEach(e=>db.goals.filter(g=>g.pid===e.pid&&!g.done).forEach(g=>{if(bestWeight(g.pid,g.ex)>=g.target){g.done=new Date().toISOString();out.push(`🎯 Goal reached — ${person(g.pid).name}: ${g.ex} ${g.target} kg!`)}}));if(out.length)saveDB();return out}
+
+/* ================= sleep & recovery ================= */
+const SQ=["😫","😕","😐","🙂","😄"],SORE=["None","Light","Some","Sore","Very sore"];
+function readiness(r){return Math.round(clamp((r.h-4)/4,0,1)*40+(r.q-1)/4*20+(r.e-1)/4*25+(5-r.s)/4*15)}
+function renderSleepCard(){
+ const pid=db.active,k=dkey(new Date()),r=db.sleep[pid+"|"+k],el=$("sleepCard");
+ if(r&&!el._edit){const sc=readiness(r),msg=sc>=75?"Ready to push today 💪":sc>=50?"Good to train normally 👍":"Take it easier — light session, mobility or rest 🧘";
+  el.innerHTML=`<div class="row"><h3 style="margin:0">😴 Recovery today</h3><button class="small grow0" id="slEdit">Edit</button></div>
+  <div class="readi"><b style="color:${sc>=75?"var(--green)":sc>=50?"#fbbf24":"#f87171"}">${sc}</b><div><b>${msg}</b><br><small>${r.h} h sleep · quality ${SQ[r.q-1]} · energy ${r.e}/5 · soreness ${SORE[r.s-1].toLowerCase()}</small></div></div>`;
+  $("slEdit").onclick=()=>{el._edit=1;renderSleepCard()};return}
+ const v=r||{h:7.5,q:3,e:3,s:2};
+ const chips=(key,arr)=>`<div class="chips">${arr.map((t,i)=>`<button class="chip ${v[key]===i+1?"on":""}" data-sk="${key}" data-sv="${i+1}">${t}</button>`).join("")}</div>`;
+ el.innerHTML=`<h3>😴 How did you sleep, ${esc(person(pid).name)}?</h3>
+ <label>Hours of sleep</label><div class="row"><input id="slH" type="number" inputmode="decimal" step="0.5" min="0" max="16" value="${v.h}"><span class="grow0 muted">hours</span></div>
+ <label>Sleep quality</label>${chips("q",SQ)}<label>Energy</label>${chips("e",["1 Drained","2","3","4","5 Great"])}<label>Muscle soreness</label>${chips("s",SORE)}
+ <div class="actions"><button class="primary" id="slSave">Save check-in</button>${r?`<button id="slCancel">Cancel</button>`:""}</div>`;
+ el.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{v[b.dataset.sk]=+b.dataset.sv;el.querySelectorAll(`[data-sk="${b.dataset.sk}"]`).forEach(x=>x.classList.toggle("on",x===b))});
+ $("slSave").onclick=()=>{v.h=clamp(parseFloat($("slH").value)||0,0,16);db.sleep[pid+"|"+k]={...v};saveDB();el._edit=0;renderSleepCard();toast(`Readiness: ${readiness(v)} / 100`)};
+ const cn=$("slCancel");if(cn)cn.onclick=()=>{el._edit=0;renderSleepCard()};
+}
+function renderSleepStats(pid){
+ const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return dkey(d)}),R=days.map(k=>db.sleep[pid+"|"+k]),L=R.filter(Boolean);
+ const el=$("sleepStats");
+ if(!L.length){el.innerHTML=`<h3>😴 Sleep &amp; recovery</h3><p class="muted small">Do the daily check-in on the Workout tab to see your sleep, energy and readiness here.</p>`;return}
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const all=Object.entries(db.sleep).filter(([k])=>k.startsWith(pid+"|")),volBy=k=>db.history.filter(h=>h.pid===pid&&dkey(h.date)===k).reduce((a,h)=>a+volOf(h),0);
+ const good=[],bad=[];all.forEach(([k,r])=>{const v=volBy(k.split("|")[1]);if(v>0)(r.h>=7?good:bad).push(v)});
+ const insight=good.length>=3&&bad.length>=3?(()=>{const d=(avg(good)/avg(bad)-1)*100;return`On days after 7+ h sleep you lifted <b>${Math.abs(Math.round(d))}% ${d>=0?"more":"less"}</b> volume than after shorter nights.`})():"After a few weeks of check-ins you'll see how sleep affects your training.";
+ el.innerHTML=`<h3>😴 Sleep &amp; recovery · 14 days</h3><canvas id="sleepChart" style="height:170px"></canvas>
+ <div class="stats"><div class="stat"><strong>${r1(avg(L.map(r=>r.h)))} h</strong><span>Average sleep</span></div><div class="stat"><strong>${r1(avg(L.map(readiness)))}</strong><span>Average readiness</span></div></div>
+ <p class="small">${insight}</p><div class="legend"><span><i style="background:#818cf8"></i>Sleep (h)</span><span><i style="background:#fbbf24"></i>Energy (1–5)</span><span>— 7 h line</span></div>`;
+ const c=$("sleepChart"),dpr=window.devicePixelRatio||1,W=c.clientWidth||600,H=c.clientHeight||170;c.width=W*dpr;c.height=H*dpr;const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+ const lt=document.documentElement.dataset.theme==="light",pb=20,bw=(W-16)/14,Y=h=>H-pb-(H-pb-8)*h/10;x.font="10px system-ui";
+ R.forEach((r,i)=>{const bx=8+i*bw;x.fillStyle=lt?"#5c6d61":"#9baa9e";const l=keyDate(days[i]).getDate()+"";x.fillText(l,bx+bw/2-x.measureText(l).width/2,H-5);if(!r)return;
+  x.fillStyle="#818cf8";x.beginPath();x.roundRect(bx+bw*.2,Y(r.h),bw*.6,H-pb-Y(r.h),4);x.fill();x.fillStyle="#fbbf24";x.beginPath();x.arc(bx+bw/2,Y(r.e*2),3.5,0,7);x.fill()});
+ x.strokeStyle=lt?"#4c5d51":"#cfe0d2";x.setLineDash([4,4]);x.beginPath();x.moveTo(4,Y(7));x.lineTo(W-4,Y(7));x.stroke();x.setLineDash([]);
+}
+
+/* ================= weekly report ================= */
+let wrOff=-1;
+function weekRange(off){const s=weekStart(new Date());s.setDate(s.getDate()+7*off);const e=new Date(s);e.setDate(s.getDate()+7);return[s,e]}
+function reportData(pid,off){
+ const[s,e]=weekRange(off),[ps,pe]=weekRange(off-1),inR=(d,a,b)=>{d=new Date(d);return d>=a&&d<b},H=histOf(pid).filter(w=>inR(w.date,s,e)),HP=histOf(pid).filter(w=>inR(w.date,ps,pe));
+ const sets=L=>L.reduce((a,w)=>a+w.exercises.reduce((b,x)=>b+x.sets.length,0),0),vol=L=>L.reduce((a,w)=>a+volOf(w),0);
+ const best={},prs=[];histOf(pid).slice().reverse().forEach(w=>w.exercises.forEach(x=>{const k=exInfo(x.name).n,b=Math.max(0,...x.sets.map(t=>t.weight||0));if(b>0){if(best[k]!==undefined&&b>best[k]&&inR(w.date,s,e))prs.push(`${k} ${b} kg`);if(best[k]===undefined||b>best[k])best[k]=b}}));
+ const keys=[...Array(7)].map((_,i)=>{const d=new Date(s);d.setDate(d.getDate()+i);return dkey(d)}),fd=keys.map(k=>sumN(foodOf(pid,k))).filter(x=>x.kcal>0);
+ const wat=keys.map(k=>waterOf(pid,k)).filter(Boolean),sl=keys.map(k=>db.sleep[pid+"|"+k]).filter(Boolean);
+ const bw=db.body.filter(b=>b.pid===pid&&b.weight&&inR(b.date,s,e)).sort((a,b)=>new Date(a.date)-new Date(b.date)),prevW=db.body.filter(b=>b.pid===pid&&b.weight&&new Date(b.date)<s).sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+ const msets={};H.forEach(w=>w.exercises.forEach(x=>{const info=exInfo(x.name);info.m.forEach(m=>(REG[m]||[]).forEach(g=>msets[REGNAME[g]]=(msets[REGNAME[g]]||0)+x.sets.length))}));
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+ return{s,e,H,HP,w:H.length,goal:person(pid).goal||3,sets:sets(H),vol:vol(H),pvol:vol(HP),prs,days:fd.length,kcal:avg(fd.map(x=>x.kcal)),prot:avg(fd.map(x=>x.p)),T:targetsOf(pid),water:avg(wat),wgoal:person(pid).water||2500,sleep:avg(sl.map(x=>x.h)),sleepN:sl.length,
+  wchg:bw.length?(bw[bw.length-1].weight-(prevW?prevW.weight:bw[0].weight)):null,wNow:bw.length?bw[bw.length-1].weight:null,missing:H.length>=2?[...new Set(Object.values(REGNAME))].filter(n=>!msets[n]&&!["Forearms","Obliques","Adductors","Traps"].includes(n)):[],burn:H.reduce((a,w)=>a+workoutKcal(w),0)}}
+function reportHTML(pid,off){const d=reportData(pid,off),p=person(pid),tips=[];
+ if(d.w<d.goal)tips.push(`You trained ${d.w} of ${d.goal} times — plan your gym days in advance for next week.`);else tips.push(`Weekly goal hit (${d.w}/${d.goal}) — great consistency! 🔥`);
+ if(d.pvol&&d.vol)tips.push(d.vol>=d.pvol?`Volume up ${Math.round((d.vol/d.pvol-1)*100)}% vs the week before — progressive overload working. 📈`:`Volume down ${Math.round((1-d.vol/d.pvol)*100)}% vs the week before — fine for a lighter week, otherwise try to beat your “last time” numbers.`);
+ if(d.days&&d.T.p&&d.prot<d.T.p*.9)tips.push(`Protein averaged ${nf(d.prot)} g (target ${nf(d.T.p)} g) — add an easy protein source like skyr, eggs, a shake or chicken.`);
+ if(d.days&&d.kcal>d.T.kcal*1.1)tips.push(`Calories averaged ${fmt(d.kcal)} — about ${fmt(d.kcal-d.T.kcal)} over your target.`);else if(d.days&&d.kcal<d.T.kcal*.85)tips.push(`Calories averaged ${fmt(d.kcal)} — well under your ${fmt(d.T.kcal)} target. Eating too little slows recovery and muscle gain.`);
+ if(d.water&&d.water<d.wgoal*.8)tips.push(`Water averaged ${fmt(d.water)} ml — keep a bottle with you to reach ${fmt(d.wgoal)} ml.`);
+ if(d.sleepN&&d.sleep<7)tips.push(`Sleep averaged ${r1(d.sleep)} h — 7–9 h is when strength and muscle are built.`);
+ if(d.missing.length)tips.push(`Not trained this week: ${d.missing.join(", ")} — add one exercise for them next week (see 📚 Exercises).`);
+ if(!d.days)tips.push("Log your meals in 🍽 Food to get nutrition feedback in this report.");
+ const fmtR=dt=>dt.toLocaleDateString(undefined,{day:"numeric",month:"short"}),eD=new Date(d.e);eD.setDate(eD.getDate()-1);
+ return{d,html:`<p class="muted small">${fmtR(d.s)} – ${fmtR(eD)} · ${esc(p.name)}</p>
+ <div class="stats"><div class="stat"><strong>${d.w}/${d.goal}</strong><span>Workouts</span></div><div class="stat"><strong>${fmt(d.vol)}</strong><span>Volume kg${d.pvol?` · ${d.vol>=d.pvol?"▲":"▼"} ${Math.abs(Math.round((d.vol/d.pvol-1)*100))}%`:""}</span></div>
+ <div class="stat"><strong>${d.days?fmt(d.kcal):"—"}</strong><span>Avg kcal / day${d.days?` (${d.days} day${d.days===1?"":"s"} logged)`:""}</span></div><div class="stat"><strong>${d.days?nf(d.prot)+" g":"—"}</strong><span>Avg protein / day</span></div>
+ <div class="stat"><strong>${d.wchg!=null?(d.wchg>0?"+":"")+r1(d.wchg)+" kg":"—"}</strong><span>Weight change${d.wNow?` · now ${d.wNow} kg`:""}</span></div><div class="stat"><strong>${d.sleepN?r1(d.sleep)+" h":"—"}</strong><span>Avg sleep</span></div></div>
+ ${d.prs.length?`<p class="small"><b>🏆 New PRs:</b> ${d.prs.map(esc).join(" · ")}</p>`:""}<p class="small">🔥 ≈${fmt(d.burn)} kcal burned in workouts (estimate)${d.water?` · 💧 ${fmt(d.water)} ml water/day`:""}</p>
+ <h3 style="margin-top:10px">Tips for next week</h3><ul class="small">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>`}}
+function renderReport(pid){const{d,html}=reportHTML(pid,wrOff);
+ $("wrCard").innerHTML=`<div class="row"><button class="small grow0" id="wrPrev">‹</button><h3 style="margin:0;text-align:center">📋 ${wrOff===0?"This week so far":wrOff===-1?"Last week":"Weekly report"}</h3><button class="small grow0" id="wrNext" ${wrOff>=0?"disabled":""}>›</button></div>${html}<div class="actions"><button class="small" id="wrShare">📤 Share report</button></div>`;
+ $("wrPrev").onclick=()=>{wrOff--;renderReport(pid)};$("wrNext").onclick=()=>{if(wrOff<0){wrOff++;renderReport(pid)}};
+ $("wrShare").onclick=async()=>{const t=`💪 ${person(pid).name}'s week (${d.s.toLocaleDateString()})\nWorkouts: ${d.w}/${d.goal}\nVolume: ${fmt(d.vol)} kg\n${d.prs.length?"PRs: "+d.prs.join(", ")+"\n":""}${d.days?`Avg calories: ${fmt(d.kcal)} · protein ${nf(d.prot)} g\n`:""}${d.wchg!=null?`Weight change: ${(d.wchg>0?"+":"")+r1(d.wchg)} kg\n`:""}— Gym Tracker`;
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);toast("Report copied — paste it anywhere")}catch(e){toast("Couldn't share")}};
+}
+function maybeWeeklyPopup(){const wk=weekKey(new Date());if(db.settings.wrSeen===wk)return;const pid=db.active,d=reportData(pid,-1);db.settings.wrSeen=wk;saveDB();
+ if(!d.w&&!d.days)return;if(session||$("sheet").classList.contains("open"))return;
+ openSheet(`<div class="sheetTop"><h2>📋 Your weekly report</h2><button class="small" data-close>✕</button></div>${reportHTML(pid,-1).html}<div class="actions"><button class="primary" data-close>Let's go 💪</button></div>`)}
 
 /* ================= tabs & init ================= */
 function showTab(id){
@@ -2065,6 +2318,7 @@ if(!session){try{const o=JSON.parse(localStorage.getItem(ACT1));const s=o&&(o.se
 session&&(session.pids=session.pids.filter(id=>db.people.some(p=>p.id===id)),session.pids.length||(session.pids=[db.active]));
 $("workoutDate").value=nowLocal();
 renderLibFilters();renderGuide();refreshAll();showSessionUI();if(session)renderSession();updTimer();
+setTimeout(maybeWeeklyPopup,1500);
 </script>
 </body>
 </html>

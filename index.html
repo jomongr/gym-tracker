@@ -246,7 +246,7 @@ html[data-theme=light] .platesvg{background:#eef3ef}
 .mbar{margin:6px 0}.mbar .top{display:flex;justify-content:space-between;gap:6px;font-size:12px}.mbar .top span:last-child{color:var(--muted);white-space:nowrap}
 .mbar .track{height:7px;border-radius:9px;background:var(--panel2);overflow:hidden;margin-top:3px}.mbar .track i{display:block;height:100%;border-radius:9px}
 .over{color:#f87171!important}
-.mealtop{display:flex;align-items:center;gap:8px}.mealtop h3{margin:0}.mealtop .kc{margin-left:auto;font-weight:800;color:var(--green);white-space:nowrap}
+.mealtop{display:flex;align-items:center;gap:8px}.medit{padding:4px 8px!important;font-size:13px!important;background:transparent!important;border:0!important}.mealtop h3{margin:0}.mealtop .kc{margin-left:auto;font-weight:800;color:var(--green);white-space:nowrap}
 .mtags{font-size:12px;color:var(--muted);margin:3px 0 6px}.mtags i{font-style:normal;font-weight:800}
 button.fitem{display:flex;width:100%;align-items:center;gap:8px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 2px;font-weight:600;color:var(--text)}
 .fitem span{display:block;font-size:12px;color:var(--muted);font-weight:400}.fitem b{margin-left:auto;white-space:nowrap}
@@ -348,6 +348,7 @@ html[data-theme=light] button.ph{background:transparent;border:0}
  <div class="quickfood"><button class="primary" id="addAnyBtn">🔍 Add food</button><button id="barcodeBtn">▥ Barcode</button><button id="smartBtn">✍️ Type food</button><button id="labelBtn">📷 Scan label</button><button id="recipeBtn" class="span2">🍲 Recipe builder</button></div>
  <div class="card" id="foodSum"></div>
  <div class="card" id="waterCard"></div>
+ <p class="muted small" style="margin:4px 2px">Tap a food to change the amount or move it · ✏️ renames a meal</p>
  <div id="mealList"></div>
  <div class="card"><h3>Last 7 days</h3><canvas id="foodChart" style="height:180px"></canvas><p class="muted small" id="foodWeekInfo"></p></div>
  <p class="muted small" style="text-align:center">Nutrition values are typical averages — check the package for exact numbers.</p>
@@ -1673,6 +1674,7 @@ function shareCard(entries,prs,dur){
 
 /* ================= nutrition / calorie tracker ================= */
 const MEALS=[["breakfast","🍳 Breakfast"],["pre","⚡ Pre-workout"],["post","💪 Post-workout"],["snacks","🍎 Snacks"],["lunch","🍛 Lunch"],["dinner","🍲 Dinner"]];
+const MEAL_DEF=MEALS.map(x=>x[1]);function applyMealNames(){const n=db.settings.mealNames||{};MEALS.forEach((x,i)=>x[1]=n[x[0]]||MEAL_DEF[i])}
 const MEAL_TIP={pre:"1–2 h before training: easy carbs + a little protein (e.g. banana + yogurt, oats, toast with honey).",post:"Within ~2 h after training: 20–40 g protein + carbs (e.g. whey + banana, chicken + rice, skyr + oats)."};
 const NUTR=[["p","Protein","#38bdf8"],["c","Carbs","#fbbf24"],["f","Fat","#f472b6"],["fi","Fiber","#84cc16"]];
 const FOODS=[];
@@ -1746,7 +1748,7 @@ function renderFood(){
  $("tgBtn").onclick=()=>openTargets(pid);
  const yk=shiftKey(foodDate,-1);
  $("mealList").innerHTML=MEALS.map(([m,label])=>{const I=L.filter(x=>x.meal===m),s=sumN(I),hasY=foodOf(pid,yk).some(x=>x.meal===m);
-  return`<div class="card meal"><div class="mealtop"><h3>${label}</h3><span class="kc">${fmt(s.kcal)} kcal</span></div>
+  return`<div class="card meal"><div class="mealtop"><h3>${esc(label)}</h3><button class="small medit" data-medit="${m}" aria-label="Rename or move">✏️</button><span class="kc">${fmt(s.kcal)} kcal</span></div>
   <div class="mtags">${NUTR.map(([k,n,col])=>`<span><i style="color:${col}">${k==="fi"?"Fi":n[0]}</i> ${r1(s[k])} g</span>`).join(" · ")}</div>
   ${MEAL_TIP[m]&&!I.length?`<p class="muted small">💡 ${MEAL_TIP[m]}</p>`:""}
   ${I.map(x=>`<button class="fitem" data-fid="${x.id}"><div>${esc(x.name)}<span>${amountText(x)} · P ${r1(x.p)} · C ${r1(x.c)} · F ${r1(x.f)} · Fi ${r1(x.fi)}</span></div><b>${nf(x.kcal)}</b></button>`).join("")}
@@ -1755,6 +1757,7 @@ function renderFood(){
  ML.querySelectorAll("[data-addm]").forEach(b=>b.onclick=()=>openFoodAdd(b.dataset.addm));
  ML.querySelectorAll("[data-copym]").forEach(b=>b.onclick=()=>{foodOf(pid,yk).filter(x=>x.meal===b.dataset.copym).forEach(x=>db.food.push({...x,id:uid(),date:foodDate}));saveDB();renderFood();toast("Copied from yesterday ✓")});
  ML.querySelectorAll("[data-fid]").forEach(b=>b.onclick=()=>editFood(b.dataset.fid));
+ ML.querySelectorAll("[data-medit]").forEach(b=>b.onclick=()=>editMeal(b.dataset.medit));
  renderWater();
  drawFoodWeek(pid,T);
 }
@@ -1824,13 +1827,26 @@ function openFoodAdd(meal){
 function editFood(id){
  const x=db.food.find(i=>i.id===id);if(!x)return;
  openSheet(`<div class="sheetTop"><h2>${esc(x.name)}</h2><button class="small" data-close>✕</button></div>
- ${x.per?`<label>Amount (g)${x.sv?` — 1 ${esc(x.sl)} = ${x.sv} g`:""}</label><input id="efG" type="number" inputmode="decimal" value="${r1(x.g)}">`:`<p class="muted">Quick-add entry.</p>`}
- <p class="small" id="efPrev"></p><label>Meal</label><select id="efM">${MEALS.map(([m,l])=>`<option value="${m}" ${m===x.meal?"selected":""}>${l}</option>`).join("")}</select>
+ ${x.per?`<label>Amount (g)${x.sv?` — ${esc(x.sl)} = ${x.sv} g`:""}</label><input id="efG" type="number" inputmode="decimal" value="${r1(x.g)}">`:`<p class="muted">Quick-add entry.</p>`}
+ <p class="small" id="efPrev"></p><label>Move to another meal</label><div class="chips">${MEALS.map(([m,l])=>`<button class="chip ${m===x.meal?"on":""}" data-mv="${m}">${esc(l)}</button>`).join("")}</div>
  <div class="actions"><button class="danger" id="efDel">Delete</button><button class="primary" id="efSave">Save</button></div>`);
  const calc=()=>{const g=x.per?(parseFloat($("efG").value)||0):0,k=g/100,v=x.per?{kcal:x.per.kcal*k,p:x.per.p*k,c:x.per.c*k,f:x.per.f*k,fi:x.per.fi*k}:x;$("efPrev").innerHTML=`<b>${nf(v.kcal)} kcal</b> · P ${r1(v.p)} g · C ${r1(v.c)} g · F ${r1(v.f)} g · Fi ${r1(v.fi)} g`;return{g,v}};
  if(x.per)$("efG").oninput=calc;calc();
  $("efDel").onclick=()=>{db.food=db.food.filter(i=>i.id!==id);saveDB();closeSheet();renderFood()};
- $("efSave").onclick=()=>{const{g,v}=calc();if(x.per){x.g=g;Object.assign(x,{kcal:v.kcal,p:v.p,c:v.c,f:v.f,fi:v.fi})}x.meal=$("efM").value;saveDB();closeSheet();renderFood()};
+ const apply=()=>{const{g,v}=calc();if(x.per){x.g=g;Object.assign(x,{kcal:v.kcal,p:v.p,c:v.c,f:v.f,fi:v.fi})}};
+ $("sheetIn").querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{apply();const moved=x.meal!==b.dataset.mv;x.meal=b.dataset.mv;saveDB();closeSheet();renderFood();if(moved)toast(`Moved to ${MEALS.find(q=>q[0]===x.meal)[1]} ✓`)});
+ $("efSave").onclick=()=>{apply();saveDB();closeSheet();renderFood()};
+}
+function editMeal(m){
+ const i=MEALS.findIndex(x=>x[0]===m),cur=MEALS[i][1],pid=db.active,items=foodOf(pid,foodDate).filter(x=>x.meal===m);
+ openSheet(`<div class="sheetTop"><h2>✏️ ${esc(cur)}</h2><button class="small" data-close>✕</button></div>
+ <label>Rename this meal</label><div class="row"><input id="mnName" value="${esc(cur)}" maxlength="30"><button class="primary grow0" id="mnSave">Save</button></div>
+ <div class="actions"><button class="small" id="mnReset">↺ Back to “${esc(MEAL_DEF[i])}”</button></div>
+ <p class="muted small">Tip: you can add an emoji, e.g. “🥗 Lunch 2”. The name changes for every day and every person.</p>
+ ${items.length?`<label>Move all ${items.length} food${items.length===1?"":"s"} from this meal to</label><div class="chips">${MEALS.filter(x=>x[0]!==m).map(([k,l])=>`<button class="chip" data-mvall="${k}">${esc(l)}</button>`).join("")}</div>`:""}`);
+ const set=v=>{db.settings.mealNames=db.settings.mealNames||{};if(v&&v!==MEAL_DEF[i])db.settings.mealNames[m]=v;else delete db.settings.mealNames[m];applyMealNames();saveDB();closeSheet();renderFood()};
+ $("mnSave").onclick=()=>set($("mnName").value.trim());$("mnReset").onclick=()=>set("");
+ $("sheetIn").querySelectorAll("[data-mvall]").forEach(b=>b.onclick=()=>{items.forEach(x=>x.meal=b.dataset.mvall);saveDB();closeSheet();renderFood();toast(`Moved ${items.length} food${items.length===1?"":"s"} to ${MEALS.find(q=>q[0]===b.dataset.mvall)[1]} ✓`)});
 }
 function openTargets(pid){
  const p=person(pid),T=targetsOf(pid),bw=(db.body.filter(b=>b.pid===pid&&b.weight).sort((a,b)=>new Date(b.date)-new Date(a.date))[0]||{}).weight||"",cp=p.calc||{};
@@ -2312,7 +2328,7 @@ if(document.documentElement.dataset.desk&&!localStorage.getItem("deskTipSeen")){
  <p>Chrome's <b>Desktop site</b> setting is on, so pages are drawn at computer size. I've scaled the app to fit your phone, but for the best result:</p>
  <ol><li>Open this page in Chrome, tap <b>⋮</b> and <b>untick “Desktop site”</b>.</li><li>If you already installed the app: long-press its icon → <b>Uninstall</b>, then install it again from Chrome (⋮ → <b>Install app</b>). Your workouts stay saved.</li></ol>
  <div class="actions"><button class="primary" data-close>Got it</button></div>`);localStorage.setItem("deskTipSeen","1")},900)}
-loadDB();
+loadDB();applyMealNames();
 try{const a=JSON.parse(localStorage.getItem(ACT2));if(a&&Array.isArray(a.exercises)&&Array.isArray(a.pids))session=a}catch(e){}
 if(!session){try{const o=JSON.parse(localStorage.getItem(ACT1));const s=o&&(o.session||o);if(s&&Array.isArray(s.exercises)&&!o.editingIndex){session={date:s.date||new Date().toISOString(),pids:["me"],editId:null,exercises:s.exercises.map(e=>({name:e.name,sets:{me:(e.sets||[]).map(x=>newSet(x))}}))};saveActive()}localStorage.removeItem(ACT1)}catch(e){}}
 session&&(session.pids=session.pids.filter(id=>db.people.some(p=>p.id===id)),session.pids.length||(session.pids=[db.active]));

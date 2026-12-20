@@ -304,6 +304,14 @@ button.setno{padding:4px 0;background:transparent!important;border:0!important;f
 .banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.4);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:13.5px}.banner span{flex:1 1 100%}
 #voiceBtn.rec{background:#f87171!important;color:#fff!important;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.6}}
 .chip.has{border-color:var(--green)}
+
+.sexpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}.sexpick button{padding:18px 8px;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:4px}.sexpick i{font-style:normal;font-size:30px;line-height:1}
+.sexpick button.on{background:var(--green);color:#14200e;border-color:var(--green)}
+button.cy{padding:7px 0;font-size:13px;background:transparent;border:1px solid transparent;border-radius:50%;aspect-ratio:1;font-weight:600;color:var(--text);position:relative;display:grid;place-items:center}
+button.cy em{position:absolute;bottom:1px;left:0;right:0;font-style:normal;font-size:9px;line-height:1;color:#0ea5e9}
+button.cy.per{background:#f472b6;color:#fff}button.cy.pred{background:rgba(244,114,182,.28);border:1px dashed #f472b6}button.cy.fert{background:rgba(56,189,248,.3)}button.cy.today{outline:2px solid var(--text);outline-offset:1px}
+html[data-theme=light] button.cy{background:transparent;border-color:transparent}html[data-theme=light] button.cy.per{background:#ec4899;color:#fff}html[data-theme=light] button.cy.pred{background:#fce7f3;border:1px dashed #ec4899}html[data-theme=light] button.cy.fert{background:#e0f2fe}
+html[data-theme=light] .sexpick button.on{background:#84cc16;border-color:#84cc16;color:#13200b}
 </style>
 </head>
 <body>
@@ -330,6 +338,7 @@ button.setno{padding:4px 0;background:transparent!important;border:0!important;f
  <div class="stats" id="statTiles"></div>
  <div class="card" id="weekCard"></div>
  <div class="card" id="sleepCard"></div>
+ <div class="card" id="cycleCard" hidden></div>
 
  <div id="startArea">
   <div class="card">
@@ -1149,7 +1158,7 @@ let db;
 function loadDB(){
  try{db=JSON.parse(localStorage.getItem(KEY2))}catch(e){db=null}
  if(!db||!Array.isArray(db.people)){
-  db={v:2,people:[{id:"me",name:"Me",color:COLORS[0]}],active:"me",history:[],custom:[],body:[],plans:[],food:[],foods:[],water:{},sleep:{},goals:[],mealPlan:{},grocery:{},mealFavs:[],suppLog:{},fasts:[],badgesSeen:{},routinesDone:{},settings:{rest:90,autoRest:true}};
+  db={v:2,people:[{id:"me",name:"Me",color:COLORS[0]}],active:"me",history:[],custom:[],body:[],plans:[],food:[],foods:[],water:{},sleep:{},goals:[],mealPlan:{},grocery:{},cycles:{},mealFavs:[],suppLog:{},fasts:[],badgesSeen:{},routinesDone:{},settings:{rest:90,autoRest:true}};
   try{const old=JSON.parse(localStorage.getItem(KEY1));
    if(old&&Array.isArray(old.history)){
     db.history=old.history.map(w=>({id:uid(),pid:"me",date:w.date,end:w.end,exercises:(w.exercises||[]).map(e=>({name:(EXMAP.get(String(e.name).toLowerCase())||{n:e.name}).n,sets:(e.sets||[]).map(s=>({weight:+s.weight||0,reps:+s.reps||0,seconds:+s.seconds||0}))})),with:[]}));
@@ -1158,7 +1167,7 @@ function loadDB(){
    }}catch(e){}
   saveDB();
  }
- db.settings=Object.assign({rest:90,autoRest:true},db.settings||{});db.custom=db.custom||[];db.body=db.body||[];db.plans=db.plans||[];db.food=db.food||[];db.foods=db.foods||[];db.water=db.water||{};db.sleep=db.sleep||{};db.goals=db.goals||[];db.mealFavs=db.mealFavs||[];db.mealPlan=db.mealPlan||{};db.grocery=db.grocery||{};db.suppLog=db.suppLog||{};db.fasts=db.fasts||[];db.badgesSeen=db.badgesSeen||{};db.routinesDone=db.routinesDone||{};
+ db.settings=Object.assign({rest:90,autoRest:true},db.settings||{});db.custom=db.custom||[];db.body=db.body||[];db.plans=db.plans||[];db.food=db.food||[];db.foods=db.foods||[];db.water=db.water||{};db.sleep=db.sleep||{};db.goals=db.goals||[];db.mealFavs=db.mealFavs||[];db.mealPlan=db.mealPlan||{};db.grocery=db.grocery||{};db.cycles=db.cycles||{};db.suppLog=db.suppLog||{};db.fasts=db.fasts||[];db.badgesSeen=db.badgesSeen||{};db.routinesDone=db.routinesDone||{};
  if(!db.people.find(p=>p.id===db.active))db.active=db.people[0].id;
 }
 function saveDB(){try{localStorage.setItem(KEY2,JSON.stringify(db))}catch(e){toast("Could not save — storage full?")}}
@@ -1180,18 +1189,19 @@ function setText(s,ty){
 function renderPeople(){
  $("peopleBar").innerHTML=db.people.map(p=>`<button class="pchip ${p.id===db.active?"on":""}" data-pid="${p.id}"><i style="background:${p.color}">${esc(p.name[0]?.toUpperCase()||"?")}</i>${esc(p.name)}</button>`).join("")+
  `<button class="pchip ghost" id="addPersonBtn">+ Add friend</button><button class="pchip ghost" id="managePeopleBtn">⚙︎</button>`;
- $("peopleBar").querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>{db.active=b.dataset.pid;saveDB();refreshAll()});
+ $("peopleBar").querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>{db.active=b.dataset.pid;saveDB();refreshAll();setTimeout(maybeAskSex,300)});
  $("addPersonBtn").onclick=addPerson;$("managePeopleBtn").onclick=managePeople;
 }
 function addPerson(){const n=(prompt("Friend's name:")||"").trim();if(!n)return;
- const p={id:uid(),name:n.slice(0,24),color:COLORS[db.people.length%COLORS.length]};db.people.push(p);saveDB();refreshAll();toast(`${p.name} added`);return p}
+ const p={id:uid(),name:n.slice(0,24),color:COLORS[db.people.length%COLORS.length]};db.people.push(p);saveDB();refreshAll();toast(`${p.name} added`);setTimeout(()=>askSex(p.id),120);return p}
 function managePeople(){
  openSheet(`<div class="sheetTop"><h2>People</h2><button class="small" data-close>Close</button></div>
  <p class="muted">The highlighted person is used for stats, history and progress. Each person's workouts are kept separate.</p>
  ${db.people.map(p=>{const n=db.history.filter(h=>h.pid===p.id).length;return`<div class="row" style="margin:10px 0"><div><b style="color:${p.color}">●</b> <b>${esc(p.name)}</b><br><small>${n} workouts</small></div>
- <button class="small grow0" data-ren="${p.id}">Rename</button><button class="small grow0" data-col="${p.id}">Colour</button>${db.people.length>1?`<button class="small danger grow0" data-del="${p.id}">Delete</button>`:""}</div>`}).join("")}
+ <button class="small grow0" data-sex="${p.id}">${p.sex==="f"?"♀":p.sex==="m"?"♂":"♂/♀"}</button><button class="small grow0" data-ren="${p.id}">Rename</button><button class="small grow0" data-col="${p.id}">Colour</button>${db.people.length>1?`<button class="small danger grow0" data-del="${p.id}">Delete</button>`:""}</div>`}).join("")}
  <div class="actions"><button class="primary" id="mpAdd">+ Add person</button></div>`);
  const S=$("sheetIn");
+ S.querySelectorAll("[data-sex]").forEach(b=>b.onclick=()=>askSex(b.dataset.sex));
  S.querySelectorAll("[data-ren]").forEach(b=>b.onclick=()=>{const p=person(b.dataset.ren);const n=(prompt("New name:",p.name)||"").trim();if(n){p.name=n.slice(0,24);saveDB();refreshAll();managePeople()}});
  S.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{const p=person(b.dataset.col);p.color=COLORS[(COLORS.indexOf(p.color)+1)%COLORS.length];saveDB();refreshAll();managePeople()});
  S.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const p=person(b.dataset.del);const n=db.history.filter(h=>h.pid===p.id).length;
@@ -1425,9 +1435,9 @@ $("addPastBtn").onclick=()=>{
 /* ================= export / import ================= */
 function download(obj,name){const b=new Blob([JSON.stringify(obj,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const stamp=()=>new Date().toISOString().slice(0,10);
-$("exportAllBtn").onclick=()=>download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:db.people,history:db.history,custom:db.custom,body:db.body,plans:db.plans,food:db.food,foods:db.foods,water:db.water,sleep:db.sleep,goals:db.goals,mealFavs:db.mealFavs,suppLog:db.suppLog,fasts:db.fasts,routinesDone:db.routinesDone,mealPlan:db.mealPlan},`gym-tracker-backup-${stamp()}.json`);
+$("exportAllBtn").onclick=()=>download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:db.people,history:db.history,custom:db.custom,body:db.body,plans:db.plans,food:db.food,foods:db.foods,water:db.water,sleep:db.sleep,goals:db.goals,mealFavs:db.mealFavs,suppLog:db.suppLog,fasts:db.fasts,routinesDone:db.routinesDone,mealPlan:db.mealPlan,cycles:db.cycles},`gym-tracker-backup-${stamp()}.json`);
 $("exportPersonBtn").onclick=()=>{const pid=$("histPerson").value==="all"?db.active:$("histPerson").value,p=person(pid);
- download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:[p],history:db.history.filter(h=>h.pid===pid).map(h=>({...h,with:[]})),custom:db.custom,body:db.body.filter(b=>b.pid===pid),food:db.food.filter(x=>x.pid===pid),foods:db.foods,water:pickPid(db.water,pid),sleep:pickPid(db.sleep,pid),goals:db.goals.filter(g=>g.pid===pid),mealFavs:db.mealFavs,suppLog:pickPid(db.suppLog,pid),fasts:db.fasts.filter(f=>f.pid===pid)},`gym-history-${p.name.replace(/[^\w-]+/g,"_")}-${stamp()}.json`)};
+ download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:[p],history:db.history.filter(h=>h.pid===pid).map(h=>({...h,with:[]})),custom:db.custom,body:db.body.filter(b=>b.pid===pid),food:db.food.filter(x=>x.pid===pid),foods:db.foods,water:pickPid(db.water,pid),sleep:pickPid(db.sleep,pid),goals:db.goals.filter(g=>g.pid===pid),mealFavs:db.mealFavs,suppLog:pickPid(db.suppLog,pid),fasts:db.fasts.filter(f=>f.pid===pid),cycles:db.cycles[pid]?{[pid]:db.cycles[pid]}:{}},`gym-history-${p.name.replace(/[^\w-]+/g,"_")}-${stamp()}.json`)};
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.history))throw 0;
@@ -1440,7 +1450,8 @@ $("importFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";i
   const bids=new Set(db.body.map(b=>b.id));(d.body||[]).forEach(b=>{if(!b||bids.has(b.id))return;const pid=idMap[b.pid]||b.pid;if(db.people.some(p=>p.id===pid)){db.body.push({...b,pid});bids.add(b.id)}});
   const fids=new Set(db.food.map(x=>x.id));(d.food||[]).forEach(x=>{if(!x||fids.has(x.id))return;const pid=idMap[x.pid]||x.pid;if(db.people.some(p=>p.id===pid)){db.food.push({...x,pid});fids.add(x.id)}});
   (d.foods||[]).forEach(f=>{if(f&&f.n&&!db.foods.some(x=>x.n.toLowerCase()===f.n.toLowerCase()))db.foods.push(f)});
-  const remapKV=(o,tgt)=>Object.entries(o||{}).forEach(([k,v])=>{const[pp,dd]=k.split("|"),pid=idMap[pp]||pp;if(db.people.some(p=>p.id===pid)&&!((pid+"|"+dd)in tgt))tgt[pid+"|"+dd]=v});Object.entries(d.mealPlan||{}).forEach(([pp,v])=>{const pid=idMap[pp]||pp;if(db.people.some(p=>p.id===pid)&&!db.mealPlan[pid])db.mealPlan[pid]=v});importPhotos(d.photos,idMap);
+  const remapKV=(o,tgt)=>Object.entries(o||{}).forEach(([k,v])=>{const[pp,dd]=k.split("|"),pid=idMap[pp]||pp;if(db.people.some(p=>p.id===pid)&&!((pid+"|"+dd)in tgt))tgt[pid+"|"+dd]=v});Object.entries(d.cycles||{}).forEach(([pp,v])=>{const pid=idMap[pp]||pp;if(db.people.some(p=>p.id===pid)&&!db.cycles[pid])db.cycles[pid]=v});
+  Object.entries(d.mealPlan||{}).forEach(([pp,v])=>{const pid=idMap[pp]||pp;if(db.people.some(p=>p.id===pid)&&!db.mealPlan[pid])db.mealPlan[pid]=v});importPhotos(d.photos,idMap);
   remapKV(d.water,db.water);remapKV(d.sleep,db.sleep);remapKV(d.suppLog,db.suppLog);
   (d.mealFavs||[]).forEach(f=>{if(f&&f.name&&!db.mealFavs.some(x=>x.name.toLowerCase()===f.name.toLowerCase()))db.mealFavs.push({...f,id:uid()})});
   (d.fasts||[]).forEach(f=>{const pid=idMap[f.pid]||f.pid;if(f&&db.people.some(p=>p.id===pid)&&!db.fasts.some(x=>x.id===f.id))db.fasts.push({...f,pid})});
@@ -1505,7 +1516,7 @@ window.addEventListener("resize",()=>{if(window.innerWidth===lastW)return;lastW=
 /* ================= stats tiles ================= */
 function renderProgressExtras(){const pid=$("progPerson").value&&db.people.some(p=>p.id===$("progPerson").value)?$("progPerson").value:db.active;renderReport(pid);renderGoals(pid);renderBadges(pid);renderMuscleMap(pid);renderBoard();renderCalcCard(pid);renderBody(pid);renderSleepStats(pid);renderPhotos(pid)}
 function renderStats(){
- renderBackupBanner();renderWeek();renderSleepCard();
+ renderBackupBanner();renderWeek();renderSleepCard();renderCycleCard();
  const H=histOf(db.active),now=new Date(),wk=weekKey(now),thisWeek=H.filter(w=>weekKey(w.date)===wk).length;
  $("statTiles").innerHTML=`<div class="stat"><strong>${H.length}</strong><span>${esc(person(db.active).name)} · workouts</span></div>
  <div class="stat"><strong>${thisWeek}</strong><span>This week</span></div>
@@ -1947,7 +1958,7 @@ $("addAnyBtn").onclick=()=>openFoodAdd();$("barcodeBtn").onclick=()=>openBarcode
 $("fdPrev").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),-1);renderFood()};
 $("fdNext").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),1);renderFood()};
 /* ================= calculators: BMI, calories, body fat ================= */
-function profileOf(pid){const p=person(pid),c=p.calc||{},bw=(db.body.filter(b=>b.pid===pid&&b.weight).sort((a,b)=>new Date(b.date)-new Date(a.date))[0]||{}).weight;return{s:c.s||"m",a:c.a||"",h:c.h||"",w:bw||c.w||"",act:c.act||"1.55",g:c.g||"keep"}}
+function profileOf(pid){const p=person(pid),c={...(p.calc||{}),...(p.sex?{s:p.sex}:{})},bw=(db.body.filter(b=>b.pid===pid&&b.weight).sort((a,b)=>new Date(b.date)-new Date(a.date))[0]||{}).weight;return{s:c.s||"m",a:c.a||"",h:c.h||"",w:bw||c.w||"",act:c.act||"1.55",g:c.g||"keep"}}
 function saveProfile(pid,o){const p=person(pid);p.calc={...(p.calc||{}),...o};saveDB()}
 const profFields=(P,ids)=>`<div class="bgrid">${ids.includes("s")?`<div><label>Sex</label><select id="kS"><option value="m" ${P.s==="m"?"selected":""}>Male</option><option value="f" ${P.s==="f"?"selected":""}>Female</option></select></div>`:""}
  ${ids.includes("a")?`<div><label>Age</label><input id="kA" type="number" inputmode="numeric" value="${P.a}"></div>`:""}
@@ -2628,7 +2639,7 @@ function openReminders(){const p=person(db.active),R=p.remind||{days:["MO","WE",
 
 /* ================= backup to Google Drive (share sheet) ================= */
 const blobToData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
-async function backupData(withPhotos){const d={app:"gym-tracker",v:2,exported:new Date().toISOString(),people:db.people,history:db.history,custom:db.custom,body:db.body,plans:db.plans,food:db.food,foods:db.foods,water:db.water,sleep:db.sleep,goals:db.goals,mealFavs:db.mealFavs,suppLog:db.suppLog,fasts:db.fasts,routinesDone:db.routinesDone,mealPlan:db.mealPlan};
+async function backupData(withPhotos){const d={app:"gym-tracker",v:2,exported:new Date().toISOString(),people:db.people,history:db.history,custom:db.custom,body:db.body,plans:db.plans,food:db.food,foods:db.foods,water:db.water,sleep:db.sleep,goals:db.goals,mealFavs:db.mealFavs,suppLog:db.suppLog,fasts:db.fasts,routinesDone:db.routinesDone,mealPlan:db.mealPlan,cycles:db.cycles};
  if(withPhotos){d.photos=[];for(const p of db.people){try{for(const ph of await PDB.all(p.id))d.photos.push({id:ph.id,pid:ph.pid,date:ph.date,pose:ph.pose,data:await blobToData(ph.blob)})}catch(e){}}}return d}
 async function doBackup(withPhotos){const d=await backupData(withPhotos),name=`gym-tracker-backup-${stamp()}.json`,file=new File([JSON.stringify(d)],name,{type:"application/json"});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Gym Tracker backup"});db.settings.lastBackup=new Date().toISOString();saveDB();toast("Backup shared ✓");renderBackupInfo();renderStats();return}}catch(e){if(e.name==="AbortError")return}
@@ -2688,6 +2699,99 @@ function handleShortcut(){const a=new URLSearchParams(location.search).get("a");
   else if(a==="food"){showTab("food");openFoodAdd()}else if(a==="water"){showTab("food");const k=db.active+"|"+dkey(new Date());(db.water[k]=db.water[k]||[]).push(250);saveDB();renderFood();toast("💧 +250 ml water")}
   else if(a==="timer"){openTimer();startTimer(db.settings.rest)}},300)}
 
+/* ================= male / female profile ================= */
+function setSex(pid,s){const p=person(pid);p.sex=s;p.calc={...(p.calc||{}),...(s==="m"||s==="f"?{s}:{})};db.settings.sexAsked=db.settings.sexAsked||{};db.settings.sexAsked[pid]=1;saveDB()}
+function askSex(pid,welcome){const p=person(pid);
+ openSheet(`<div class="sheetTop"><h2>${welcome?"👋 Welcome to Gym Tracker":"About "+esc(p.name)}</h2>${welcome?"":`<button class="small" data-close>✕</button>`}</div>
+ ${welcome?`<p class="muted">Let's set up your profile — it takes 5 seconds.</p><label>Your name</label><input id="sxName" value="${esc(p.name==="Me"?"":p.name)}" placeholder="Your name" maxlength="24">`:""}
+ <label>${welcome?"I am":esc(p.name)+" is"}</label>
+ <div class="sexpick"><button data-sx="m" class="${p.sex==="m"?"on":""}"><i>♂</i>Male</button><button data-sx="f" class="${p.sex==="f"?"on":""}"><i>♀</i>Female</button></div>
+ <p class="muted small">Used for the calorie and body-fat calculators. Choosing <b>female</b> also turns on the 🌸 period &amp; cycle tracker. You can change this any time in ⚙︎ People.</p>
+ <div class="actions"><button id="sxSkip">Skip</button></div>`);
+ const done=s=>{if(welcome){const n=$("sxName").value.trim();if(n){p.name=n.slice(0,24)}}if(s)setSex(pid,s);else{db.settings.sexAsked=db.settings.sexAsked||{};db.settings.sexAsked[pid]=1;saveDB()}closeSheet();refreshAll();
+  if(s==="f")toast("🌸 Cycle tracker turned on — find it on the Workout tab")};
+ $("sheetIn").querySelectorAll("[data-sx]").forEach(b=>b.onclick=()=>done(b.dataset.sx));$("sxSkip").onclick=()=>done(null);
+}
+function maybeAskSex(){if(navigator.webdriver)return;/* skipped in automated tests */const pid=db.active,p=person(pid);if(p.sex||(db.settings.sexAsked||{})[pid])return;if($("sheet").classList.contains("open")){setTimeout(maybeAskSex,1500);return}askSex(pid,db.people.length===1&&!db.history.length)}
+
+/* ================= period & cycle tracker ================= */
+const SYMPTOMS=["Cramps","Headache","Bloating","Tired","Low mood","Cravings","Acne","Back pain","Tender breasts","Good energy"];
+const FLOWS=[["light","Light"],["medium","Medium"],["heavy","Heavy"]];
+const PHASE_TIP={Menstrual:["🩸","Period","Listen to your body: lighter weights, walking, yoga or stretching are all fine. Training can ease cramps for many people. Keep iron-rich food and water up."],
+ Follicular:["🌱","Follicular phase","Energy usually rises — a great time for heavier lifting, trying new PRs and harder sessions."],
+ Ovulation:["✨","Around ovulation","Often your strongest days. Warm up well — some people feel a bit looser in the joints now."],
+ Luteal:["🌙","Luteal phase","You may feel more tired or hungry and feel the heat more. Keep training steady, drink more water, and prioritise sleep."]};
+const cyc=pid=>{db.cycles[pid]=db.cycles[pid]||{periods:[],cycleLen:28,periodLen:5,sym:{},flow:{}};return db.cycles[pid]};
+const dBetween=(a,b)=>Math.round((keyDate(b)-keyDate(a))/864e5);
+function cycleStats(pid){const C=cyc(pid),P=C.periods.slice().sort((a,b)=>a.start.localeCompare(b.start)),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const lens=[];for(let i=1;i<P.length;i++){const d=dBetween(P[i-1].start,P[i].start);if(d>=15&&d<=60)lens.push(d)}const rl=lens.slice(-6);
+ const cl=rl.length?Math.round(avg(rl)):C.cycleLen,pl0=P.filter(p=>p.end).map(p=>dBetween(p.start,p.end)+1).filter(x=>x>0&&x<=12).slice(-6),pl=pl0.length?Math.round(avg(pl0)):C.periodLen;
+ const irregular=rl.length>=3&&Math.max(...rl)-Math.min(...rl)>7,today=dkey(new Date()),last=P[P.length-1];
+ if(!last)return{cl,pl,none:true,P,irregular,lens:rl};
+ const day=dBetween(last.start,today)+1,next=shiftKey(last.start,cl),late=today>next?dBetween(next,today):0;
+ const inPeriod=last.end?today<=last.end&&today>=last.start:day>=1&&day<=pl,ov=shiftKey(next,-14),fs=shiftKey(ov,-5),fe=shiftKey(ov,1);
+ const phase=inPeriod?"Menstrual":(today>=shiftKey(ov,-1)&&today<=shiftKey(ov,1))?"Ovulation":today<ov?"Follicular":"Luteal";
+ return{cl,pl,P,last,day,next,late,inPeriod,ov,fs,fe,phase,irregular,lens:rl,open:!last.end,today}}
+function dayInfo(pid,k){const s=cycleStats(pid),C=cyc(pid);if(s.none)return{};
+ const logged=s.P.some(p=>k>=p.start&&k<=(p.end||(p===s.last&&s.open?shiftKey(p.start,s.pl-1):p.start)));
+ let pred=false,fert=false,ovd=false;if(k>s.today||!logged){for(let n=0;n<4;n++){const st=shiftKey(s.last.start,s.cl*(n+1)),ov=shiftKey(st,-14);if(k>=st&&k<=shiftKey(st,s.pl-1)&&k>s.today)pred=true;if(k>=shiftKey(ov,-5)&&k<=shiftKey(ov,1))fert=true;if(k===ov)ovd=true}}
+ return{logged,pred,fert,ovd,sym:(C.sym[k]||[]).length>0}}
+function renderCycleCard(){const el=$("cycleCard"),pid=db.active,p=person(pid);if(p.sex!=="f"){el.hidden=true;return}el.hidden=false;
+ const s=cycleStats(pid);
+ if(s.none){el.innerHTML=`<h3>🌸 Cycle</h3><p class="muted small">Log the first day of your last period to see your cycle day, phase-based training tips and predictions.</p>
+  <div class="actions"><button class="primary" id="cyStartToday">🩸 Period started today</button><button id="cyOpen">Pick a date…</button></div>`;
+  $("cyStartToday").onclick=()=>logPeriodStart(pid,dkey(new Date()));$("cyOpen").onclick=()=>openCycle(pid);return}
+ const T=PHASE_TIP[s.phase],until=dBetween(s.today,s.next);
+ el.innerHTML=`<div class="row"><h3 style="margin:0">🌸 Cycle day ${s.day}</h3><button class="small grow0" id="cyOpen">Open tracker</button></div>
+ <div class="readi"><b style="font-size:34px">${T[0]}</b><div><b>${T[1]}</b><br><small>${s.late?`Period is ${s.late} day${s.late===1?"":"s"} later than predicted`:s.inPeriod?`Day ${s.day} of your period`:`Next period in ~${until} day${until===1?"":"s"} (${keyDate(s.next).toLocaleDateString(undefined,{day:"numeric",month:"short"})})`}</small></div></div>
+ <p class="small" style="margin:8px 0 4px">💡 ${T[2]}</p>
+ ${!s.inPeriod&&until<=3&&!s.late?`<p class="small" style="color:#f472b6"><b>Heads up:</b> your period may start in the next ${until<=0?"day or so":until+" days"}.</p>`:""}
+ <div class="actions">${s.inPeriod&&s.open?`<button class="primary" id="cyEnd">Period ended today</button>`:s.inPeriod?"":`<button class="primary" id="cyStartToday">🩸 Period started today</button>`}<button id="cySym">📝 Symptoms</button></div>`;
+ $("cyOpen").onclick=()=>openCycle(pid);const st=$("cyStartToday");if(st)st.onclick=()=>logPeriodStart(pid,dkey(new Date()));const en=$("cyEnd");if(en)en.onclick=()=>logPeriodEnd(pid,dkey(new Date()));
+ $("cySym").onclick=()=>openCycleDay(pid,dkey(new Date()));
+}
+function logPeriodStart(pid,k){const C=cyc(pid);if(C.periods.some(p=>p.start===k)){toast("Already logged");return}
+ const open=C.periods.find(p=>!p.end&&p.start<k);if(open)open.end=shiftKey(open.start,Math.min(cycleStats(pid).pl,dBetween(open.start,k))-1);
+ C.periods.push({id:uid(),start:k,end:null});C.periods.sort((a,b)=>a.start.localeCompare(b.start));saveDB();refreshCycle();toast("🩸 Period start logged")}
+function logPeriodEnd(pid,k){const C=cyc(pid),p=C.periods.filter(x=>x.start<=k).sort((a,b)=>b.start.localeCompare(a.start))[0];if(!p){toast("Log the start first");return}
+ if(dBetween(p.start,k)>14){toast("That's more than 14 days after the start — check the dates");return}p.end=k;saveDB();refreshCycle();toast("Period end logged ✓")}
+function refreshCycle(){renderCycleCard();if($("sheet").classList.contains("open")&&$("cyCal"))openCycle(db.active,window._cyMonth)}
+function openCycleDay(pid,k){const C=cyc(pid),s=cycleStats(pid),info=dayInfo(pid,k),sym=C.sym[k]=C.sym[k]||[],inP=s.P&&s.P.find(p=>k>=p.start&&k<=(p.end||shiftKey(p.start,s.pl-1)));
+ openSheet(`<div class="sheetTop"><h2>${keyDate(k).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</h2><button class="small" data-close>✕</button></div>
+ ${k>dkey(new Date())?`<p class="muted">This day is in the future.${info.pred?" 🩸 Period predicted.":""}${info.fert?" 💙 Fertile window (estimate).":""}</p>`:`
+ <div class="actions">${inP?"":`<button class="primary" id="cdStart">🩸 Period started this day</button>`}${inP&&inP.start!==k?`<button id="cdEnd">Period ended this day</button>`:""}${inP?`<button class="danger" id="cdDel">Remove this period</button>`:""}</div>
+ ${inP?`<label>Flow</label><div class="chips">${FLOWS.map(([v,l])=>`<button class="chip ${C.flow[k]===v?"on":""}" data-fl="${v}">${l}</button>`).join("")}</div>`:""}
+ <label>Symptoms</label><div class="chips">${SYMPTOMS.map(x=>`<button class="chip ${sym.includes(x)?"on":""}" data-sy="${x}">${x}</button>`).join("")}</div>`}
+ <div class="actions"><button class="primary" data-close>Done</button></div>`);
+ const S=$("sheetIn");
+ const a=$("cdStart");if(a)a.onclick=()=>{closeSheet();logPeriodStart(pid,k)};const b=$("cdEnd");if(b)b.onclick=()=>{closeSheet();logPeriodEnd(pid,k)};
+ const c=$("cdDel");if(c)c.onclick=()=>{if(!confirm("Remove this logged period?"))return;C.periods=C.periods.filter(p=>p!==inP);saveDB();closeSheet();refreshCycle()};
+ S.querySelectorAll("[data-fl]").forEach(x=>x.onclick=()=>{C.flow[k]=C.flow[k]===x.dataset.fl?undefined:x.dataset.fl;saveDB();S.querySelectorAll("[data-fl]").forEach(y=>y.classList.toggle("on",C.flow[k]===y.dataset.fl))});
+ S.querySelectorAll("[data-sy]").forEach(x=>x.onclick=()=>{const i=sym.indexOf(x.dataset.sy);i>=0?sym.splice(i,1):sym.push(x.dataset.sy);saveDB();x.classList.toggle("on")});
+ S.querySelectorAll("[data-close]").forEach(x=>x.addEventListener("click",()=>setTimeout(renderCycleCard,50)));
+}
+function openCycle(pid,month){const C=cyc(pid),s=cycleStats(pid),m0=month||new Date();const y=m0.getFullYear(),mo=m0.getMonth();window._cyMonth=new Date(y,mo,1);
+ const first=new Date(y,mo,1),off=(first.getDay()+6)%7,n=new Date(y,mo+1,0).getDate(),today=dkey(new Date());
+ let cells=["Mo","Tu","We","Th","Fr","Sa","Su"].map(d=>`<small class="ch">${d}</small>`).join("")+"<span></span>".repeat(off);
+ for(let d=1;d<=n;d++){const k=dkey(new Date(y,mo,d)),i=dayInfo(pid,k);cells+=`<button class="cy ${i.logged?"per":i.pred?"pred":i.fert?"fert":""} ${k===today?"today":""}" data-cd="${k}">${d}${i.ovd?"<em>●</em>":i.sym?"<em>•</em>":""}</button>`}
+ const fmtD=k=>keyDate(k).toLocaleDateString(undefined,{day:"numeric",month:"short"}),hist=s.P.slice().reverse().slice(0,8);
+ openSheet(`<div class="sheetTop"><h2>🌸 Cycle tracker</h2><button class="small" data-close>✕</button></div>
+ ${s.none?`<p class="muted">Tap the first day of your last period in the calendar to begin.</p>`:`<div class="stats"><div class="stat"><strong>${s.cl} d</strong><span>Average cycle${s.lens.length?"":" (default)"}</span></div><div class="stat"><strong>${s.pl} d</strong><span>Average period</span></div>
+ <div class="stat"><strong>${s.late?"Late "+s.late+"d":fmtD(s.next)}</strong><span>Next period (estimate)</span></div><div class="stat"><strong>${fmtD(s.fs)}–${fmtD(s.fe)}</strong><span>Fertile window (estimate)</span></div></div>
+ ${s.irregular?`<p class="small">ℹ️ Your cycle length varies by more than a week, so predictions are less reliable.</p>`:""}`}
+ <div class="row" style="margin-top:12px"><button class="small grow0" id="cyPrev">‹</button><h3 style="margin:0;text-align:center">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="small grow0" id="cyNext">›</button></div>
+ <div class="cal" id="cyCal">${cells}</div>
+ <div class="legend" style="flex-wrap:wrap"><span><i style="background:#f472b6"></i>Period</span><span><i style="background:rgba(244,114,182,.35)"></i>Predicted</span><span><i style="background:rgba(56,189,248,.45)"></i>Fertile (est.)</span><span>● Ovulation (est.)</span><span>• Symptoms</span></div>
+ <p class="muted small">Tap a day to log a period start/end, flow or symptoms.</p>
+ ${hist.length?`<h3 style="margin-top:12px">History</h3><table>${hist.map((p,i)=>{const nx=s.P[s.P.indexOf(p)+1];return`<tr><td>${fmtD(p.start)}${p.end?" – "+fmtD(p.end):" (ongoing)"}<br><small>${p.end?dBetween(p.start,p.end)+1+" days":""}${nx?` · cycle ${dBetween(p.start,nx.start)} days`:""}</small></td><td><button class="small danger" data-pdel="${p.id}">✕</button></td></tr>`}).join("")}</table>`:""}
+ <details style="margin-top:12px"><summary>⚙️ Settings</summary><div><div class="bgrid"><div><label>Usual cycle length (days)</label><input id="cyCL" type="number" inputmode="numeric" value="${C.cycleLen}"></div><div><label>Usual period length (days)</label><input id="cyPL" type="number" inputmode="numeric" value="${C.periodLen}"></div></div><p class="muted small">Used until you've logged a few cycles — after that the app uses your own averages.</p></div></details>
+ <p class="muted small">Predictions are estimates and can't be used as birth control. If your periods are very painful, very heavy, stop, or are often more than a week off, talk to a doctor or gynaecologist. Your data stays on this phone.</p>`);
+ $("cyPrev").onclick=()=>openCycle(pid,new Date(y,mo-1,1));$("cyNext").onclick=()=>openCycle(pid,new Date(y,mo+1,1));
+ $("cyCal").querySelectorAll("[data-cd]").forEach(b=>b.onclick=()=>openCycleDay(pid,b.dataset.cd));
+ $("sheetIn").querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this period?"))return;C.periods=C.periods.filter(p=>p.id!==b.dataset.pdel);saveDB();openCycle(pid,window._cyMonth);renderCycleCard()});
+ const set=()=>{C.cycleLen=clamp(parseInt($("cyCL").value)||28,15,60);C.periodLen=clamp(parseInt($("cyPL").value)||5,1,12);saveDB();renderCycleCard()};$("cyCL").onchange=set;$("cyPL").onchange=set;
+}
+
 /* ================= tabs & init ================= */
 function showTab(id){
  document.querySelectorAll("main section").forEach(s=>s.classList.toggle("show",s.id===id));
@@ -2731,7 +2835,7 @@ session&&(session.pids=session.pids.filter(id=>db.people.some(p=>p.id===id)),ses
 $("workoutDate").value=nowLocal();
 $("rtStart").innerHTML=routineCards();$("rtGuide").innerHTML=routineCards();bindRoutineCards(document);db.people.forEach(p=>checkBadges(p.id,true));
 renderLibFilters();renderGuide();refreshAll();showSessionUI();if(session)renderSession();updTimer();
-setTimeout(maybeWeeklyPopup,1500);handleShortcut();
+setTimeout(maybeWeeklyPopup,1500);handleShortcut();setTimeout(maybeAskSex,900);
 </script>
 </body>
 </html>

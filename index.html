@@ -312,6 +312,11 @@ button.cy em{position:absolute;bottom:1px;left:0;right:0;font-style:normal;font-
 button.cy.per{background:#f472b6;color:#fff}button.cy.pred{background:rgba(244,114,182,.28);border:1px dashed #f472b6}button.cy.fert{background:rgba(56,189,248,.3)}button.cy.today{outline:2px solid var(--text);outline-offset:1px}
 html[data-theme=light] button.cy{background:transparent;border-color:transparent}html[data-theme=light] button.cy.per{background:#ec4899;color:#fff}html[data-theme=light] button.cy.pred{background:#fce7f3;border:1px dashed #ec4899}html[data-theme=light] button.cy.fert{background:#e0f2fe}
 html[data-theme=light] .sexpick button.on{background:#84cc16;border-color:#84cc16;color:#13200b}
+
+.wd.rest{background:rgba(129,140,248,.22);border-color:#818cf8}
+.cd .zz{font-size:10px;line-height:1}
+.hitem.resti{border-left:5px solid #818cf8}
+.sexpick button small{display:block}
 </style>
 </head>
 <body>
@@ -341,6 +346,7 @@ html[data-theme=light] .sexpick button.on{background:#84cc16;border-color:#84cc1
  <div class="card" id="cycleCard" hidden></div>
 
  <div id="startArea">
+  <div class="card" id="restCard"></div>
   <div class="card">
    <h2>Start a workout</h2>
    <p class="muted">Pick who's training, check the date, then add exercises.</p>
@@ -1158,7 +1164,7 @@ let db;
 function loadDB(){
  try{db=JSON.parse(localStorage.getItem(KEY2))}catch(e){db=null}
  if(!db||!Array.isArray(db.people)){
-  db={v:2,people:[{id:"me",name:"Me",color:COLORS[0]}],active:"me",history:[],custom:[],body:[],plans:[],food:[],foods:[],water:{},sleep:{},goals:[],mealPlan:{},grocery:{},cycles:{},mealFavs:[],suppLog:{},fasts:[],badgesSeen:{},routinesDone:{},settings:{rest:90,autoRest:true}};
+  db={v:2,people:[{id:"me",name:"Me",color:COLORS[0]}],active:"me",history:[],custom:[],body:[],plans:[],food:[],foods:[],water:{},sleep:{},goals:[],mealPlan:{},grocery:{},cycles:{},rest:{},mealFavs:[],suppLog:{},fasts:[],badgesSeen:{},routinesDone:{},settings:{rest:90,autoRest:true}};
   try{const old=JSON.parse(localStorage.getItem(KEY1));
    if(old&&Array.isArray(old.history)){
     db.history=old.history.map(w=>({id:uid(),pid:"me",date:w.date,end:w.end,exercises:(w.exercises||[]).map(e=>({name:(EXMAP.get(String(e.name).toLowerCase())||{n:e.name}).n,sets:(e.sets||[]).map(s=>({weight:+s.weight||0,reps:+s.reps||0,seconds:+s.seconds||0}))})),with:[]}));
@@ -1167,7 +1173,7 @@ function loadDB(){
    }}catch(e){}
   saveDB();
  }
- db.settings=Object.assign({rest:90,autoRest:true},db.settings||{});db.custom=db.custom||[];db.body=db.body||[];db.plans=db.plans||[];db.food=db.food||[];db.foods=db.foods||[];db.water=db.water||{};db.sleep=db.sleep||{};db.goals=db.goals||[];db.mealFavs=db.mealFavs||[];db.mealPlan=db.mealPlan||{};db.grocery=db.grocery||{};db.cycles=db.cycles||{};db.suppLog=db.suppLog||{};db.fasts=db.fasts||[];db.badgesSeen=db.badgesSeen||{};db.routinesDone=db.routinesDone||{};
+ db.settings=Object.assign({rest:90,autoRest:true},db.settings||{});db.custom=db.custom||[];db.body=db.body||[];db.plans=db.plans||[];db.food=db.food||[];db.foods=db.foods||[];db.water=db.water||{};db.sleep=db.sleep||{};db.goals=db.goals||[];db.mealFavs=db.mealFavs||[];db.mealPlan=db.mealPlan||{};db.grocery=db.grocery||{};db.cycles=db.cycles||{};db.rest=db.rest||{};db.suppLog=db.suppLog||{};db.fasts=db.fasts||[];db.badgesSeen=db.badgesSeen||{};db.routinesDone=db.routinesDone||{};
  if(!db.people.find(p=>p.id===db.active))db.active=db.people[0].id;
 }
 function saveDB(){try{localStorage.setItem(KEY2,JSON.stringify(db))}catch(e){toast("Could not save — storage full?")}}
@@ -1397,17 +1403,22 @@ function renderHistory(){
  const sel=$("histPerson"),cur=sel.value||db.active;
  sel.innerHTML=`<option value="all">Everyone</option>`+db.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
  sel.value=db.people.some(p=>p.id===cur)||cur==="all"?cur:db.active;
- renderCal();renderBackupInfo();let list=histOf(sel.value);if(histDay)list=list.filter(w=>dayKey(w.date)===histDay);const root=$("historyList");
- if(!list.length){root.innerHTML=`<div class="card empty">No workouts yet${sel.value!=="all"?" for "+esc(person(sel.value).name):""}.<br><br>Tap <b>+ Past workout</b> to add an old session.</div>`;return}
+ renderCal();renderBackupInfo();let list=[...histOf(sel.value),...Object.entries(db.rest).filter(([k])=>sel.value==="all"||k.startsWith(sel.value+"|")).map(([k,v])=>{const[pid,dk]=k.split("|");return{rest:1,pid,dk,v,date:new Date(keyDate(dk).getTime()+12*36e5).toISOString()}}).filter(x=>db.people.some(p=>p.id===x.pid))].sort((a,b)=>new Date(b.date)-new Date(a.date));if(histDay)list=list.filter(w=>dayKey(w.date)===histDay);const root=$("historyList");
+ if(!list.length){root.innerHTML=`<div class="card empty">No workouts or rest days yet${sel.value!=="all"?" for "+esc(person(sel.value).name):""}.<br><br>Tap <b>+ Past workout</b> to add an old session.</div>`;return}
  let month="";
- root.innerHTML=list.map(w=>{const p=person(w.pid),m=new Date(w.date).toLocaleDateString(undefined,{month:"long",year:"numeric"}),sets=w.exercises.reduce((a,e)=>a+e.sets.length,0),vol=volOf(w);
+ root.innerHTML=list.map(w=>{const p=person(w.pid),m=new Date(w.date).toLocaleDateString(undefined,{month:"long",year:"numeric"});
   const head=m!==month?`<div class="month">${m}</div>`:"";month=m;
+  if(w.rest)return head+`<div class="hitem resti"><div class="top"><span class="pchip" style="padding:3px 10px 3px 4px"><i style="background:${p.color}">${esc(p.name[0]||"?")}</i>${esc(p.name)}</span><strong>${keyDate(w.dk).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}</strong></div>
+   <p>😴 <b>Rest day</b> · ${w.v.type==="active"?"🚶 Active recovery":"🛌 Full rest"} · ${(w.v.done||[]).length}/${REST_TIPS.length} tips done</p>${w.v.note?`<p class="small">📝 ${esc(w.v.note)}</p>`:""}
+   <div class="actions"><button class="small" data-rest="${w.pid}|${w.dk}">Open</button></div></div>`;
+  const sets=w.exercises.reduce((a,e)=>a+e.sets.length,0),vol=volOf(w);
   return head+`<div class="hitem"><div class="top"><span class="pchip" style="padding:3px 10px 3px 4px"><i style="background:${p.color}">${esc(p.name[0]||"?")}</i>${esc(p.name)}</span><strong>${dateLong(w.date)}</strong></div>
   ${w.with&&w.with.length?`<p class="muted small">🤝 Trained with ${w.with.map(id=>esc(person(id).name)).join(", ")}</p>`:""}
   ${w.note?`<p class="small">📝 ${esc(w.note)}</p>`:""}<p class="muted small">${sets} sets${vol?" · "+fmt(vol)+" kg volume":""}${w.duration?" · ⏱ "+w.duration+" min":""} · 🔥 ≈${fmt(workoutKcal(w))} kcal</p>
   ${w.exercises.map(e=>{const ty=exInfo(e.name).ty;return`<p><b>${esc(e.name)}</b> <span class="muted">${e.sets.map(s=>setText(s,ty)+(s.rpe?" @"+s.rpe:"")).join(", ")}</span>${e.note?`<br><small>📝 ${esc(e.note)}</small>`:""}</p>`}).join("")}
   <div class="actions"><button class="small" data-edit="${w.id}">Edit</button><button class="small" data-repeat="${w.id}">Repeat</button><button class="small" data-saveplan="${w.id}">⭐ Plan</button><button class="small danger" data-delw="${w.id}">Delete</button></div></div>`}).join("");
  root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editWorkout(b.dataset.edit));
+ root.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>{const[pid,dk]=b.dataset.rest.split("|");openRestDay(pid,dk)});
  root.querySelectorAll("[data-delw]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this workout permanently?"))return;db.history=db.history.filter(h=>h.id!==b.dataset.delw);saveDB();refreshAll()});
  root.querySelectorAll("[data-saveplan]").forEach(b=>b.onclick=()=>{const w=db.history.find(h=>h.id===b.dataset.saveplan);savePlanFrom(w.exercises.map(e=>e.name))});
  root.querySelectorAll("[data-repeat]").forEach(b=>b.onclick=()=>{const w=db.history.find(h=>h.id===b.dataset.repeat);if(session){toast("Finish or discard the current workout first");return}
@@ -1435,9 +1446,9 @@ $("addPastBtn").onclick=()=>{
 /* ================= export / import ================= */
 function download(obj,name){const b=new Blob([JSON.stringify(obj,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const stamp=()=>new Date().toISOString().slice(0,10);
-$("exportAllBtn").onclick=()=>download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:db.people,history:db.history,custom:db.custom,body:db.body,plans:db.plans,food:db.food,foods:db.foods,water:db.water,sleep:db.sleep,goals:db.goals,mealFavs:db.mealFavs,suppLog:db.suppLog,fasts:db.fasts,routinesDone:db.routinesDone,mealPlan:db.mealPlan,cycles:db.cycles},`gym-tracker-backup-${stamp()}.json`);
+$("exportAllBtn").onclick=()=>download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:db.people,history:db.history,custom:db.custom,body:db.body,plans:db.plans,food:db.food,foods:db.foods,water:db.water,sleep:db.sleep,goals:db.goals,mealFavs:db.mealFavs,suppLog:db.suppLog,fasts:db.fasts,routinesDone:db.routinesDone,mealPlan:db.mealPlan,cycles:db.cycles,rest:db.rest},`gym-tracker-backup-${stamp()}.json`);
 $("exportPersonBtn").onclick=()=>{const pid=$("histPerson").value==="all"?db.active:$("histPerson").value,p=person(pid);
- download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:[p],history:db.history.filter(h=>h.pid===pid).map(h=>({...h,with:[]})),custom:db.custom,body:db.body.filter(b=>b.pid===pid),food:db.food.filter(x=>x.pid===pid),foods:db.foods,water:pickPid(db.water,pid),sleep:pickPid(db.sleep,pid),goals:db.goals.filter(g=>g.pid===pid),mealFavs:db.mealFavs,suppLog:pickPid(db.suppLog,pid),fasts:db.fasts.filter(f=>f.pid===pid),cycles:db.cycles[pid]?{[pid]:db.cycles[pid]}:{}},`gym-history-${p.name.replace(/[^\w-]+/g,"_")}-${stamp()}.json`)};
+ download({app:"gym-tracker",v:2,exported:new Date().toISOString(),people:[p],history:db.history.filter(h=>h.pid===pid).map(h=>({...h,with:[]})),custom:db.custom,body:db.body.filter(b=>b.pid===pid),food:db.food.filter(x=>x.pid===pid),foods:db.foods,water:pickPid(db.water,pid),sleep:pickPid(db.sleep,pid),goals:db.goals.filter(g=>g.pid===pid),mealFavs:db.mealFavs,suppLog:pickPid(db.suppLog,pid),fasts:db.fasts.filter(f=>f.pid===pid),cycles:db.cycles[pid]?{[pid]:db.cycles[pid]}:{},rest:pickPid(db.rest,pid)},`gym-history-${p.name.replace(/[^\w-]+/g,"_")}-${stamp()}.json`)};
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.history))throw 0;
@@ -1452,7 +1463,7 @@ $("importFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";i
   (d.foods||[]).forEach(f=>{if(f&&f.n&&!db.foods.some(x=>x.n.toLowerCase()===f.n.toLowerCase()))db.foods.push(f)});
   const remapKV=(o,tgt)=>Object.entries(o||{}).forEach(([k,v])=>{const[pp,dd]=k.split("|"),pid=idMap[pp]||pp;if(db.people.some(p=>p.id===pid)&&!((pid+"|"+dd)in tgt))tgt[pid+"|"+dd]=v});Object.entries(d.cycles||{}).forEach(([pp,v])=>{const pid=idMap[pp]||pp;if(db.people.some(p=>p.id===pid)&&!db.cycles[pid])db.cycles[pid]=v});
   Object.entries(d.mealPlan||{}).forEach(([pp,v])=>{const pid=idMap[pp]||pp;if(db.people.some(p=>p.id===pid)&&!db.mealPlan[pid])db.mealPlan[pid]=v});importPhotos(d.photos,idMap);
-  remapKV(d.water,db.water);remapKV(d.sleep,db.sleep);remapKV(d.suppLog,db.suppLog);
+  remapKV(d.water,db.water);remapKV(d.sleep,db.sleep);remapKV(d.suppLog,db.suppLog);remapKV(d.rest,db.rest);
   (d.mealFavs||[]).forEach(f=>{if(f&&f.name&&!db.mealFavs.some(x=>x.name.toLowerCase()===f.name.toLowerCase()))db.mealFavs.push({...f,id:uid()})});
   (d.fasts||[]).forEach(f=>{const pid=idMap[f.pid]||f.pid;if(f&&db.people.some(p=>p.id===pid)&&!db.fasts.some(x=>x.id===f.id))db.fasts.push({...f,pid})});
   (d.goals||[]).forEach(g=>{const pid=idMap[g.pid]||g.pid;if(g&&db.people.some(p=>p.id===pid)&&!db.goals.some(x=>x.id===g.id))db.goals.push({...g,pid})});
@@ -1516,7 +1527,7 @@ window.addEventListener("resize",()=>{if(window.innerWidth===lastW)return;lastW=
 /* ================= stats tiles ================= */
 function renderProgressExtras(){const pid=$("progPerson").value&&db.people.some(p=>p.id===$("progPerson").value)?$("progPerson").value:db.active;renderReport(pid);renderGoals(pid);renderBadges(pid);renderMuscleMap(pid);renderBoard();renderCalcCard(pid);renderBody(pid);renderSleepStats(pid);renderPhotos(pid)}
 function renderStats(){
- renderBackupBanner();renderWeek();renderSleepCard();renderCycleCard();
+ renderBackupBanner();renderWeek();renderSleepCard();renderCycleCard();renderRestCard();
  const H=histOf(db.active),now=new Date(),wk=weekKey(now),thisWeek=H.filter(w=>weekKey(w.date)===wk).length;
  $("statTiles").innerHTML=`<div class="stat"><strong>${H.length}</strong><span>${esc(person(db.active).name)} · workouts</span></div>
  <div class="stat"><strong>${thisWeek}</strong><span>This week</span></div>
@@ -1557,7 +1568,7 @@ function renderWeek(){
  const p=person(db.active),goal=p.goal||3,H=histOf(db.active),days=new Set(H.map(w=>dayKey(w.date))),now=new Date(),mon=weekStart(now);
  const wk=H.filter(w=>weekKey(w.date)===weekKey(now)).length;let cells="";
  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=d.toDateString(),done=days.has(k);
-  cells+=`<div class="wd ${done?"done":""} ${k===now.toDateString()?"today":""}"><small>${d.toLocaleDateString(undefined,{weekday:"short"}).slice(0,2)}</small><b>${done?"✓":d.getDate()}</b></div>`}
+  const rs=!done&&restOn(db.active,dkey(d));cells+=`<div class="wd ${done?"done":""} ${rs?"rest":""} ${k===now.toDateString()?"today":""}"><small>${d.toLocaleDateString(undefined,{weekday:"short"}).slice(0,2)}</small><b>${done?"✓":rs?"😴":d.getDate()}</b></div>`}
  $("weekCard").innerHTML=`<div class="row"><h3 style="margin:0">This week</h3><button class="small grow0" id="remBtn" aria-label="Calendar reminders">🔔</button><button class="small grow0" id="goalBtn">🎯 Goal: ${goal}× / week</button></div>
  <div class="week">${cells}</div><div class="bar"><i style="width:${Math.min(100,wk/goal*100)}%"></i></div>
  <small>${wk>=goal?`Weekly goal reached — great work, ${esc(p.name)}! 🎉`:`${wk} of ${goal} workouts done · ${goal-wk} to go`}</small>`;
@@ -1573,7 +1584,7 @@ function renderCal(){
  const first=new Date(y,m,1),off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),today=new Date().toDateString();
  let cells=["Mo","Tu","We","Th","Fr","Sa","Su"].map(d=>`<small class="ch">${d}</small>`).join("")+"<span></span>".repeat(off);
  for(let d=1;d<=n;d++){const k=new Date(y,m,d).toDateString(),ps=map[k]?[...map[k]]:[];
-  cells+=`<button class="cd ${ps.length?"has":""} ${k===histDay?"sel":""} ${k===today?"today":""}" data-day="${k}">${d}<span>${ps.slice(0,3).map(id=>`<i style="background:${person(id).color}"></i>`).join("")}</span></button>`}
+  cells+=`<button class="cd ${ps.length?"has":""} ${k===histDay?"sel":""} ${k===today?"today":""}" data-day="${k}">${d}<span>${ps.slice(0,3).map(id=>`<i style="background:${person(id).color}"></i>`).join("")}${!ps.length&&restOn(sel,dkey(new Date(y,m,d)))?'<b class="zz">😴</b>':""}</span></button>`}
  const cnt=H.filter(w=>{const d=new Date(w.date);return d.getFullYear()===y&&d.getMonth()===m}).length;
  $("calCard").innerHTML=`<div class="row"><button class="small grow0" id="calPrev">‹</button><h3 style="margin:0;text-align:center">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="small grow0" id="calNext">›</button></div>
  <div class="cal">${cells}</div><small>${cnt} workout${cnt===1?"":"s"} this month · ${histDay?`showing ${new Date(histDay).toLocaleDateString()} — <a href="#" id="calClear">show all</a>`:"tap a day to see it"}</small>`;
@@ -2348,7 +2359,7 @@ function reportData(pid,off){
  const msets={};H.forEach(w=>w.exercises.forEach(x=>{const info=exInfo(x.name);info.m.forEach(m=>(REG[m]||[]).forEach(g=>msets[REGNAME[g]]=(msets[REGNAME[g]]||0)+x.sets.length))}));
  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
  return{s,e,H,HP,w:H.length,goal:person(pid).goal||3,sets:sets(H),vol:vol(H),pvol:vol(HP),prs,days:fd.length,kcal:avg(fd.map(x=>x.kcal)),prot:avg(fd.map(x=>x.p)),T:targetsOf(pid),water:avg(wat),wgoal:person(pid).water||2500,sleep:avg(sl.map(x=>x.h)),sleepN:sl.length,
-  wchg:bw.length?(bw[bw.length-1].weight-(prevW?prevW.weight:bw[0].weight)):null,wNow:bw.length?bw[bw.length-1].weight:null,missing:H.length>=2?[...new Set(Object.values(REGNAME))].filter(n=>!msets[n]&&!["Forearms","Obliques","Adductors","Traps"].includes(n)):[],burn:H.reduce((a,w)=>a+workoutKcal(w),0)}}
+  wchg:bw.length?(bw[bw.length-1].weight-(prevW?prevW.weight:bw[0].weight)):null,wNow:bw.length?bw[bw.length-1].weight:null,rest:keys.filter(k=>db.rest[pid+"|"+k]).length,missing:H.length>=2?[...new Set(Object.values(REGNAME))].filter(n=>!msets[n]&&!["Forearms","Obliques","Adductors","Traps"].includes(n)):[],burn:H.reduce((a,w)=>a+workoutKcal(w),0)}}
 function reportHTML(pid,off){const d=reportData(pid,off),p=person(pid),tips=[];
  if(d.w<d.goal)tips.push(`You trained ${d.w} of ${d.goal} times — plan your gym days in advance for next week.`);else tips.push(`Weekly goal hit (${d.w}/${d.goal}) — great consistency! 🔥`);
  if(d.pvol&&d.vol)tips.push(d.vol>=d.pvol?`Volume up ${Math.round((d.vol/d.pvol-1)*100)}% vs the week before — progressive overload working. 📈`:`Volume down ${Math.round((1-d.vol/d.pvol)*100)}% vs the week before — fine for a lighter week, otherwise try to beat your “last time” numbers.`);
@@ -2363,7 +2374,7 @@ function reportHTML(pid,off){const d=reportData(pid,off),p=person(pid),tips=[];
  <div class="stats"><div class="stat"><strong>${d.w}/${d.goal}</strong><span>Workouts</span></div><div class="stat"><strong>${fmt(d.vol)}</strong><span>Volume kg${d.pvol?` · ${d.vol>=d.pvol?"▲":"▼"} ${Math.abs(Math.round((d.vol/d.pvol-1)*100))}%`:""}</span></div>
  <div class="stat"><strong>${d.days?fmt(d.kcal):"—"}</strong><span>Avg kcal / day${d.days?` (${d.days} day${d.days===1?"":"s"} logged)`:""}</span></div><div class="stat"><strong>${d.days?nf(d.prot)+" g":"—"}</strong><span>Avg protein / day</span></div>
  <div class="stat"><strong>${d.wchg!=null?(d.wchg>0?"+":"")+r1(d.wchg)+" kg":"—"}</strong><span>Weight change${d.wNow?` · now ${d.wNow} kg`:""}</span></div><div class="stat"><strong>${d.sleepN?r1(d.sleep)+" h":"—"}</strong><span>Avg sleep</span></div></div>
- ${d.prs.length?`<p class="small"><b>🏆 New PRs:</b> ${d.prs.map(esc).join(" · ")}</p>`:""}<p class="small">🔥 ≈${fmt(d.burn)} kcal burned in workouts (estimate)${d.water?` · 💧 ${fmt(d.water)} ml water/day`:""}</p>
+ ${d.prs.length?`<p class="small"><b>🏆 New PRs:</b> ${d.prs.map(esc).join(" · ")}</p>`:""}<p class="small">😴 ${d.rest} rest day${d.rest===1?"":"s"} · 🔥 ≈${fmt(d.burn)} kcal burned in workouts (estimate)${d.water?` · 💧 ${fmt(d.water)} ml water/day`:""}</p>
  <h3 style="margin-top:10px">Tips for next week</h3><ul class="small">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>`}}
 function renderReport(pid){const{d,html}=reportHTML(pid,wrOff);
  $("wrCard").innerHTML=`<div class="row"><button class="small grow0" id="wrPrev">‹</button><h3 style="margin:0;text-align:center">📋 ${wrOff===0?"This week so far":wrOff===-1?"Last week":"Weekly report"}</h3><button class="small grow0" id="wrNext" ${wrOff>=0?"disabled":""}>›</button></div>${html}<div class="actions"><button class="small" id="wrShare">📤 Share report</button></div>`;
@@ -2453,7 +2464,7 @@ function badgeStats(pid){const H=histOf(pid),vol=H.reduce((a,w)=>a+volOf(w),0),h
  return{w:H.length,vol,prs:prEvents(pid).length,streak:maxStreak,early:hours.some(h=>h<8),late:hours.some(h=>h>=21),together:H.filter(w=>w.with&&w.with.length).length,
   variety:new Set(H.flatMap(w=>w.exercises.map(e=>exInfo(e.name).n))).size,cardio:H.filter(w=>w.exercises.some(e=>exInfo(e.name).ty==="c")).length,foodDays:foodDays.size,protDays,waterDays,
   sleep:Object.keys(db.sleep).filter(k=>k.startsWith(pid+"|")).length,routines:(db.routinesDone||{})[pid]||0,goals:db.goals.filter(g=>g.pid===pid&&g.done).length,weighins:db.body.filter(b=>b.pid===pid&&b.weight).length,
-  supps:Object.keys(db.suppLog).filter(k=>k.startsWith(pid+"|")&&db.suppLog[k].length).length,fasts:db.fasts.filter(f=>f.pid===pid&&f.end&&(new Date(f.end)-new Date(f.start))/36e5>=f.goal).length}}
+  supps:Object.keys(db.suppLog).filter(k=>k.startsWith(pid+"|")&&db.suppLog[k].length).length,fasts:db.fasts.filter(f=>f.pid===pid&&f.end&&(new Date(f.end)-new Date(f.start))/36e5>=f.goal).length,rest:Object.keys(db.rest).filter(k=>k.startsWith(pid+"|")).length}}
 const BADGES=[["w1","🎉","First workout","Log your first workout",s=>s.w,1],["w10","💪","10 workouts","Complete 10 workouts",s=>s.w,10],["w25","🏋️","25 workouts","Complete 25 workouts",s=>s.w,25],["w50","🔥","50 workouts","Complete 50 workouts",s=>s.w,50],["w100","💯","Century","Complete 100 workouts",s=>s.w,100],["w250","👑","Gym legend","Complete 250 workouts",s=>s.w,250],
  ["s2","📅","On a roll","Train 2 weeks in a row",s=>s.streak,2],["s4","📆","Habit formed","Train 4 weeks in a row",s=>s.streak,4],["s12","🗓","Unstoppable","Train 12 weeks in a row",s=>s.streak,12],
  ["v10","🧱","10 tonnes","Lift 10,000 kg in total",s=>s.vol,1e4],["v100","🏗","100 tonnes","Lift 100,000 kg in total",s=>s.vol,1e5],["v1000","🚀","1,000 tonnes","Lift 1,000,000 kg in total",s=>s.vol,1e6],
@@ -2461,7 +2472,7 @@ const BADGES=[["w1","🎉","First workout","Log your first workout",s=>s.w,1],["
  ["goal","🎯","Goal crusher","Reach a strength goal",s=>s.goals,1],["early","🌅","Early bird","Train before 8 am",s=>s.early?1:0,1],["late","🌙","Night owl","Train after 9 pm",s=>s.late?1:0,1],
  ["tog","🤝","Gym buddies","Train together with a friend",s=>s.together,1],["tog10","👯","Crew","Train together 10 times",s=>s.together,10],["var","🧭","Explorer","Try 15 different exercises",s=>s.variety,15],["cardio","🏃","Cardio fan","10 workouts with cardio",s=>s.cardio,10],
  ["food7","🍽","Food logger","Log food on 7 days",s=>s.foodDays,7],["prot7","🥩","Protein pro","Hit your protein target on 7 days",s=>s.protDays,7],["water7","💧","Hydrated","Reach your water goal on 7 days",s=>s.waterDays,7],
- ["sleep7","😴","Well rested","7 recovery check-ins",s=>s.sleep,7],["stretch5","🧘","Flexible","Finish 5 guided routines",s=>s.routines,5],["body4","⚖️","Tracker","Log body weight 4 times",s=>s.weighins,4],["supp14","💊","Consistent","Tick supplements on 14 days",s=>s.supps,14],["fast5","⏳","Fasting five","Complete 5 fasts",s=>s.fasts,5]];
+ ["sleep7","😴","Well rested","7 recovery check-ins",s=>s.sleep,7],["stretch5","🧘","Flexible","Finish 5 guided routines",s=>s.routines,5],["body4","⚖️","Tracker","Log body weight 4 times",s=>s.weighins,4],["supp14","💊","Consistent","Tick supplements on 14 days",s=>s.supps,14],["fast5","⏳","Fasting five","Complete 5 fasts",s=>s.fasts,5],["rest10","🛌","Recovery pro","Log 10 rest days",s=>s.rest,10]];
 function checkBadges(pid,quiet){const s=badgeStats(pid),seen=db.badgesSeen[pid]=db.badgesSeen[pid]||[],nw=BADGES.filter(b=>b[4](s)>=b[5]&&!seen.includes(b[0]));if(nw.length){nw.forEach(b=>seen.push(b[0]));saveDB();if(!quiet)setTimeout(()=>toast(`🏅 New badge: ${nw[0][1]} ${nw[0][2]}`),2400)}return nw}
 function renderBadges(pid){const s=badgeStats(pid),got=BADGES.filter(b=>b[4](s)>=b[5]).length;checkBadges(pid,true);
  $("badgeCard").innerHTML=`<div class="row"><h3 style="margin:0">🏅 Achievements</h3><span class="grow0 muted small">${got} / ${BADGES.length}</span></div>
@@ -2639,7 +2650,7 @@ function openReminders(){const p=person(db.active),R=p.remind||{days:["MO","WE",
 
 /* ================= backup to Google Drive (share sheet) ================= */
 const blobToData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
-async function backupData(withPhotos){const d={app:"gym-tracker",v:2,exported:new Date().toISOString(),people:db.people,history:db.history,custom:db.custom,body:db.body,plans:db.plans,food:db.food,foods:db.foods,water:db.water,sleep:db.sleep,goals:db.goals,mealFavs:db.mealFavs,suppLog:db.suppLog,fasts:db.fasts,routinesDone:db.routinesDone,mealPlan:db.mealPlan,cycles:db.cycles};
+async function backupData(withPhotos){const d={app:"gym-tracker",v:2,exported:new Date().toISOString(),people:db.people,history:db.history,custom:db.custom,body:db.body,plans:db.plans,food:db.food,foods:db.foods,water:db.water,sleep:db.sleep,goals:db.goals,mealFavs:db.mealFavs,suppLog:db.suppLog,fasts:db.fasts,routinesDone:db.routinesDone,mealPlan:db.mealPlan,cycles:db.cycles,rest:db.rest};
  if(withPhotos){d.photos=[];for(const p of db.people){try{for(const ph of await PDB.all(p.id))d.photos.push({id:ph.id,pid:ph.pid,date:ph.date,pose:ph.pose,data:await blobToData(ph.blob)})}catch(e){}}}return d}
 async function doBackup(withPhotos){const d=await backupData(withPhotos),name=`gym-tracker-backup-${stamp()}.json`,file=new File([JSON.stringify(d)],name,{type:"application/json"});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Gym Tracker backup"});db.settings.lastBackup=new Date().toISOString();saveDB();toast("Backup shared ✓");renderBackupInfo();renderStats();return}}catch(e){if(e.name==="AbortError")return}
@@ -2791,6 +2802,46 @@ function openCycle(pid,month){const C=cyc(pid),s=cycleStats(pid),m0=month||new D
  $("sheetIn").querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this period?"))return;C.periods=C.periods.filter(p=>p.id!==b.dataset.pdel);saveDB();openCycle(pid,window._cyMonth);renderCycleCard()});
  const set=()=>{C.cycleLen=clamp(parseInt($("cyCL").value)||28,15,60);C.periodLen=clamp(parseInt($("cyPL").value)||5,1,12);saveDB();renderCycleCard()};$("cyCL").onchange=set;$("cyPL").onchange=set;
 }
+
+/* ================= rest days ================= */
+const REST_TIPS=[["😴","Sleep 7–9 hours","Most muscle repair happens while you sleep."],["💧","Drink enough water","About 2–3 litres — more if it's hot."],["🥩","Protein at every meal","Muscles still rebuild today — don't cut protein."],["🚶","Easy walk, 20–40 min","Gets blood flowing and eases soreness."],["🧘","10 min stretching or mobility","Use the guided stretch below."],["🧴","Foam roll / massage sore spots","1–2 min per muscle, gentle pressure."],["🧠","Relax and reduce stress","Stress slows recovery too."],["📋","Plan your next workout","Pick the plan and time so you're ready."]];
+const restOn=(pid,k)=>pid==="all"?db.people.some(p=>db.rest[p.id+"|"+k]):!!db.rest[pid+"|"+k];
+function restAdvice(pid){const H=histOf(pid),now=new Date(),today=dkey(now),k=n=>dkey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n));
+ if(db.rest[pid+"|"+today])return{logged:db.rest[pid+"|"+today]};
+ const trained=n=>H.some(w=>dkey(w.date)===k(n)),tToday=trained(0);let streak=0;for(let i=tToday?0:1;i<14&&trained(i);i++)streak++;
+ const r=db.sleep[pid+"|"+today],ready=r?readiness(r):null,wk=H.filter(w=>weekKey(w.date)===weekKey(now)).length,goal=person(pid).goal||3;
+ if(tToday)return{lvl:0,msg:"You trained today 💪 — recover well tonight: protein, water and a good night's sleep."};
+ if(ready!=null&&ready<50)return{lvl:2,msg:`Your readiness is ${ready}/100 — a rest day or light active recovery is the smart choice today.`};
+ if(r&&r.s>=4)return{lvl:2,msg:"You're quite sore today — rest those muscles or do an easy active-recovery day."};
+ if(streak>=3)return{lvl:2,msg:`You've trained ${streak} days in a row. Muscles grow while you rest — consider a rest day today.`};
+ if(wk>=goal)return{lvl:1,msg:`Weekly goal reached (${wk}/${goal}) — a rest day fits perfectly.`};
+ return{lvl:0,msg:"Feeling good? Train today. Plan 1–3 rest days a week, with at least one full day off."}}
+function renderRestCard(){const pid=db.active,a=restAdvice(pid),el=$("restCard");
+ if(a.logged){const R=a.logged;el.innerHTML=`<div class="row"><h3 style="margin:0">😴 Rest day logged ✓</h3><button class="small grow0" id="rdOpen">Open</button></div>
+  <p class="small" style="margin:6px 0 0">${R.type==="active"?"🚶 Active recovery":"🛌 Full rest"} · ${(R.done||[]).length}/${REST_TIPS.length} recovery tips done${R.note?` · 📝 ${esc(R.note)}`:""}</p>`;
+  $("rdOpen").onclick=()=>openRestDay(pid);return}
+ el.innerHTML=`<h3>😴 Rest &amp; recovery</h3><p class="small" style="margin:4px 0 8px">${a.lvl===2?"🟠 ":a.lvl===1?"🟢 ":""}${a.msg}</p>
+ <div class="actions" style="margin-top:0"><button class="${a.lvl?"primary":""}" id="rdLog">😴 Log a rest day</button></div>`;
+ $("rdLog").onclick=()=>openRestDay(pid)}
+function openRestDay(pid,key){key=key||dkey(new Date());const ex=db.rest[pid+"|"+key],R=ex?{...ex,done:[...(ex.done||[])]}:{type:"active",done:[],note:""};
+ const draw=()=>{openSheet(`<div class="sheetTop"><h2>😴 Rest day${key!==dkey(new Date())?" · "+keyDate(key).toLocaleDateString():""}</h2><button class="small" data-close>✕</button></div>
+ <p class="muted small">Rest days are when your muscles actually repair and grow stronger. Resting well is part of training.</p>
+ <label>What kind of rest day?</label><div class="sexpick"><button data-rty="full" class="${R.type==="full"?"on":""}"><i>🛌</i>Full rest<small style="font-weight:500;font-size:11.5px">Body and mind off</small></button><button data-rty="active" class="${R.type==="active"?"on":""}"><i>🚶</i>Active recovery<small style="font-weight:500;font-size:11.5px">Light, easy movement</small></button></div>
+ <label>Good things to do today — tick them off</label>
+ ${REST_TIPS.map((t,i)=>`<button class="supp ${R.done.includes(i)?"on":""}" data-rt2="${i}"><i>${R.done.includes(i)?"✓":""}</i><div><b>${t[0]} ${t[1]}</b><span>${t[2]}</span></div></button>`).join("")}
+ <div class="actions"><button data-rt="full">🧘 Start 6-min stretch</button></div>
+ <details><summary>🚶 Active recovery ideas</summary><div><ul><li>Walking, easy cycling or swimming for 20–40 min</li><li>Yoga or a mobility routine</li><li>Keep it easy: you should be able to talk comfortably the whole time</li><li>Light play — football with friends, a hike, dancing</li></ul></div></details>
+ <details><summary>🚫 What to avoid on a rest day</summary><div><ul><li>Heavy lifting or hard interval training (HIIT)</li><li>Training the same sore muscles hard again</li><li>Skipping meals — a rest day isn't a starve day. Eat normally, especially protein</li><li>Lots of alcohol and late nights — both slow recovery</li></ul></div></details>
+ <details><summary>⚠️ Signs you need more rest</summary><div><ul><li>Muscle soreness that lasts longer than 3 days</li><li>Poor sleep, feeling tired or irritable all day</li><li>No motivation, or weights feel much heavier than usual</li><li>Getting ill more often</li><li>Joint pain or sharp pain — rest it, and see a doctor or physio if it doesn't go away</li></ul></div></details>
+ <details><summary>📅 How many rest days do I need?</summary><div><ul><li>Beginners: 2–3 rest days a week (e.g. train Mon, Wed, Fri)</li><li>At least 1 full rest day every week</li><li>Don't train the same muscle group hard on two days in a row — 48 h between hard sessions for the same muscles</li><li>After a very hard week, an easier "deload" week helps you come back stronger</li></ul></div></details>
+ <label>Note (optional)</label><input id="rdNote" value="${esc(R.note||"")}" placeholder="e.g. legs very sore, went for a walk">
+ <div class="actions">${ex?`<button class="danger" id="rdDel">Remove rest day</button>`:""}<button class="primary" id="rdSave">${ex?"Save":"✓ Log rest day"}</button></div>`);
+ const S=$("sheetIn");
+ S.querySelectorAll("[data-rty]").forEach(b=>b.onclick=()=>{R.type=b.dataset.rty;R.note=$("rdNote").value;draw()});
+ S.querySelectorAll("[data-rt2]").forEach(b=>b.onclick=()=>{const i=+b.dataset.rt2,j=R.done.indexOf(i);j>=0?R.done.splice(j,1):R.done.push(i);b.classList.toggle("on");b.querySelector("i").textContent=j>=0?"":"✓";if(ex){db.rest[pid+"|"+key]={...R,note:$("rdNote").value.trim()};saveDB()}});
+ bindRoutineCards(S);
+ $("rdSave").onclick=()=>{db.rest[pid+"|"+key]={type:R.type,done:R.done,note:$("rdNote").value.trim()};saveDB();closeSheet();refreshAll();toast(ex?"Saved ✓":"😴 Rest day logged — recover well!");checkBadges(pid)};
+ const d=$("rdDel");if(d)d.onclick=()=>{if(!confirm("Remove this rest day?"))return;delete db.rest[pid+"|"+key];saveDB();closeSheet();refreshAll()}};draw()}
 
 /* ================= tabs & init ================= */
 function showTab(id){

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Tracker – Privacy policy</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px 18px 60px;line-height:1.6;color:#14211a;background:#f4f7f4}
+ h1{font-size:28px;margin-bottom:4px}h2{font-size:19px;margin-top:28px}
+ .muted{color:#4c5d51}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #cfd9d1;padding:8px;text-align:left;vertical-align:top}th{background:#e6eee8}
+ a{color:#3f6212}
+</style>
+</head>
+<body>
+<h1>Privacy policy</h1>
+<p class="muted">Gym Tracker · last updated 22 December 2026</p>
+
+<p>Gym Tracker is a free fitness app. It has <b>no accounts, no ads and no analytics</b>, and the developer runs no servers that receive your data.</p>
+
+<h2>Data stored on your device</h2>
+<p>Everything you enter stays in your phone's browser storage: profiles, workouts, food logs, body measurements, sleep, steps, cycle data, progress photos, meal photos, settings and AI chat history. Uninstalling the app or clearing its storage deletes it. Backups you export are files that you control.</p>
+
+<h2>Optional features that send data off your device</h2>
+<p>These are used only when you turn them on or use them:</p>
+<table>
+<tr><th>Feature</th><th>What is sent</th><th>To whom</th></tr>
+<tr><td>Food photo AI, AI coach, meal ideas, fridge photo, form check, weekly AI review</td><td>The photo or video you choose, your question, and a summary of your training/food data needed to answer</td><td>Google (Gemini API) using <b>your own</b> API key, under <a href="https://ai.google.dev/gemini-api/terms">Google's terms</a></td></tr>
+<tr><td>Sync between phones</td><td>A compressed copy of your app data (not photos)</td><td>Your <b>own</b> Google Firebase project, protected by a secret sync code</td></tr>
+<tr><td>Barcode scanner</td><td>The product barcode number</td><td><a href="https://world.openfoodfacts.org/privacy">Open Food Facts</a></td></tr>
+<tr><td>Video tutorials</td><td>Opens a YouTube search in your browser</td><td>YouTube / Google</td></tr>
+<tr><td>Background photos</td><td>Standard image requests</td><td>Unsplash</td></tr>
+</table>
+
+<h2>Phone permissions</h2>
+<ul>
+ <li><b>Camera</b> – rep counter, form check, label/barcode/food photos. The rep counter runs fully on your phone; video is not uploaded.</li>
+ <li><b>Location</b> – GPS runs and gym auto check-in. Location is processed on your phone and never sent anywhere (except as part of your own synced data if you save a run route and turn on sync).</li>
+ <li><b>Bluetooth</b> – to connect a heart-rate sensor you choose.</li>
+ <li><b>Motion sensors</b> – step counting while the app is open.</li>
+ <li><b>Microphone</b> – voice logging of sets (speech recognition by your browser).</li>
+</ul>
+
+<h2>Health information</h2>
+<p>Health-related entries (cycle, symptoms, sleep, injuries, body measurements) stay on your device unless you use an AI feature or sync, as described above. The app does not give medical advice.</p>
+
+<h2>Children</h2>
+<p>The app is not directed at children under 13.</p>
+
+<h2>Your choices</h2>
+<p>You can delete all data any time in Settings → "Delete all data", remove your Gemini key, and turn off sync. To delete synced data, delete the Firestore database in your own Firebase project.</p>
+
+<h2>Contact</h2>
+<p>Questions: open an issue at <a href="https://github.com/jomongr/gym-tracker/issues">github.com/jomongr/gym-tracker/issues</a>.</p>
+</body>
+</html>

@@ -1,8 +1,8 @@
 {
   "name": "Gym Tracker",
   "short_name": "Gym Tracker",
-  "description": "Animated exercise guides, beginner plans and workout tracking for you and your friends.",
-  "id": "./",
+  "description": "Free gym tracker for you and your friends: animated guides for 90+ exercises, workout logging, 12-week programs, calorie & macro tracking, AI food photos and coach, progress charts and more.",
+  "id": "/gym-tracker/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -88,6 +88,58 @@
           "type": "image/png"
         }
       ]
+    }
+  ],
+  "display_override": [
+    "standalone"
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "lang": "en",
+  "dir": "ltr",
+  "screenshots": [
+    {
+      "src": "screenshots/1-today.png",
+      "sizes": "1082x1922",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Your day at a glance"
+    },
+    {
+      "src": "screenshots/2-guide.png",
+      "sizes": "1082x1922",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Animated exercise guides"
+    },
+    {
+      "src": "screenshots/3-workout.png",
+      "sizes": "1082x1922",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Fast workout logging"
+    },
+    {
+      "src": "screenshots/4-food.png",
+      "sizes": "1082x1922",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Calories & macros"
+    },
+    {
+      "src": "screenshots/5-progress.png",
+      "sizes": "1082x1922",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Progress & training year"
+    },
+    {
+      "src": "screenshots/6-coach.png",
+      "sizes": "1082x1922",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "AI coach"
     }
   ]
 }

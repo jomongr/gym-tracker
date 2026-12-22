@@ -424,6 +424,12 @@ svg.route{display:block;width:100%;height:auto}svg.route.sm{width:90px;flex:0 0 
 .baBox{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;overflow:hidden;border-radius:14px;background:#000;touch-action:none;user-select:none}.baBox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .baA{position:absolute;inset:0}.baH{position:absolute;top:0;bottom:0;width:3px;background:#fff;transform:translateX(-50%);box-shadow:0 0 8px rgba(0,0,0,.6);pointer-events:none}.baH i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900}
 .baL{position:absolute;bottom:8px;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px}.baL.l{left:8px}.baL.r{right:8px}#baR{width:100%;margin-top:8px}
+
+.cyT{border-color:rgba(244,114,182,.55)!important;background:rgba(244,114,182,.07)}.cyBan{border-color:#f472b6!important}
+.pfStats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.pfStats div{text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px}.pfStats b{display:block;font-size:20px}.pfStats span{font-size:11px;color:var(--muted)}
+.pfStage{position:relative;height:230px;display:flex;align-items:center;justify-content:center;margin:8px 0}.pfRing{position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(244,114,182,.35),rgba(244,114,182,.08));border:3px solid #f472b6;transition:transform 1.2s ease,background .3s}
+.pfRing.sq{transform:scale(.55);background:radial-gradient(circle,rgba(244,114,182,.75),rgba(244,114,182,.25))}.pfRing.qs{transform:scale(.6);background:#f472b6}.pfRing.rl{transform:scale(1)}
+.pfTxt{position:relative;text-align:center}.pfTxt b{display:block;font-size:22px}.pfTxt span{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1440,6 +1446,7 @@ function startSession(pids,dateISO,exNames){
  saveActive();showSessionUI();renderSession();showTab("workout");window.scrollTo(0,0);
 }
 function showSessionUI(){
+ setTimeout(()=>{try{cycSessionBanner()}catch(e){}},0);
  const on=!!session;$("startArea").hidden=on;$("activeArea").hidden=!on;$("saveBar").hidden=!on;document.body.classList.toggle("sessionOn",on);
  if(on){$("sessionDate").value=toLocalInput(session.date);$("sessionNote").value=session.note||"";
   $("workoutHeading").textContent=session.editId?`Editing ${person(session.pids[0]).name}'s workout`:(session.pids.length>1?"Training together 💪":"Workout in progress");
@@ -3293,7 +3300,7 @@ function nextDown(info,top){return isLb()?Math.round((top*2.20462-(weightStep(in
 const hiddenMod=k=>!!(db.settings.hide||{})[k];
 const _chirp=chirp,_beep=beep;chirp=function(){if(db.settings.sound===false)return;return _chirp.apply(this,arguments)};beep=function(){if(db.settings.sound===false){if("vibrate"in navigator)navigator.vibrate([300,150,300]);return}return _beep.apply(this,arguments)};
 [["renderWater","water","waterCard"],["renderSupps","supps","suppCard"],["renderFast","fast","fastCard"],["renderStepsCard","steps","stepsCard"],["renderSleepCard","sleep","sleepCard"],["renderCycleCard","cycle","cycleCard"],["renderRestCard","rest","restCard"],["renderSoreCard","sore","soreCard"]].forEach(([fn,key,id])=>{const f=window[fn];window[fn]=function(){const el=$(id);if(el&&hiddenMod(key)){el.hidden=true;return}if(el)el.hidden=false;return f.apply(this,arguments)}});
-{const f=renderToday;renderToday=function(){f.apply(this,arguments);try{renderWeeklyAICard()}catch(e){}{const t=$("todayBox").querySelector(".tiles");if(t&&!$("tdCoach")){t.insertAdjacentHTML("beforebegin",`<div class="toolrow"><button id="tdCoach">🤖 Ask my coach</button><button id="tdEat">🤔 What should I eat?</button></div>`);$("tdCoach").onclick=openCoach;$("tdEat").onclick=()=>openWhatEat()}}$("todayBox").querySelectorAll("[data-go]").forEach(t=>{const g=t.dataset.go;if(["water","steps","sleep","supps","fast","cycle","rest"].includes(g)&&hiddenMod(g))t.remove()})}}
+{const f=renderToday;renderToday=function(){f.apply(this,arguments);try{renderWeeklyAICard()}catch(e){}try{cycTodayCard()}catch(e){}{const t=$("todayBox").querySelector(".tiles");if(t&&!$("tdCoach")){t.insertAdjacentHTML("beforebegin",`<div class="toolrow"><button id="tdCoach">🤖 Ask my coach</button><button id="tdEat">🤔 What should I eat?</button></div>`);$("tdCoach").onclick=openCoach;$("tdEat").onclick=()=>openWhatEat()}}$("todayBox").querySelectorAll("[data-go]").forEach(t=>{const g=t.dataset.go;if(["water","steps","sleep","supps","fast","cycle","rest"].includes(g)&&hiddenMod(g))t.remove()})}}
 
 /* ================= settings page ================= */
 const MODS=[["water","💧 Water tracker"],["steps","👟 Steps"],["sleep","😴 Recovery check-in"],["rest","🛌 Rest-day card"],["sore","🩹 Soreness check"],["supps","💊 Supplements"],["fast","⏳ Fasting timer"],["cycle","🌸 Cycle tracker (female profiles)"]];
@@ -4032,6 +4039,55 @@ async function maybeCheckin(){const g=gymLoc();if(!g||g.on===false||session||_ci
   <div class="actions" style="flex-direction:column">${nx&&nx.di>=0?`<button class="primary" id="ciProg">▶ ${esc(P.days[nx.di].label)} (program week ${nx.w})</button>`:""}${lastPlan?`<button ${nx&&nx.di>=0?"":`class="primary"`} id="ciPlan">▶ ${esc(lastPlan.name)}</button>`:""}<button id="ciEmpty">Start empty workout</button><button id="ciBag">🎒 Gym bag check</button></div>`);
   const a=$("ciProg");if(a)a.onclick=()=>{closeSheet();startProgDay(nx.w,nx.di)};const b=$("ciPlan");if(b)b.onclick=()=>{closeSheet();startPlan(lastPlan)};
   $("ciEmpty").onclick=()=>{closeSheet();startSession([db.active],new Date().toISOString(),[])};$("ciBag").onclick=()=>{closeSheet();openBag()}},()=>{_ciBusy=false},{enableHighAccuracy:false,maximumAge:120000,timeout:15000})}
+
+/* ================= female features ================= */
+const CYC_TRAIN={Menstrual:{e:"🩸",lvl:"Listen to your body",t:"Train if you feel good — exercise can ease cramps. On low days, go lighter or do the period relief flow.",light:true},
+ Follicular:{e:"🌱",lvl:"Energy often rising",t:"Many women feel strong now — a good window for heavier sets and trying new PRs.",light:false},
+ Ovulation:{e:"✨",lvl:"Often peak strength",t:"Go for it, but warm up well and keep knees tracking over toes in jumps and landings.",light:false},
+ Luteal:{e:"🍂",lvl:"Energy may dip later",t:"Keep training; if you feel flat late in this phase, keep the weight but do a set less. Slightly bigger appetite is normal.",light:false}};
+const LOW_SYMS=["Cramps","Tired","Low mood","Back pain","Headache"];
+function cycNow(pid){pid=pid||db.active;const p=person(pid);if(p.sex!=="f")return null;const s=cycleStats(pid);if(s.none)return null;const k=dkey(new Date()),sym=(cyc(pid).sym[k]||[]);
+ const lateLut=s.phase==="Luteal"&&dBetween(k,s.next)<=4;return{s,phase:s.phase,day:s.day,sym,low:sym.some(x=>LOW_SYMS.includes(x)),lateLut,info:CYC_TRAIN[s.phase]}}
+function cycTodayCard(){const c=cycNow();if(!c||$("cyToday"))return;const box=$("todayBox");if(!box)return;const t=box.querySelector(".tiles");if(!t)return;
+ const tip=c.low?"You logged "+c.sym.filter(x=>LOW_SYMS.includes(x)).join(", ").toLowerCase()+" today — a lighter session or the relief flow is a great choice.":c.lateLut?"Your period is due in a few days — energy can dip. Keep the weight, drop a set if needed.":c.info.t;
+ t.insertAdjacentHTML("afterend",`<div class="card cyT" id="cyToday"><div class="row"><b>${c.info.e} Day ${c.day} · ${c.phase} phase</b><small class="grow0">${c.info.lvl}</small></div><p class="small" style="margin:6px 0">${tip}</p>
+ <div class="chips">${c.phase==="Menstrual"||c.low?`<button class="chip" id="cyRelief">🌸 Period relief flow</button><button class="chip" id="cyLow">🚶 Low-energy workout</button>`:""}<button class="chip" id="cyPF">🧘‍♀️ Pelvic floor</button><button class="chip" id="cyLog">＋ Log symptoms</button></div></div>`);
+ const r=$("cyRelief");if(r)r.onclick=()=>playRoutine("period");const l=$("cyLow");if(l)l.onclick=()=>playRoutine("lowen");$("cyPF").onclick=openPelvic;$("cyLog").onclick=()=>openCycleDay(db.active,dkey(new Date()))}
+function cycSessionBanner(){const el=$("cySes");if(!session){if(el)el.remove();return}const c=cycNow(session.pids[0]);if(!c||!(c.low||c.phase==="Menstrual"||c.lateLut)||session.lighter){if(el)el.remove();return}
+ if(el)return;const host=$("workoutStatus");if(!host)return;host.insertAdjacentHTML("afterend",`<div class="tip cyBan" id="cySes">${c.info.e} ${c.phase==="Menstrual"?"Period day":c.lateLut?"Pre-period days":"Feeling low today"} — want a lighter version? <button class="small" id="cyLight">Make today lighter</button></div>`);
+ $("cyLight").onclick=()=>{const pid=session.pids[0];session.exercises.forEach(e=>{const S=e.sets[pid]||[];S.forEach(s=>{if(!s.done&&s.weight)s.weight=Math.round(s.weight*.85*2)/2});const undone=S.filter(s=>!s.done);if(S.length>2&&undone.length)S.splice(S.indexOf(undone[undone.length-1]),1)});session.lighter=1;saveActive();renderSession();$("cySes")&&$("cySes").remove();toast("🌸 Weights −15% and one set less per exercise")}}
+/* pelvic floor trainer */
+const PF_LVL=[{h:3,r:3,n:10,q:10},{h:5,r:5,n:10,q:10},{h:7,r:6,n:10,q:12},{h:10,r:8,n:10,q:15},{h:10,r:8,n:12,q:20}];
+function pfLog(pid){db.pelvic=db.pelvic||{};return db.pelvic[pid]=db.pelvic[pid]||[]}
+function openPelvic(){const pid=db.active,log=pfLog(pid),lv=Math.min(PF_LVL.length-1,(db.settings.pfLvl&&db.settings.pfLvl[pid])||0),L=PF_LVL[lv],atLv=log.filter(x=>x.lvl===lv).length,days=new Set(log.map(x=>x.d.slice(0,10))),k=dkey(new Date());
+ let st=0;for(let d=new Date();;d.setDate(d.getDate()-1)){if(days.has(dkey(d)))st++;else if(dkey(d)!==k)break;if(st>999)break}
+ openSheet(`<div class="sheetTop"><h2>🧘 Pelvic floor trainer</h2><button class="small" data-close>✕</button></div>
+ <p class="small">Strong pelvic floor muscles help with bladder control, core stability, heavy lifting and after pregnancy. Good for everyone.</p>
+ <div class="pfStats"><div><b>${lv+1}</b><span>level</span></div><div><b>${st}</b><span>day streak</span></div><div><b>${log.length}</b><span>sessions</span></div></div>
+ <p class="small"><b>Today:</b> ${L.n} × squeeze ${L.h}s / relax ${L.r}s, then ${L.q} quick squeezes · about ${Math.ceil((L.n*(L.h+L.r)+L.q*2)/60)} min</p>
+ <div class="pfStage" id="pfStage"><div class="pfRing" id="pfRing"></div><div class="pfTxt"><b id="pfBig">Ready</b><span id="pfSub">Sit or lie comfortably</span></div></div>
+ <div class="actions"><button class="primary" id="pfGo">▶ Start session</button></div>
+ <details><summary class="small">How to do it right</summary><ul class="small"><li>Find the muscles: imagine stopping yourself from passing wind and stopping the flow of urine at the same time — that "squeeze and lift" is it.</li><li>Keep breathing normally. Don't squeeze your bum, thighs or tummy.</li><li>Relax fully between squeezes — relaxing is as important as squeezing.</li><li>Don't practise by stopping urine on the toilet.</li><li>Do it 1–3 times a day. Results usually take 6–12 weeks.</li></ul><p class="muted small">Pain, heaviness, ongoing leaking or after childbirth? A pelvic-floor physiotherapist can check your technique — ask your doctor.</p></details>
+ ${atLv>=6&&lv<PF_LVL.length-1?`<div class="actions"><button id="pfUp">⬆ Move to level ${lv+2}</button></div>`:""}`);
+ const up=$("pfUp");if(up)up.onclick=()=>{db.settings.pfLvl=db.settings.pfLvl||{};db.settings.pfLvl[pid]=lv+1;saveDB();openPelvic()};
+ let timer=null,alive=true;_sheetCleanup=()=>{alive=false;clearTimeout(timer)};
+ const ring=$("pfRing"),big=$("pfBig"),sub=$("pfSub"),vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+ const steps=[];for(let i=0;i<L.n;i++){steps.push(["sq",L.h,`Squeeze & lift`,`${i+1} / ${L.n}`]);steps.push(["rl",L.r,"Relax fully",`breathe…`])}steps.push(["rl",4,"Get ready","Quick squeezes next"]);for(let i=0;i<L.q;i++){steps.push(["qs",1,"Quick squeeze!",`${i+1} / ${L.q}`]);steps.push(["rl",1,"Let go",""])}
+ const run=i=>{if(!alive)return;if(i>=steps.length){big.textContent="Done 🎉";sub.textContent="Great job — see you tomorrow";ring.className="pfRing";log.push({d:new Date().toISOString(),lvl:lv});saveDB();vib([80,60,80,60,200]);try{chirp(988,.2)}catch(e){}$("pfGo").textContent="▶ Again";$("pfGo").disabled=false;return}
+  const[ty,sec,a,b]=steps[i];ring.className="pfRing "+ty;ring.style.transitionDuration=(ty==="qs"?.35:Math.min(sec,1.5))+"s";big.textContent=a;let left=sec;sub.textContent=b+(sec>1?` · ${left}s`:"");
+  if(ty!=="rl"){vib(ty==="qs"?60:[120]);try{chirp(ty==="qs"?880:660,.08)}catch(e){}if(ty==="sq"&&i<2)speak("Squeeze and lift")}else if(i<3&&sec>1)speak("Relax");
+  const t1=()=>{left--;if(left>0&&alive){sub.textContent=b+` · ${left}s`;timer=setTimeout(t1,1000)}else run(i+1)};timer=setTimeout(t1,1000)};
+ $("pfGo").onclick=()=>{$("pfGo").disabled=true;run(0)}}
+/* glute & strength plans */
+PLANS.push({name:"🍑 Glute builder A",when:"2× per week with B · ~50 min",ex:["Barbell Hip Thrust","Romanian Deadlift","Bulgarian Split Squat","Hip Abduction Machine","Glute Kickback Machine","Plank"],note:"Hip thrust & RDL: 4 × 8–12. Others 3 × 12–15. Squeeze the glutes hard at the top of every rep and lower slowly.",fem:1},
+ {name:"🍑 Glute builder B",when:"2× per week with A · ~45 min",ex:["Goblet Squat","Dumbbell Romanian Deadlift","Dumbbell Step-Up","Glute Bridge","Hip Abduction Machine","Seated Leg Curl"],note:"3–4 × 10–15. Step-ups: drive through the front heel, don't push off the back foot.",fem:1},
+ {name:"💪 Beginner strength (full body)",when:"3× per week · ~45 min",ex:["Goblet Squat","Dumbbell Bench Press","Lat Pulldown","Dumbbell Romanian Deadlift","Seated Cable Row","Dumbbell Lateral Raise","Plank"],note:"3 × 8–12. Lifting heavy won't make you bulky — it builds shape, strength and strong bones. Add weight when all sets feel easy.",fem:1},
+ {name:"🔥 Toning circuit (no machines)",when:"2–3× per week · ~30 min",ex:["Bodyweight Squat","Knee Push-Up","Dumbbell Walking Lunge","Bent-Over Reverse Fly","Glute Bridge","Mountain Climber","Dead Bug"],note:"Circuit: 40 s work / 20 s rest, go through 3–4 rounds. Great at home with a pair of dumbbells.",fem:1});
+ROUTINES.push({id:"period",name:"🌸 Period relief flow",when:"For cramps & low energy · ~6 min",fem:1,steps:[["Child's pose",60,"childpose","Knees wide, breathe slowly into your lower back."],["Cat–cow",50,"catcow","Slow and gentle — move with your breath."],["Knee hug",45,"kneehug","Rock gently side to side to massage the lower back."],["Glute bridge",40,"bridge","Slow, small bridges. Breathe out as you lift."],["Cobra",30,"cobra","Only as high as feels good — keep hips down."],["Hip flexor stretch",40,"hipflexor","Gentle stretch, tuck the pelvis.",1],["Dead bug",40,"deadbug","Slow and controlled, lower back on the floor."],["Child's pose",45,"childpose","Rest here and breathe."]]},
+ {id:"lowen",name:"🚶 Low-energy workout",when:"Gentle movement · ~8 min",fem:1,steps:[["Arm circles",40,"armcircles","Loosen up."],["High knees (slow march)",45,"highknees","March in place — easy pace."],["Bodyweight squat",45,"bwsquat","Slow, comfortable depth."],["Glute bridge",45,"bridge","Squeeze at the top."],["Wall sit",30,"wallsit","Short and easy."],["Leg swings",40,"legswing","Hold on for balance.",1],["Cat–cow",45,"catcow","Breathe."],["Child's pose",45,"childpose","You moved today — that counts. 💚"]]});
+{const _rc=routineCards;routineCards=function(){const f=person(db.active).sex==="f";const keep=ROUTINES.slice();const vis=keep.filter(r=>!r.fem||f);ROUTINES.length=0;ROUTINES.push(...vis);const h=_rc();ROUTINES.length=0;ROUTINES.push(...keep);
+ return h+`<button class="rcard" id="pfCard" onclick="openPelvic()"><b>🧘 Pelvic floor trainer</b><span>Guided squeezes · 3–5 min · levels 1–5</span></button>`}}
+{const _cc=coachContext;coachContext=pid=>{const c=cycNow(pid);return _cc(pid)+(c?`\nCYCLE: day ${c.day}, ${c.phase} phase${c.sym.length?", symptoms today: "+c.sym.join(", "):""}. Next period expected ${c.s.next}. Consider this gently in advice (evidence on cycle-based training is mixed; follow how she feels).`:"")}}
 
 /* ================= tabs & init ================= */
 function showTab(id){

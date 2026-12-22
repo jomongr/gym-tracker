@@ -405,6 +405,25 @@ input.paName{padding:4px 6px;font-weight:700;font-size:14.5px;background:transpa
 .woBox{margin-top:8px;padding:8px;border-radius:10px;background:rgba(101,163,13,.15);font-size:13px}.woBox .small{margin-top:6px}
 .leftBox{display:flex;flex-direction:column;padding:10px;border-radius:12px;background:rgba(101,163,13,.14);margin-bottom:8px}.leftBox b{font-size:18px}.leftBox span{font-size:13px}
 .idea{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}.ilist{margin:4px 0;padding-left:18px}.idea details{margin:4px 0}
+.pgc{border-color:rgba(101,163,13,.55)!important}.pgBar{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:8px 0 2px}.pgBar i{height:8px;border-radius:4px;background:var(--line)}.pgBar i.d{background:var(--green)}.pgBar i.c{background:#facc15}.pgBar i.dl{opacity:.55;outline:1px dashed var(--muted)}
+.pgGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pgW{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center}.pgW.cur{border-color:#facc15;background:rgba(250,204,21,.1)}.pgW.deload{background:rgba(96,165,250,.1)}.pgW b{display:block}.pgW small{font-size:10.5px;color:var(--muted)}.pgW span{display:inline-block;width:14px;font-size:12px;color:var(--muted)}.pgW span.ok{color:var(--green);font-weight:800}
+#runOv{position:fixed;inset:0;z-index:90;background:var(--bg,#0b100d);display:flex;flex-direction:column;padding:0 14px calc(14px + env(safe-area-inset-bottom));overflow:auto}html[data-theme=light] #runOv{background:#f4f7f4}#runOv .rcTop{padding:10px 0}
+.rnTypes{justify-content:center}.rnMain{flex:1}.rnBig{text-align:center;margin:10px 0}.rnBig b{font-size:72px;font-weight:900;line-height:1}.rnBig span{display:block;color:var(--muted)}
+.rnRow{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}.rnRow b{display:block;font-size:22px}.rnRow span{font-size:12px;color:var(--muted)}
+.rnMap{margin:12px 0;border:1px solid var(--line);border-radius:14px;min-height:200px;display:flex;align-items:center;justify-content:center;background:rgba(127,140,130,.08)}
+.rnBtns{display:flex;gap:10px}.rnBtns button{flex:1;padding:16px;font-size:18px}.rnNote{text-align:center}
+svg.route{display:block;width:100%;height:auto}svg.route.sm{width:90px;flex:0 0 90px;border-radius:10px;background:rgba(127,140,130,.1)}svg.route.big{max-height:220px;border-radius:14px;background:rgba(127,140,130,.08);margin:6px 0}
+.rtl{fill:none;stroke:#a3e635;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}html[data-theme=light] .rtl{stroke:#4d7c0f}.rts{fill:#22c55e;stroke:#fff;stroke-width:2}.rte{fill:#ef4444;stroke:#fff;stroke-width:2}
+.runRow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.fcVid{display:block;width:100%;max-height:260px;object-fit:contain;background:#000}.paShot.small .fcVid{max-height:140px}
+.fcHead{display:flex;gap:14px;align-items:center;margin:10px 0}.fcScore{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;background:conic-gradient(var(--green) var(--s),var(--line) 0);position:relative}
+.fcScore::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--panel,#121a15)}html[data-theme=light] .fcScore::before{background:#fff}.fcScore b,.fcScore small{position:relative;line-height:1}.fcScore b{font-size:26px}
+.fcRisk{font-size:12.5px;font-weight:700}.fcRisk.high{color:#ef4444}.fcRisk.medium{color:#f59e0b}.fcRisk.low{color:#22c55e}
+.fcFix{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;border-radius:6px;background:rgba(127,140,130,.08)}.fcFix.high{border-color:#ef4444}.fcFix.medium{border-color:#f59e0b}.fcFix.low{border-color:#22c55e}
+.fcCue{margin:10px 0;padding:10px;border-radius:12px;background:rgba(101,163,13,.15)}
+.baBox{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;overflow:hidden;border-radius:14px;background:#000;touch-action:none;user-select:none}.baBox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.baA{position:absolute;inset:0}.baH{position:absolute;top:0;bottom:0;width:3px;background:#fff;transform:translateX(-50%);box-shadow:0 0 8px rgba(0,0,0,.6);pointer-events:none}.baH i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900}
+.baL{position:absolute;bottom:8px;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px}.baL.l{left:8px}.baL.r{right:8px}#baR{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -440,6 +459,7 @@ input.paName{padding:4px 6px;font-weight:700;font-size:14.5px;background:transpa
 
  <div id="startArea">
   <div class="card" id="restCard"></div>
+  <div class="card pgc" id="progCard" hidden></div>
   <div class="card" id="soreCard"></div>
   <div class="card injc" id="injCard" hidden></div>
   <div class="card">
@@ -455,6 +475,7 @@ input.paName{padding:4px 6px;font-weight:700;font-size:14.5px;background:transpa
   <div class="card">
    <button class="primary wide" id="genBtn" style="margin-bottom:10px">🪄 Generate my personal plan</button>
    <div class="toolrow"><button id="repBtn">📷 Camera rep counter</button><button id="bagBtn">🎒 Gym bag</button></div>
+   <div class="toolrow"><button id="runBtn">🗺 GPS run / walk</button><button id="formBtn">🎥 AI form check</button></div>
    <div class="toolrow"><button id="gymBtn">🏢 My gym</button><button id="injBtn">🤕 Injury</button><button id="hrBtn">❤️ Heart rate</button></div>
    <h3>Or start from a beginner plan</h3>
    <div id="planButtons" class="chips"></div>
@@ -783,6 +804,9 @@ E("Cable Crunch","Cable","Abs","","kcrunch","w",2,"3 × 12–15",
 "Curl your spine — think “ribs to hips”.");
 
 /* ---- Cardio ---- */
+E("Outdoor Run","Cardio","Cardio","Calves, Quads, Glutes","walk","c",1,"20–40 min","Warm up with 5 min easy walking|Shoes with good cushioning","Run at a pace where you can still talk in short sentences|Land under your hips, short quick steps|Relax shoulders and arms","Starting too fast|Over-striding (heel far in front)","Track it with 🗺 GPS run on the Workout tab.","Running|Jogging|Run");
+E("Outdoor Walk","Cardio","Cardio","Calves, Glutes","walk","c",1,"30–60 min","Comfortable shoes|Stand tall","Walk briskly, arms swinging naturally|Aim for a pace that makes you breathe a little harder","Looking down at the phone|Too slow to raise the heart rate","Great for recovery days and fat loss.","Walking|Walk");
+E("Outdoor Cycling","Cardio","Cardio","Quads, Glutes, Calves","bike","c",1,"30–60 min","Helmet on|Saddle height: slight knee bend at the bottom","Pedal smoothly at 80–90 rpm|Keep upper body relaxed","Saddle too low|Grinding a too-heavy gear","Track it with 🗺 GPS run (Ride).","Cycling|Bike ride");
 E("Treadmill","Cardio","Cardio","Legs","walk","c",1,"10–30 min",
 "Stand on the side rails, clip the safety key to your clothes|Start the belt slowly and step on",
 "Walk or run tall, looking forward|Increase speed or incline gradually|Slow down for 2–3 min before stopping",
@@ -1487,6 +1511,7 @@ function finishSession(){
   x.exercises.forEach(e=>{const best=Math.max(...e.sets.map(s=>s.weight||0));if(best>0){const prev=bestWeight(x.pid,e.name,session.editId);if(prev>0&&best>prev)prs.push(`${person(x.pid).name}: ${e.name} ${wtU(best)} ${unitU()}`)}});
   const hs=x.pid===session.pids[0]&&session.hr?hrStats(session.hr):null;const entry={id:session.editId||uid(),pid:x.pid,date:session.date,end,exercises:x.exercises,with:per.filter(y=>y.pid!==x.pid).map(y=>y.pid),duration:dur,...(hs?{hr:hs}:{}),...(session.note?{note:session.note}:{})};savedEntries.push(entry);
   if(session.editId){const k=db.history.findIndex(h=>h.id===session.editId);if(k>=0){entry.with=db.history[k].with||[];entry.duration=db.history[k].duration;db.history[k]=entry}else db.history.push(entry)}else db.history.push(entry);saved++});
+ if(session.prog){const P=progOf(session.pids[0]);if(P){const se=savedEntries.find(e=>e.pid===session.pids[0]);P.done[session.prog.w+"|"+session.prog.di]=se?se.id:1}}
  saveDB();session=null;localStorage.removeItem(ACT2);showSessionUI();$("workoutDate").value=nowLocal();refreshAll();
  toast(prs.length?`🏆 New PR! ${prs[0]}`:`Saved ${saved>1?saved+" workouts":"workout"} ✓`);goalHits(savedEntries).forEach(g=>prs.push(g));[...new Set(savedEntries.map(e=>e.pid))].forEach(pid=>checkBadges(pid,true).forEach(b=>prs.push(`🏅 New badge${db.people.length>1?" for "+person(pid).name:""}: ${b[1]} ${b[2]}`)));showSummary(savedEntries,prs);
 }
@@ -1534,7 +1559,7 @@ function openGuide(name){
  ${e.how.length?`<h3>2 · How to do it</h3><ol>${e.how.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:""}
  ${e.err.length?`<h3>⚠️ Common mistakes</h3><ul>${e.err.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
  ${e.tip?`<p>💡 <b>Tip:</b> ${esc(e.tip)}</p>`:""}
- ${e.custom?"":`<div class="actions"><a class="btnlike" href="${videoURL(e.n)}" target="_blank" rel="noopener">▶ Watch video tutorials</a></div>`}
+ ${e.custom?"":`<div class="actions"><a class="btnlike" href="${videoURL(e.n)}" target="_blank" rel="noopener">▶ Watch video tutorials</a>${e.ty!=="c"?`<button id="gFormChk">🎥 AI form check</button>`:""}</div>`}
  ${(()=>{const a=alternatives(e.n).slice(0,6);return a.length?`<h3>⇄ Alternatives (same muscles)</h3><div class="chips">${a.map(x=>`<button class="chip" data-alt="${esc(x.n)}">${esc(x.n)}</button>`).join("")}</div>`:""})()}
  ${e.custom?`<p class="muted">This is a custom exercise, so there's no guide for it.</p>`:""}
  <div class="actions">${session?`<button class="primary" id="gAdd">+ Add to current workout</button>`:`<button class="primary" id="gStart">Start a workout with this</button>`}</div>`);
@@ -1724,7 +1749,7 @@ window.addEventListener("resize",()=>{if(window.innerWidth===lastW)return;lastW=
 /* ================= stats tiles ================= */
 function renderProgressExtras(){const pid=$("progPerson").value&&db.people.some(p=>p.id===$("progPerson").value)?$("progPerson").value:db.active;try{renderHeatmap(pid)}catch(e){console.error(e)}renderReport(pid);renderGoals(pid);renderPlateau(pid);renderBadges(pid);renderMuscleMap(pid);renderBoard();renderCalcCard(pid);renderBody(pid);renderSleepStats(pid);renderPhotos(pid)}
 function renderStats(){
- renderBackupBanner();renderWeek();renderSleepCard();renderCycleCard();renderRestCard();renderSoreCard();renderInjCard();renderStepsCard();
+ renderBackupBanner();renderWeek();renderSleepCard();renderCycleCard();renderRestCard();renderSoreCard();renderInjCard();renderProgCard();renderStepsCard();
  const H=histOf(db.active),now=new Date(),wk=weekKey(now),thisWeek=H.filter(w=>weekKey(w.date)===wk).length;
  $("statTiles").innerHTML=`<div class="stat"><strong>${H.length}</strong><span>${esc(person(db.active).name)} · workouts</span></div>
  <div class="stat"><strong>${thisWeek}</strong><span>This week</span></div>
@@ -1909,6 +1934,7 @@ function showSummary(entries,prs){if(prs&&prs.some(p=>!/^🏅/.test(p)))setTimeo
  const stat=e=>({ex:e.exercises.length,sets:e.exercises.reduce((a,x)=>a+x.sets.length,0),vol:volOf(e)});
  const s0=stat(first);
  openSheet(`<div class="sheetTop"><h2>Workout complete 🎉</h2><button class="small" data-close>✕</button></div>
+ ${first.route?routeSVG(first.route.pts,340,180,"route big"):""}
  ${first.hr?`<p class="small">❤️ Heart rate: avg <b>${first.hr.avg}</b> · max <b>${first.hr.max}</b> bpm · ${[1,2,3,4,5].filter(z=>first.hr.z[z]).map(z=>`<span style="color:${HRC[z]}">Z${z} ${first.hr.z[z]}m</span>`).join(" ")}</p>`:""}
  <p class="muted">${dateLong(first.date)}${entries.length>1?" · "+entries.map(e=>esc(person(e.pid).name)).join(" + "):""}</p>
  <div class="stats"><div class="stat"><strong>${dur?dur+" min":"—"}</strong><span>Duration</span></div><div class="stat"><strong>${s0.ex}</strong><span>Exercises</span></div>
@@ -2392,7 +2418,8 @@ const CARDIO_MET={"Treadmill":6,"Stationary Bike":7,"Elliptical Trainer":5,"Rowi
 function workoutKcal(w){const kg=bodyWeight(w.pid);let cMin=0,cK=0,sets=0;
  w.exercises.forEach(e=>{const info=exInfo(e.name);
   if(info.ty==="c"){const min=e.sets.reduce((a,s)=>a+(s.seconds||0),0)/60;let met=CARDIO_MET[info.n]||6;
-   if(info.n==="Treadmill"){const km=e.sets.reduce((a,s)=>a+(s.km||0),0);if(km&&min){const kmh=km/(min/60);met=kmh<5?3.5:kmh<6.5?4.5:kmh<8?7:kmh<10?9.5:11.5}}
+   if(info.n==="Outdoor Cycling"){const km=e.sets.reduce((a,s)=>a+(s.km||0),0);if(km&&min){const kmh=km/(min/60);met=kmh<16?4:kmh<20?6.8:kmh<25?8:10}}
+   if(info.n==="Treadmill"||info.n==="Outdoor Run"||info.n==="Outdoor Walk"){const km=e.sets.reduce((a,s)=>a+(s.km||0),0);if(km&&min){const kmh=km/(min/60);met=kmh<5?3.5:kmh<6.5?4.5:kmh<8?7:kmh<10?9.5:11.5}}
    cMin+=min;cK+=met*kg*min/60}
   else if(info.ty==="t"){const min=e.sets.reduce((a,s)=>a+(s.seconds||0),0)/60;cMin+=min;cK+=(CARDIO_MET[info.n]||4)*kg*min/60}
   else sets+=e.sets.length});
@@ -2500,8 +2527,10 @@ async function renderPhotos(pid){
  const c=$("phCmp");if(c)c.onclick=()=>{
   const opt=sel=>L.map(x=>`<option value="${x.id}" ${x.id===sel?"selected":""}>${new Date(x.date).toLocaleDateString()} · ${esc(x.pose)}</option>`).join("");
   const last=L[L.length-1],first=L.find(x=>x.pose===last.pose)||L[0];
-  openSheet(`<div class="sheetTop"><h2>Compare</h2><button class="small" data-close>✕</button></div><div class="row"><select id="cA">${opt(first.id)}</select><select id="cB">${opt(last.id)}</select></div><div class="cmp" id="cmpBox"></div>`);
+  let mode="slide";openSheet(`<div class="sheetTop"><h2>Compare</h2><button class="small" data-close>✕</button></div><div class="chips" style="margin-bottom:6px"><button class="chip on" data-cm="slide">⟷ Slider</button><button class="chip" data-cm="side">▯▯ Side by side</button></div><div class="row"><select id="cA">${opt(first.id)}</select><select id="cB">${opt(last.id)}</select></div><div class="cmp" id="cmpBox"></div>`);
+  $("sheetIn").querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{mode=b.dataset.cm;$("sheetIn").querySelectorAll("[data-cm]").forEach(x=>x.classList.toggle("on",x===b));draw()});
   const draw=()=>{const a=L.find(x=>x.id===$("cA").value),b=L.find(x=>x.id===$("cB").value),wa=weightNear(pid,a.date),wb=weightNear(pid,b.date),days=Math.round((new Date(b.date)-new Date(a.date))/864e5);
+   const cap=`${Math.abs(days)} days apart${wa&&wb?` · ${(wb-wa>0?"+":"")+r1(wb-wa)} kg`:""}`;if(mode==="slide"){$("cmpBox").className="";$("cmpBox").innerHTML=slideHTML(purl(a.blob),purl(b.blob),new Date(a.date).toLocaleDateString()+(wa?" · "+wa+" kg":""),new Date(b.date).toLocaleDateString()+(wb?" · "+wb+" kg":""))+`<p class="small" style="text-align:center">${cap}</p>`;bindSlide();return}$("cmpBox").className="cmp";
    $("cmpBox").innerHTML=[a,b].map((x,i)=>`<figure><img src="${purl(x.blob)}" alt=""><figcaption>${new Date(x.date).toLocaleDateString()}${[wa,wb][i]?` · ${[wa,wb][i]} kg`:""}</figcaption></figure>`).join("")+`<p class="small" style="grid-column:1/-1;text-align:center">${Math.abs(days)} days apart${wa&&wb?` · ${(wb-wa>0?"+":"")+r1(wb-wa)} kg`:""}</p>`};
   $("cA").onchange=draw;$("cB").onchange=draw;draw()};
 }
@@ -3148,10 +3177,11 @@ function openGenerator(){const P=db.settings.genLast||{goal:"muscle",days:3,eq:"
   $("gnOut").innerHTML=`<div class="card" style="margin-top:12px"><h3>Your ${o.days}-day plan · ${split}</h3>
   ${prog.map((d,i)=>`<div class="gday"><b>${d.day} · ${esc(d.label)}</b><ol>${d.ex.map(x=>`<li><a href="#" data-gn2="${esc(x.n)}">${esc(x.n)}</a> <small>${x.rx}</small></li>`).join("")}</ol></div>`).join("")}
   <p class="small">${o.goal==="str"?"Rest 2–3 min on the big lifts, 90 s on the rest.":o.goal==="lose"?"Rest 45–60 s to keep the heart rate up. Pair with a small calorie deficit in 🍽 Food.":"Rest 60–90 s between sets."} Use the 💡 next-weight tips each session. Repeat for 6–8 weeks, then generate a fresh plan.</p></div>
-  <div class="actions"><button class="primary" id="gnSave">⭐ Save to My plans</button><button id="gnStart">▶ Start ${esc(prog[0].label)} now</button></div>`;
+  <button class="primary wide" id="gnProg" style="margin:8px 0">📅 Start as a 12-week program (auto progression)</button><div class="actions"><button class="primary" id="gnSave">⭐ Save to My plans</button><button id="gnStart">▶ Start ${esc(prog[0].label)} now</button></div>`;
   $("gnOut").querySelectorAll("[data-gn2]").forEach(a=>a.onclick=e=>{e.preventDefault();openGuide(a.dataset.gn2)});
   const saveAll=()=>{const tag={muscle:"Muscle",str:"Strength",lose:"Fat loss",fit:"Fitness"}[o.goal];db.plans=db.plans.filter(p=>!p.gen);prog.forEach(d=>db.plans.push({id:uid(),name:`${d.label} (${tag})`,ex:d.ex.map(x=>x.n),rx:Object.fromEntries(d.ex.map(x=>[x.n,x.rx])),gen:1,day:d.day}));person(db.active).goal=o.days;saveDB();renderMyPlans()};
   $("gnSave").onclick=()=>{saveAll();closeSheet();refreshAll();toast(`⭐ ${prog.length} workouts saved to My plans · weekly goal set to ${o.days}×`);setTimeout(()=>{if(confirm("Add these training days to your phone calendar as reminders?")){const p=person(db.active);p.remind={...(p.remind||{time:"18:00",dur:o.len,alarm:30}),days:SCHED[o.days].map(d=>DAYS.find(x=>x[1]===d)[0]),dur:o.len};saveDB();openReminders()}},400)};
+  $("gnProg").onclick=()=>{if(!makeProg(prog,o))return;saveAll();closeSheet();refreshAll();showTab("workout");toast("📅 12-week program started — your first session is ready");setTimeout(()=>{const c=$("progCard");c&&c.scrollIntoView({behavior:"smooth",block:"center"})},300)};
   $("gnStart").onclick=()=>{saveAll();closeSheet();startSession(startWho&&startWho.length?startWho:[db.active],new Date().toISOString(),prog[0].ex.map(x=>x.n))};
   setTimeout(()=>$("gnOut").scrollIntoView({behavior:"smooth",block:"start"}),60)};
  draw()}
@@ -3263,7 +3293,7 @@ function nextDown(info,top){return isLb()?Math.round((top*2.20462-(weightStep(in
 const hiddenMod=k=>!!(db.settings.hide||{})[k];
 const _chirp=chirp,_beep=beep;chirp=function(){if(db.settings.sound===false)return;return _chirp.apply(this,arguments)};beep=function(){if(db.settings.sound===false){if("vibrate"in navigator)navigator.vibrate([300,150,300]);return}return _beep.apply(this,arguments)};
 [["renderWater","water","waterCard"],["renderSupps","supps","suppCard"],["renderFast","fast","fastCard"],["renderStepsCard","steps","stepsCard"],["renderSleepCard","sleep","sleepCard"],["renderCycleCard","cycle","cycleCard"],["renderRestCard","rest","restCard"],["renderSoreCard","sore","soreCard"]].forEach(([fn,key,id])=>{const f=window[fn];window[fn]=function(){const el=$(id);if(el&&hiddenMod(key)){el.hidden=true;return}if(el)el.hidden=false;return f.apply(this,arguments)}});
-{const f=renderToday;renderToday=function(){f.apply(this,arguments);{const t=$("todayBox").querySelector(".tiles");if(t&&!$("tdCoach")){t.insertAdjacentHTML("beforebegin",`<div class="toolrow"><button id="tdCoach">🤖 Ask my coach</button><button id="tdEat">🤔 What should I eat?</button></div>`);$("tdCoach").onclick=openCoach;$("tdEat").onclick=()=>openWhatEat()}}$("todayBox").querySelectorAll("[data-go]").forEach(t=>{const g=t.dataset.go;if(["water","steps","sleep","supps","fast","cycle","rest"].includes(g)&&hiddenMod(g))t.remove()})}}
+{const f=renderToday;renderToday=function(){f.apply(this,arguments);try{renderWeeklyAICard()}catch(e){}{const t=$("todayBox").querySelector(".tiles");if(t&&!$("tdCoach")){t.insertAdjacentHTML("beforebegin",`<div class="toolrow"><button id="tdCoach">🤖 Ask my coach</button><button id="tdEat">🤔 What should I eat?</button></div>`);$("tdCoach").onclick=openCoach;$("tdEat").onclick=()=>openWhatEat()}}$("todayBox").querySelectorAll("[data-go]").forEach(t=>{const g=t.dataset.go;if(["water","steps","sleep","supps","fast","cycle","rest"].includes(g)&&hiddenMod(g))t.remove()})}}
 
 /* ================= settings page ================= */
 const MODS=[["water","💧 Water tracker"],["steps","👟 Steps"],["sleep","😴 Recovery check-in"],["rest","🛌 Rest-day card"],["sore","🩹 Soreness check"],["supps","💊 Supplements"],["fast","⏳ Fasting timer"],["cycle","🌸 Cycle tracker (female profiles)"]];
@@ -3276,7 +3306,7 @@ function openSettings(){const S=db.settings,tog=(id,on,label,sub)=>`<label class
  ${tog("stAuto",S.autoRest!==false,"Start rest timer when I tick ✓ a set")}
  ${tog("stSound",S.sound!==false,"Sounds (beeps)","Timer, HIIT and routines")}
  ${tog("stVoice",S.voice!==false,"Voice cues","Spoken move names in routines and HIIT")}
- <div class="actions"><button id="stGym">🏢 My gym equipment</button><button id="stInj">🤕 Injury mode</button><button id="stHr">❤️ Heart-rate sensor</button></div>
+ <div class="actions"><button id="stCi">📍 Gym auto check-in</button><button id="stGym">🏢 My gym equipment</button><button id="stInj">🤕 Injury mode</button><button id="stHr">❤️ Heart-rate sensor</button></div>
  <h3 style="margin-top:14px">Food</h3><div class="row" style="margin:6px 0"><span class="small grow1" id="stAI"></span><button class="small grow0" id="stAIBtn"></button></div>${tog("stBurn",S.addBurn!==false,"Add workout & step calories to my food budget")}
  <h3 style="margin-top:14px">Show on screen</h3>${MODS.map(([k,l])=>tog("mod_"+k,!hiddenMod(k),l)).join("")}
  <h3 style="margin-top:14px">Appearance</h3><label>Exercise animations</label><div class="chips" style="margin-bottom:8px"><button class="chip ${realFig()?"on":""}" data-fs="real">🧍 Realistic body</button><button class="chip ${!realFig()?"on":""}" data-fs="simple">✏️ Simple stick figure</button></div><div class="chips"><button class="chip ${document.documentElement.dataset.theme==="light"?"on":""}" data-th="light">☀️ Bright</button><button class="chip ${document.documentElement.dataset.theme!=="light"?"on":""}" data-th="dark">🌙 Dark</button></div>
@@ -3291,7 +3321,7 @@ function openSettings(){const S=db.settings,tog=(id,on,label,sub)=>`<label class
  $("stAuto").onchange=e=>{S.autoRest=e.target.checked;saveDB()};$("stSound").onchange=e=>{S.sound=e.target.checked;saveDB()};$("stVoice").onchange=e=>{S.voice=e.target.checked;saveDB()};
  const aiDraw=()=>{$("stAI").innerHTML=gKey()?"🍛 Food photo AI: <b>ready</b> (Google Gemini key saved)":"🍛 Food photo AI: not set up";$("stAIBtn").textContent=gKey()?"Remove key":"Set up"};aiDraw();
  $("stAIBtn").onclick=()=>{if(gKey()){if(confirm("Remove your Gemini key from this phone?")){localStorage.removeItem(GKEY);localStorage.removeItem(GMOD);aiDraw()}}else{closeSheet();setTimeout(()=>openFoodAdd(guessMeal(),"photo"),80)}};
- $("stGym").onclick=()=>{closeSheet();setTimeout(openGym,80)};$("stInj").onclick=()=>{closeSheet();setTimeout(()=>openInjury(),80)};$("stHr").onclick=()=>{closeSheet();setTimeout(openHR,80)};
+ $("stGym").onclick=()=>{closeSheet();setTimeout(openGym,80)};$("stCi").onclick=()=>{closeSheet();setTimeout(openCheckinSettings,80)};$("stInj").onclick=()=>{closeSheet();setTimeout(()=>openInjury(),80)};$("stHr").onclick=()=>{closeSheet();setTimeout(openHR,80)};
  $("stBurn").onchange=e=>{S.addBurn=e.target.checked;saveDB();refreshAll()};
  MODS.forEach(([k])=>$("mod_"+k).onchange=e=>{S.hide=S.hide||{};S.hide[k]=!e.target.checked;saveDB();refreshAll();if($("food").classList.contains("show"))renderFood()});
  T.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{S.figStyle=b.dataset.fs;saveDB();T.querySelectorAll("[data-fs]").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("svg.fig").forEach(f=>f._rec&&drawFig(f._rec,performance.now()))});
@@ -3829,6 +3859,180 @@ ${file?"The photo shows their fridge/pantry. First list the ingredients you can 
  $("weGo").onclick=()=>ask(null);$("weFridge").onclick=()=>{if(!gKey()){aiNeedsKey($("weOut"),()=>openWhatEat(true));return}$("weFile").click()};$("weFile").onchange=e=>{if(e.target.files[0])ask(e.target.files[0])};
  if(startFridge&&gKey())setTimeout(()=>$("weFile")&&$("weFile").click(),200)}
 
+/* ================= 12-week program ================= */
+const PHASE=w=>w%4===0?"deload":w<4?"base":w<8?"build":"peak";
+const PH_NAME={base:"Foundation",build:"Build",peak:"Strength peak",deload:"Deload (easy week)"};
+const PH_RX={muscle:{base:[3,10,12],build:[4,8,10],peak:[4,6,8]},str:{base:[4,6,8],build:[5,4,6],peak:[5,3,5]},lose:{base:[3,12,15],build:[3,10,12],peak:[4,8,10]},fit:{base:[3,10,12],build:[3,8,12],peak:[4,8,10]}};
+function progOf(pid){return person(pid||db.active).prog||null}
+function progWeek(P){return Math.max(1,Math.floor((new Date(dkey(new Date()))-new Date(P.start))/(7*864e5))+1)}
+function progRx(P,w,n){const ph=PHASE(w),info=exInfo(n);if(info.ty==="c")return{sets:1,lo:0,hi:0,txt:ph==="deload"?"10 min easy":"15–20 min"};if(info.ty==="t")return{sets:ph==="deload"?2:3,lo:0,hi:0,txt:(ph==="deload"?"2":"3")+" × 30–45 s"};
+ const g=PH_RX[P.goal]||PH_RX.muscle,[s,lo,hi]=ph==="deload"?[2,...g[PHASE(w-1)].slice(1)]:g[ph];const iso=!COMPOUND_N(n);const sets=iso&&ph!=="deload"?Math.min(s,3):s;return{sets,lo:iso?Math.max(lo,8):lo,hi:iso?Math.max(hi,12):hi,txt:`${sets} × ${iso?Math.max(lo,8):lo}–${iso?Math.max(hi,12):hi}`}}
+function COMPOUND_N(n){return/squat|deadlift|bench press|overhead.*press|shoulder press|row|pull-?up|chin-?up|pulldown|dip|leg press|hip thrust|lunge|push-?up/i.test(n)}
+function progTarget(pid,n,P,w){const info=exInfo(n);if(info.ty!=="w")return null;const last=lastSetsFor(pid,n);if(!last)return null;const top=Math.max(0,...last.sets.map(s=>s.weight||0));if(!top)return null;
+ const ph=PHASE(w),rx=progRx(P,w,n),hitTop=last.sets.filter(s=>s.weight>=top).every(s=>(s.reps||0)>=rx.hi);const r=v=>{const st=weightStep(info,v);return Math.round(v/st)*st};
+ if(ph==="deload")return r(top*.85);const ws=new Date(new Date(P.start).getTime()+(w-2)*7*864e5);if(w>1&&PHASE(w-1)==="deload"&&new Date(last.date)>=ws)return r(top/.85);return hitTop?r(top+weightStep(info,top)):top}
+function progNext(P){const w=progWeek(P);if(w>P.weeks)return null;const di=P.days.findIndex((d,i)=>!P.done[w+"|"+i]);return di<0?{w,di:-1}:{w,di}}
+function startProgDay(w,di){const pid=db.active,P=progOf(pid),d=P.days[di];if(session){toast("Finish your current workout first");return}
+ startSession([pid],new Date().toISOString(),d.ex.map(x=>x.n));session.prog={w,di};
+ session.exercises.forEach(e=>{const rx=progRx(P,w,e.name),tg=progTarget(pid,e.name,P,w),info=exInfo(e.name);if(info.ty==="c"||info.ty==="t")return;
+  e.sets[pid]=[...Array(rx.sets)].map(()=>({weight:tg||0,reps:rx.lo,seconds:0,km:0,done:false}));e.rx=rx.txt});
+ saveActive();renderSession();toast(`📅 Week ${w} · ${d.label} — ${PH_NAME[PHASE(w)]}`)}
+function renderProgCard(){const el=$("progCard");if(!el)return;const P=progOf();if(!P){el.hidden=true;return}el.hidden=false;const w=progWeek(P),nx=progNext(P);
+ if(w>P.weeks){el.innerHTML=`<h3 style="margin:0">🏁 12-week program finished!</h3><p class="small">Amazing work. Check your records wall, then start a new program from the plan generator.</p><div class="actions"><button id="pgView">See results</button><button id="pgEnd">Start fresh</button></div>`}
+ else{const ph=PHASE(w),doneW=P.days.filter((d,i)=>P.done[w+"|"+i]).length;
+  el.innerHTML=`<div class="row"><h3 style="margin:0">📅 ${esc(P.name)}</h3><button class="small grow0" id="pgView">Overview</button></div>
+  <div class="pgBar">${[...Array(P.weeks)].map((_,i)=>`<i class="${i+1<w?"d":i+1===w?"c":""} ${PHASE(i+1)==="deload"?"dl":""}"></i>`).join("")}</div>
+  <p class="small" style="margin:6px 0">Week <b>${w}</b> of ${P.weeks} · <b>${PH_NAME[ph]}</b> · ${doneW}/${P.days.length} sessions done this week${ph==="deload"?" — lighter weights, fewer sets, let your body recover.":""}</p>
+  ${nx&&nx.di>=0?`<button class="primary wide" id="pgStart">▶ Start ${esc(P.days[nx.di].label)} (week ${w})</button>`:`<p class="small">✅ All sessions done this week — rest up, next week starts ${new Date(new Date(P.start).getTime()+w*7*864e5).toLocaleDateString(undefined,{weekday:"long"})}.</p>`}`;
+  const s=$("pgStart");if(s)s.onclick=()=>startProgDay(nx.w,nx.di)}
+ $("pgView").onclick=openProg;const e=$("pgEnd");if(e)e.onclick=()=>{person(db.active).prog=undefined;saveDB();renderProgCard();openGenerator()}}
+function openProg(){const pid=db.active,P=progOf(pid);if(!P)return;const w=progWeek(P);
+ openSheet(`<div class="sheetTop"><h2>📅 ${esc(P.name)}</h2><button class="small" data-close>✕</button></div>
+ <p class="muted small">Started ${new Date(P.start).toLocaleDateString()} · ${P.days.length} days a week. Weights go up automatically when you hit the top of the rep range on every set. Weeks 4, 8 and 12 are lighter deload weeks.</p>
+ <div class="pgGrid">${[...Array(P.weeks)].map((_,i)=>{const wk=i+1,ph=PHASE(wk);return`<div class="pgW ${wk===w?"cur":""} ${ph}"><b>W${wk}</b><small>${PH_NAME[ph].split(" ")[0]}</small><div>${P.days.map((d,j)=>`<span class="${P.done[wk+"|"+j]?"ok":""}">${P.done[wk+"|"+j]?"✓":"·"}</span>`).join("")}</div></div>`}).join("")}</div>
+ <h3 style="margin-top:12px">This week (${PH_NAME[PHASE(Math.min(w,P.weeks))]})</h3>
+ ${P.days.map((d,j)=>`<div class="gday"><div class="row"><b>${esc(d.day||"")} · ${esc(d.label)}</b>${P.done[w+"|"+j]?`<span class="grow0">✅</span>`:`<button class="small grow0" data-pgd="${j}">▶ Start</button>`}</div><ol class="small">${d.ex.map(x=>{const rx=progRx(P,Math.min(w,P.weeks),x.n),tg=progTarget(pid,x.n,P,Math.min(w,P.weeks));return`<li>${esc(x.n)} — ${rx.txt}${tg?` @ <b>${wtU(tg)} ${unitU()}</b>`:""}</li>`}).join("")}</ol></div>`).join("")}
+ <div class="actions"><button class="danger" id="pgQuit">End program</button></div>`);
+ $("sheetIn").querySelectorAll("[data-pgd]").forEach(b=>b.onclick=()=>{closeSheet();startProgDay(Math.min(w,P.weeks),+b.dataset.pgd)});
+ $("pgQuit").onclick=()=>{if(!confirm("End this 12-week program? Your workouts stay in your history."))return;person(pid).prog=undefined;saveDB();closeSheet();renderProgCard()}}
+function makeProg(prog,o){const p=person(db.active),tag={muscle:"Muscle",str:"Strength",lose:"Fat loss",fit:"Fitness"}[o.goal];
+ if(p.prog&&!confirm("Replace your current 12-week program?"))return false;
+ const d=new Date(),mon=new Date(weekStart(d));p.prog={name:`12-week ${tag} program`,goal:o.goal,start:dkey(d.getDay()===1||d.getDay()===0?d:mon),weeks:12,days:prog.map(x=>({label:x.label,day:x.day,ex:x.ex.map(e=>({n:e.n}))})),done:{}};p.goal=o.days;saveDB();return true}
+
+/* ================= GPS run / walk / ride ================= */
+const RUNT={run:["🏃 Run","Outdoor Run"],walk:["🚶 Walk","Outdoor Walk"],ride:["🚴 Ride","Outdoor Cycling"]};
+const hav=(a,b)=>{const R=6371e3,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
+const paceTxt=(sec,m,type)=>{if(m<20)return"--";if(type==="ride")return(m/1000/(sec/3600)).toFixed(1)+" km/h";const p=sec/(m/1000);return fmtT(p)+" /km"};
+function routeSVG(pts,w,h,cls){if(!pts||pts.length<2)return"";const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),mla=Math.min(...la),xla=Math.max(...la),mlo=Math.min(...lo),xlo=Math.max(...lo),k=Math.cos((mla+xla)/2*Math.PI/180);
+ const sw=Math.max((xlo-mlo)*k,1e-6),sh=Math.max(xla-mla,1e-6),sc=Math.min((w-16)/sw,(h-16)/sh),ox=(w-sw*sc)/2,oy=(h-sh*sc)/2;const P=pts.map(p=>[ox+(p[1]-mlo)*k*sc,h-oy-(p[0]-mla)*sc]);
+ const d=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("");return`<svg viewBox="0 0 ${w} ${h}" class="${cls||"route"}"><path d="${d}" class="rtl"/><circle cx="${P[0][0].toFixed(1)}" cy="${P[0][1].toFixed(1)}" r="5" class="rts"/><circle cx="${P[P.length-1][0].toFixed(1)}" cy="${P[P.length-1][1].toFixed(1)}" r="5" class="rte"/></svg>`}
+function thin(pts,max){if(pts.length<=max)return pts;const st=pts.length/max,o=[];for(let i=0;i<max;i++)o.push(pts[Math.floor(i*st)]);o.push(pts[pts.length-1]);return o}
+function openRun(){if(!navigator.geolocation){alert("This browser can't use GPS.");return}if(session){toast("Finish your current workout first");return}
+ let type="run",st="idle",pts=[],dist=0,tSec=0,tLast=0,wid=null,lock=null,splits=[],lastSplitT=0,acc=null,tick=null,lastFix=null;
+ const ov=document.createElement("div");ov.id="runOv";ov.innerHTML=`<div class="rcTop"><button class="small" id="rnClose">✕</button><b>Outdoor activity</b><span style="width:36px"></span></div>
+ <div class="rnTypes chips">${Object.entries(RUNT).map(([k,v])=>`<button class="chip ${k===type?"on":""}" data-rt="${k}">${v[0]}</button>`).join("")}</div>
+ <div class="rnMain"><div class="rnBig"><b id="rnDist">0.00</b><span>km</span></div><div class="rnRow"><div><b id="rnTime">0:00</b><span>time</span></div><div><b id="rnPace">--</b><span id="rnPaceL">avg pace</span></div><div><b id="rnCur">--</b><span>last km</span></div></div>
+ <div class="rnMap" id="rnMap"><p class="muted small">Your route appears here</p></div><p class="small" id="rnGps">📡 Getting GPS…</p></div>
+ <div class="rnBtns"><button class="primary" id="rnGo">▶ Start</button><button id="rnStop" hidden>■ Finish</button></div>
+ <p class="muted small rnNote">Keep this screen open — phones stop GPS for web apps when the screen is off.</p>`;
+ document.body.appendChild(ov);document.body.style.overflow="hidden";
+ const ui=()=>{$("rnDist").textContent=(dist/1000).toFixed(2);$("rnTime").textContent=fmtT(tSec);$("rnPace").textContent=paceTxt(tSec,dist,type);$("rnPaceL").textContent=type==="ride"?"avg speed":"avg pace";
+  const cur=splits.length?splits[splits.length-1]:null;$("rnCur").textContent=cur?(type==="ride"?(3600/cur).toFixed(1):fmtT(cur)):"--";if(pts.length>1)$("rnMap").innerHTML=routeSVG(pts,320,200,"route big")};
+ const onPos=p=>{const c=p.coords;acc=c.accuracy;lastFix=Date.now();$("rnGps").textContent=acc<=20?`📡 GPS good (±${Math.round(acc)} m)`:acc<=40?`📡 GPS ok (±${Math.round(acc)} m)`:`📡 Weak GPS (±${Math.round(acc)} m) — move to open sky`;
+  if(st!=="on"||acc>40)return;const q=[+c.latitude.toFixed(6),+c.longitude.toFixed(6)];
+  if(pts.length){const last=pts[pts.length-1],dm=hav(last,q),dtS=(p.timestamp-(last[2]||p.timestamp))/1000||1,sp=dm/dtS,maxSp=type==="ride"?25:type==="run"?9:4;if(dm<Math.max(3,acc/4))return;if(sp>maxSp&&dtS<30)return;dist+=dm;
+   const km=Math.floor(dist/1000);if(km>splits.length){splits.push(Math.round(tSec-lastSplitT));lastSplitT=tSec;speak(`${km} kilometer${km>1?"s":""}. Last kilometer ${type==="ride"?(3600/splits[splits.length-1]).toFixed(0)+" kilometers per hour":fmtT(splits[splits.length-1]).replace(":"," minutes ")+" seconds"}`)}}
+  pts.push([...q,p.timestamp]);ui()};
+ const onErr=e=>{$("rnGps").textContent=e.code===1?"📍 Location blocked — allow location for this app in your phone settings":"📡 Searching for GPS…"};
+ wid=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+ const run=()=>{st="on";tLast=Date.now();clearInterval(tick);tick=setInterval(()=>{if(st==="on"){const n=Date.now();tSec+=(n-tLast)/1000;tLast=n;ui()}},1000);$("rnGo").textContent="⏸ Pause";$("rnStop").hidden=false;try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>lock=l).catch(()=>{})}catch(e){}};
+ ov.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{if(st!=="idle")return;type=b.dataset.rt;ov.querySelectorAll("[data-rt]").forEach(x=>x.classList.toggle("on",x===b));ui()});
+ $("rnGo").onclick=()=>{if(st==="on"){st="pause";$("rnGo").textContent="▶ Resume";speak("Paused")}else{if(st==="pause")speak("Resumed");else speak("Go!");run()}};
+ const close=()=>{clearInterval(tick);try{navigator.geolocation.clearWatch(wid)}catch(e){}try{lock&&lock.release()}catch(e){}ov.remove();document.body.style.overflow=""};
+ $("rnClose").onclick=()=>{if(st!=="idle"&&dist>50&&!confirm("Discard this activity?"))return;close()};
+ $("rnStop").onclick=()=>{if(dist<50&&tSec<60){if(confirm("Too short to save. Discard?"))close();return}st="pause";const pid=db.active,name=RUNT[type][1];
+  const entry={id:uid(),pid,date:new Date(Date.now()-tSec*1000).toISOString(),end:new Date().toISOString(),exercises:[{name,sets:[{weight:0,reps:0,seconds:Math.round(tSec),km:Math.round(dist)/1000}]}],with:[],duration:Math.max(1,Math.round(tSec/60)),
+   route:{t:type,pts:thin(pts.map(p=>[p[0],p[1]]),400),splits}};
+  db.history.push(entry);saveDB();close();refreshAll();checkBadges(pid,true);
+  openSheet(`<div class="sheetTop"><h2>${RUNT[type][0]} saved 🎉</h2><button class="small" data-close>✕</button></div>${routeSVG(entry.route.pts,340,200,"route big")}
+   <div class="stats"><div class="stat"><strong>${(dist/1000).toFixed(2)} km</strong><span>Distance</span></div><div class="stat"><strong>${fmtT(tSec)}</strong><span>Time</span></div><div class="stat"><strong>${paceTxt(tSec,dist,type)}</strong><span>${type==="ride"?"Speed":"Pace"}</span></div><div class="stat"><strong>≈${fmt(workoutKcal(entry))}</strong><span>kcal</span></div></div>
+   ${splits.length?`<h3>Splits</h3><p class="small">${splits.map((s,i)=>`km ${i+1}: <b>${type==="ride"?(3600/s).toFixed(1)+" km/h":fmtT(s)}</b>`).join(" · ")}</p>`:""}<div class="actions"><button class="primary" data-close>Done</button></div>`)};
+ ui();ov._sim=onPos}
+function openRunsList(){const L=histOf(db.active).filter(w=>w.route).slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
+ openSheet(`<div class="sheetTop"><h2>🗺 My runs & walks</h2><button class="small" data-close>✕</button></div><div class="actions"><button class="primary" id="rlNew">▶ New activity</button></div>
+ ${L.map(w=>{const s=w.exercises[0].sets[0];return`<div class="runRow">${routeSVG(w.route.pts,90,64,"route sm")}<div><b>${RUNT[w.route.t][0]} · ${(s.km||0).toFixed(2)} km</b><br><small>${new Date(w.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})} · ${fmtT(s.seconds)} · ${paceTxt(s.seconds,s.km*1000,w.route.t)}</small></div></div>`}).join("")||`<p class="muted">No outdoor activities yet.</p>`}`);
+ $("rlNew").onclick=()=>{closeSheet();openRun()}}
+
+/* ================= AI form check (video) ================= */
+const FORM_SCHEMA={type:"OBJECT",properties:{visible:{type:"BOOLEAN"},exercise_seen:{type:"STRING"},reps:{type:"NUMBER"},score:{type:"NUMBER"},good:{type:"ARRAY",items:{type:"STRING"}},fixes:{type:"ARRAY",items:{type:"OBJECT",properties:{issue:{type:"STRING"},how:{type:"STRING"},time:{type:"STRING"},priority:{type:"STRING"}},required:["issue","how"]}},risk:{type:"STRING"},cue:{type:"STRING"}},required:["visible","fixes"]};
+const blobB64=b=>new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=bad;r.readAsDataURL(b)});
+function openFormCheck(exName){const pid=db.active;let ex=exName||(session&&session.exercises.length?session.exercises[session.exercises.length-1].name:"Barbell Back Squat");
+ openSheet(`<div class="sheetTop"><h2>🎥 AI form check</h2><button class="small" data-close>✕</button></div><div id="fcBody"></div>`);const B=$("fcBody");
+ if(!gKey()){aiNeedsKey(B,()=>openFormCheck(exName));return}
+ B.innerHTML=`<label>Exercise</label><select id="fcEx">${EX.filter(e=>e.ty!=="c").map(e=>`<option ${e.n===exInfo(ex).n?"selected":""}>${esc(e.n)}</option>`).join("")}</select>
+ <p class="small">Film one set (3–8 reps, max 30 s). Tips: whole body in frame, side-on for squats, deadlifts and push-ups, good light, phone propped up.</p>
+ <div class="toolrow"><button class="primary" id="fcRec">🎥 Record set</button><button id="fcPick">📁 Choose video</button></div><input type="file" id="fcFile" accept="video/*" hidden><div id="fcOut"></div>
+ <p class="muted small">The video goes to Google Gemini for analysis (not stored by the app). AI feedback can be wrong — if something hurts, stop and ask a coach or physio.</p>`;
+ $("fcEx").onchange=e=>ex=e.target.value;$("fcPick").onclick=()=>$("fcFile").click();
+ $("fcFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>18e6){$("fcOut").innerHTML=`<p>⚠️ This video is ${Math.round(f.size/1e6)} MB — the limit is 18 MB. Trim it to one set (under ~20 s), or use 🎥 Record set (records small files).</p>`;return}analyze(f)};
+ $("fcRec").onclick=()=>recordSet(f=>analyze(f));
+ const analyze=async blob=>{const out=$("fcOut"),url=URL.createObjectURL(blob);out.innerHTML=`<div class="paShot"><video src="${url}" muted playsinline autoplay loop class="fcVid"></video><div class="paScan"><i></i><span>Coach is watching your set…</span></div></div>`;
+  try{const info=exInfo(ex),mime=(blob.type||"video/mp4").split(";")[0];
+   const text=`You are an experienced strength coach. The athlete is doing: "${info.n}". Key technique points for this exercise: ${info.how.join("; ")}. Common mistakes: ${info.err.join("; ")}.
+Watch the video carefully. Count completed reps. Judge form honestly but kindly. If the person or the movement is not clearly visible, or it is a different exercise, say so (visible=false or exercise_seen). Give: score 1-10, up to 3 things done well, up to 3 fixes ordered by importance (each with how to fix it and the approximate time like "0:07" where you saw it, priority high/medium/low), injury risk "low"/"medium"/"high", and one short cue to remember. Plain simple English.`;
+   const res=await gemCall([{role:"user",parts:[{text},{inline_data:{mime_type:mime,data:await blobB64(blob)}}]}],{schema:FORM_SCHEMA});if(!$("fcOut"))return;
+   const sc=Math.max(0,Math.min(10,Math.round(+res.score||0))),risk=String(res.risk||"").toLowerCase(),fx=(res.fixes||[]).slice(0,3),gd=(res.good||[]).slice(0,3);
+   db.formChecks=db.formChecks||[];db.formChecks.push({pid,ex:info.n,d:Date.now(),score:sc,cue:res.cue||"",fix:fx.map(f=>f.issue)});if(db.formChecks.length>30)db.formChecks.shift();saveDB();
+   out.innerHTML=`<div class="paShot small"><video src="${url}" muted playsinline autoplay loop class="fcVid"></video></div>
+   ${res.visible===false?`<p>🤔 ${esc(res.exercise_seen?`I think this shows: ${res.exercise_seen}. `:"")}I couldn't see the movement clearly. Film side-on with your whole body in the frame and try again.</p>`:
+   `<div class="fcHead"><div class="fcScore" style="--s:${sc*10}%"><b>${sc}</b><small>/10</small></div><div><b>${esc(info.n)}</b>${res.reps?`<br><small>${Math.round(res.reps)} reps counted</small>`:""}<br><span class="fcRisk ${risk}">${risk==="high"?"⚠️ High injury risk":risk==="medium"?"🟡 Medium risk":"✅ Low risk"}</span></div></div>
+   ${gd.length?`<h3>👍 Good</h3><ul class="small">${gd.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`:""}
+   ${fx.length?`<h3>🔧 Fix this</h3>${fx.map((f,i)=>`<div class="fcFix ${String(f.priority||"").toLowerCase()}"><b>${i+1}. ${esc(f.issue)}</b>${f.time?` <small>(${esc(f.time)})</small>`:""}<br><span class="small">${esc(f.how||"")}</span></div>`).join("")}`:`<p>Great form — nothing major to fix! 💪</p>`}
+   ${res.cue?`<div class="fcCue">🗣 Remember: <b>${esc(res.cue)}</b></div>`:""}${risk==="high"?`<p class="small">Lower the weight until your form is solid. If anything hurts, stop.</p>`:""}`}
+   <div class="actions"><button id="fcAgain">🎥 Check another set</button><button id="fcGuide">📖 Exercise guide</button></div>`;
+   $("fcAgain").onclick=()=>openFormCheck(ex);$("fcGuide").onclick=()=>openGuide(ex)}
+  catch(e){if(!$("fcOut"))return;if(e.message==="BADKEY"){localStorage.removeItem(GKEY);openFormCheck(ex);return}out.innerHTML=`<p>⚠️ ${esc(e.message)}</p>`}}}
+function recordSet(done){if(!navigator.mediaDevices||!window.MediaRecorder){alert("Recording isn't supported here — use 📁 Choose video instead.");return}
+ let stream=null,rec=null,chunks=[],t0=0,tk=null,facing="environment";const ov=document.createElement("div");ov.id="repcam";
+ ov.innerHTML=`<div class="rcTop"><button class="small" id="rvClose">✕</button><b>🎥 Record your set</b><button class="small" id="rvFlip">🔄</button></div><div class="rcStage"><video id="rvVid" playsinline muted autoplay></video><div class="rcCount" id="rvT"></div><div class="rcCue" id="rvCue">Prop your phone up, step back so your whole body is visible</div></div>
+ <div class="rcBottom"><div class="actions"><button class="primary" id="rvGo">⏺ Start (3 s countdown)</button></div><p class="muted small">Stops automatically after 30 seconds.</p></div>`;document.body.appendChild(ov);
+ const cam=async()=>{try{stream&&stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}},audio:false});$("rvVid").srcObject=stream}catch(e){$("rvCue").textContent="Camera not available — allow camera access, or use Choose video."}};cam();
+ const close=()=>{clearInterval(tk);try{rec&&rec.state!=="inactive"&&rec.stop()}catch(e){}try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}ov.remove()};
+ $("rvClose").onclick=()=>{chunks=null;close()};$("rvFlip").onclick=()=>{facing=facing==="user"?"environment":"user";cam()};
+ $("rvGo").onclick=()=>{if(rec&&rec.state==="recording"){rec.stop();return}let n=3;$("rvGo").disabled=true;$("rvT").textContent=n;const cd=setInterval(()=>{n--;if(n>0){$("rvT").textContent=n;try{chirp(660,.08)}catch(e){}return}clearInterval(cd);
+  const mt=["video/webm;codecs=vp8","video/webm","video/mp4"].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||"";rec=new MediaRecorder(stream,{...(mt?{mimeType:mt}:{}),videoBitsPerSecond:900000});chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size&&chunks)chunks.push(e.data)};rec.onstop=()=>{const c=chunks;close();if(c&&c.length)done(new Blob(c,{type:(rec.mimeType||mt||"video/webm").split(";")[0]}))};
+  rec.start(500);t0=Date.now();try{chirp(988,.12)}catch(e){}$("rvGo").disabled=false;$("rvGo").textContent="■ Stop";$("rvCue").textContent="Recording — do your set";
+  tk=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("rvT").textContent="⏺ "+s+"s";if(s>=30)rec.stop()},250)},1000)}}
+
+/* ================= weekly AI report ================= */
+function weeklyAIKey(pid){return pid+"|"+weekKey(new Date())}
+async function genWeeklyAI(pid,force){db.aiWeekly=db.aiWeekly||{};const k=weeklyAIKey(pid);if(!force&&db.aiWeekly[k])return db.aiWeekly[k];
+ const d=reportData(pid,-1),txt=await gemCall([{role:"user",parts:[{text:`Write my weekly review for LAST week (Monday–Sunday). Last week's numbers: ${JSON.stringify({workouts:d.w,goal:d.goal,sets:d.sets,volumeKg:Math.round(d.vol),prevWeekVolumeKg:Math.round(d.pvol),newRecords:d.prs,daysFoodLogged:d.days,avgKcal:Math.round(d.kcal),targetKcal:Math.round(d.T.kcal),avgProtein:Math.round(d.prot),targetProtein:Math.round(d.T.p),avgWaterMl:Math.round(d.water),avgSleepH:+(d.sleep||0).toFixed(1)}).slice(0,900)}.
+Format exactly:
+**Wins** – 2 short bullets
+**Improve** – 2 short bullets
+**This week's plan** – 3 concrete bullets (sessions, numbers, food)
+**Goal** – one measurable goal for this week
+Under 130 words, motivating, use my real numbers.`}]}],{system:COACH_SYS.replace(/When you recommend[\s\S]*$/,"")+"\n\n"+coachContext(pid)});
+ db.aiWeekly[k]={t:txt,d:Date.now()};Object.keys(db.aiWeekly).filter(x=>x.startsWith(pid+"|")).sort().slice(0,-6).forEach(x=>delete db.aiWeekly[x]);saveDB();return db.aiWeekly[k]}
+function renderWeeklyAICard(){const box=$("todayBox");if(!box||$("waiCard"))return;const pid=db.active;if(!gKey())return;if(!histOf(pid).some(w=>Date.now()-new Date(w.date)<14*864e5))return;
+ const k=weeklyAIKey(pid),have=(db.aiWeekly||{})[k];box.insertAdjacentHTML("beforeend",`<div class="card" id="waiCard"><div class="row"><h3 style="margin:0">🧠 Coach's weekly review</h3>${have?`<button class="small grow0" id="waiRe">↻</button>`:""}</div><div id="waiBody" class="small" style="margin-top:6px"></div></div>`);
+ const show=r=>{const b=$("waiBody");if(b)b.innerHTML=mdLite(r.t)+`<div class="actions"><button class="small" id="waiAsk">💬 Ask the coach about it</button></div>`;const a=$("waiAsk");if(a)a.onclick=openCoach};
+ const gen=async force=>{const b=$("waiBody");if(b)b.innerHTML=`<span class="muted">✍️ Writing your review of last week…</span>`;try{show(await genWeeklyAI(pid,force))}catch(e){const b2=$("waiBody");if(b2)b2.innerHTML=`<span class="muted">${e.message==="BADKEY"?"Your Gemini key was rejected — set it again in Settings.":esc(e.message)}</span> <button class="small" id="waiTry">Try again</button>`;const t=$("waiTry");if(t)t.onclick=()=>gen(true)}};
+ if(have)show(have);else gen(false);const re=$("waiRe");if(re)re.onclick=()=>gen(true)}
+
+/* ================= before / after slider ================= */
+function slideHTML(a,b,la,lb){return`<div class="baBox" id="baBox"><img src="${b}" alt="After"><div class="baA" id="baA"><img src="${a}" alt="Before"></div><div class="baH" id="baH"><i>⟷</i></div><span class="baL l">${esc(la)}</span><span class="baL r">${esc(lb)}</span></div><input type="range" id="baR" min="0" max="100" value="50" aria-label="Compare slider">`}
+function bindSlide(){const box=$("baBox"),A=$("baA"),H=$("baH"),R=$("baR"),set=v=>{v=Math.max(0,Math.min(100,v));A.style.clipPath=`inset(0 ${100-v}% 0 0)`;H.style.left=v+"%";R.value=v};set(50);
+ R.oninput=()=>set(+R.value);const mv=x=>{const r=box.getBoundingClientRect();set((x-r.left)/r.width*100)};let drag=false;
+ box.addEventListener("pointerdown",e=>{drag=true;box.setPointerCapture(e.pointerId);mv(e.clientX)});box.addEventListener("pointermove",e=>{if(drag)mv(e.clientX)});box.addEventListener("pointerup",()=>drag=false);box.addEventListener("pointercancel",()=>drag=false)}
+
+/* ================= gym auto check-in ================= */
+function gymLoc(){return db.settings.gymLoc||null}
+function setGymLoc(){if(!navigator.geolocation){alert("Location isn't available here.");return}toast("📍 Finding your location…");
+ navigator.geolocation.getCurrentPosition(p=>{const c=p.coords;if(c.accuracy>150){toast("Location too rough (±"+Math.round(c.accuracy)+" m) — try again near a window");return}
+  db.settings.gymLoc={lat:+c.latitude.toFixed(6),lon:+c.longitude.toFixed(6),r:Math.max(80,Math.min(200,Math.round(c.accuracy*2+60))),on:true};saveDB();toast("📍 Gym location saved — I'll offer to start your workout when you open the app here");try{openCheckinSettings()}catch(e){}},
+  e=>alert(e.code===1?"Location permission was denied. Allow location for this app in your phone settings to use auto check-in.":"Couldn't get your location — try again."),{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
+function openCheckinSettings(){const g=gymLoc();
+ openSheet(`<div class="sheetTop"><h2>📍 Gym auto check-in</h2><button class="small" data-close>✕</button></div>
+ <p class="small">Save your gym's location once (while you're at the gym). Then, when you open the app there, it offers to start your workout — your program session, last plan or an empty workout.</p>
+ ${g?`<p class="small">✅ Gym saved (radius ${g.r} m).</p><label class="setrow"><span>Auto check-in</span><input type="checkbox" id="ciOn" ${g.on!==false?"checked":""}></label>`:""}
+ <div class="actions"><button class="primary" id="ciSet">📍 ${g?"Update to my current location":"I'm at the gym now — save location"}</button>${g?`<button id="ciDel">Remove</button>`:""}</div>
+ <p class="muted small">Location is checked only when you open the app (web apps can't run in the background) and never leaves your phone.</p>`);
+ $("ciSet").onclick=setGymLoc;const o=$("ciOn");if(o)o.onchange=()=>{g.on=o.checked;saveDB()};const d=$("ciDel");if(d)d.onclick=()=>{db.settings.gymLoc=null;saveDB();closeSheet()}}
+let _ciBusy=false;
+async function maybeCheckin(){const g=gymLoc();if(!g||g.on===false||session||_ciBusy||navigator.webdriver&&!window._ciTest)return;const k=dkey(new Date());if(db.settings.ciDone===k)return;
+ if(histOf(db.active).some(w=>dkey(w.date)===k))return;
+ try{if(navigator.permissions){const st=await navigator.permissions.query({name:"geolocation"});if(st.state!=="granted")return}}catch(e){}
+ _ciBusy=true;navigator.geolocation.getCurrentPosition(p=>{_ciBusy=false;const d=hav([g.lat,g.lon],[p.coords.latitude,p.coords.longitude]);if(d>g.r+Math.min(100,p.coords.accuracy))return;if(session||document.querySelector(".sheet.open"))return;
+  db.settings.ciDone=k;saveDB();const P=progOf(),nx=P&&progNext(P),lastPlan=db.plans.find(x=>x.gen)||db.plans[0];
+  openSheet(`<div class="sheetTop"><h2>📍 You're at the gym!</h2><button class="small" data-close>✕</button></div><p>Ready to train, ${esc(person(db.active).name)}? 💪</p>
+  <div class="actions" style="flex-direction:column">${nx&&nx.di>=0?`<button class="primary" id="ciProg">▶ ${esc(P.days[nx.di].label)} (program week ${nx.w})</button>`:""}${lastPlan?`<button ${nx&&nx.di>=0?"":`class="primary"`} id="ciPlan">▶ ${esc(lastPlan.name)}</button>`:""}<button id="ciEmpty">Start empty workout</button><button id="ciBag">🎒 Gym bag check</button></div>`);
+  const a=$("ciProg");if(a)a.onclick=()=>{closeSheet();startProgDay(nx.w,nx.di)};const b=$("ciPlan");if(b)b.onclick=()=>{closeSheet();startPlan(lastPlan)};
+  $("ciEmpty").onclick=()=>{closeSheet();startSession([db.active],new Date().toISOString(),[])};$("ciBag").onclick=()=>{closeSheet();openBag()}},()=>{_ciBusy=false},{enableHighAccuracy:false,maximumAge:120000,timeout:15000})}
+
 /* ================= tabs & init ================= */
 function showTab(id){
  document.querySelectorAll("main section").forEach(s=>s.classList.toggle("show",s.id===id));
@@ -3873,7 +4077,7 @@ $("workoutDate").value=nowLocal();
 $("rtStart").innerHTML=routineCards()+`<button class="rcard" id="hiitBtn"><b>⏱ HIIT / Tabata timer</b><span>Work / rest intervals with beeps, voice and animations</span></button>`;$("rtGuide").innerHTML=routineCards();bindRoutineCards(document);$("hiitBtn").onclick=()=>openHIIT();$("repBtn").onclick=()=>openRepCounter();$("bagBtn").onclick=()=>openBag();$("wallBtn").onclick=()=>openRecordsWall($("progPerson").value||db.active);$("genBtn").onclick=()=>openGenerator();$("genBtn2").onclick=()=>openGenerator();db.people.forEach(p=>checkBadges(p.id,true));
 renderLibFilters();renderGuide();refreshAll();showSessionUI();if(session)renderSession();updTimer();
 showTab(session||navigator.webdriver?"workout":"today");/* automated tests start on Workout */
-setTimeout(maybeWeeklyPopup,1500);handleShortcut();$("settingsBtn").onclick=openSettings;$("gymBtn").onclick=openGym;$("injBtn").onclick=()=>openInjury();$("hrBtn").onclick=openHR;$("sesHr").onclick=()=>HR.dev?openHR():hrConnect();$("eatBtn").onclick=()=>openWhatEat();$("libMine").onchange=renderLibrary;$("snapBtn").onclick=()=>openFoodAdd(guessMeal(),"photo");$("tourBtn").onclick=startTour;setTimeout(maybeAskSex,900);
+setTimeout(maybeWeeklyPopup,1500);handleShortcut();setTimeout(maybeCheckin,2500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(maybeCheckin,800)});$("settingsBtn").onclick=openSettings;document.addEventListener("click",e=>{if(e.target&&e.target.id==="gFormChk"){const h=$("sheetIn").querySelector(".sheetTop h2");openFormCheck(h?h.textContent:undefined)}});$("runBtn").onclick=openRunsList;$("formBtn").onclick=()=>openFormCheck();$("gymBtn").onclick=openGym;$("injBtn").onclick=()=>openInjury();$("hrBtn").onclick=openHR;$("sesHr").onclick=()=>HR.dev?openHR():hrConnect();$("eatBtn").onclick=()=>openWhatEat();$("libMine").onchange=renderLibrary;$("snapBtn").onclick=()=>openFoodAdd(guessMeal(),"photo");$("tourBtn").onclick=startTour;setTimeout(maybeAskSex,900);
 </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Gym Tracker service worker: works offline, updates itself in the background.
-const CACHE = "gym-tracker-v22";
+const CACHE = "gym-tracker-v23";
 const POSE = "gym-pose-v1"; // big camera-model files: kept across app updates
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", e => {

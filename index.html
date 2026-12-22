@@ -370,6 +370,15 @@ label.bagItem{display:flex;align-items:center;gap:12px;padding:11px 4px;border-b
 .rcCount{position:absolute;top:10px;right:16px;font-size:84px;font-weight:900;color:#a3e635;text-shadow:0 3px 12px rgba(0,0,0,.8);line-height:1}.rcCount.pop{animation:rcPop .35s}@keyframes rcPop{50%{transform:scale(1.35)}}
 .rcCue{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;font-size:18px;font-weight:700;text-shadow:0 2px 8px #000}.rcMsg{position:absolute;inset:auto 20px;text-align:center;background:rgba(0,0,0,.6);padding:14px;border-radius:14px}
 .rcBottom{background:#0d130f;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.rcBottom .chips{flex-wrap:nowrap;overflow-x:auto}.rcBottom .chip{white-space:nowrap}
+
+.fig.real .far,.fig.real .lmb,.fig.real .trs,.fig.real .tf,.fig.real .hd{display:none}
+.fig .sk{fill:#e2ab82;stroke:rgba(70,35,15,.35);stroke-width:.55}.fig .fb.sk{fill:#b88160}
+.fig .shirt{fill:#65a30d;stroke:rgba(0,0,0,.25);stroke-width:.55}.fig .fb.shirt{fill:#4a7a0c}
+.fig .shr{fill:#334155;stroke:rgba(0,0,0,.3);stroke-width:.55}.fig .fb.shr{fill:#232d3b}
+.fig .shoe{fill:#f1f5f9;stroke:#64748b;stroke-width:.7}.fig .fb.shoe{fill:#b9c4d0}
+.fig .hair{fill:#3a2416}.fig .eye{fill:#2b1a10}.fig .mus{fill:#ef4444;mix-blend-mode:normal}.fig .shadow{fill:#000;opacity:.28}
+.fig .wtr{fill:none;stroke:#a3e635;stroke-width:1.2;opacity:.6}.fig .dbh{fill:#94a3b8}.fig .dbw{fill:#1f2937;stroke:#a3e635;stroke-width:1.2}
+html[data-theme=light] .fig .shadow{opacity:.16}html[data-theme=light] .fig .dbw{fill:#334155}
 </style>
 </head>
 <body>
@@ -1058,13 +1067,14 @@ function solveFront(P){
  return J;
 }
 /* dynamic props */
+const barPlate=c=>`<circle class="wt" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="12"/><circle class="wtr" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="8"/><circle class="wtf" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="2.6"/>`;
 const PROPS={
- bar:(J)=>`<circle class="wt" cx="${J.hand[0]}" cy="${J.hand[1]}" r="12"/><circle class="wtf" cx="${J.hand[0]}" cy="${J.hand[1]}" r="2.5"/>`,
- backbar:(J)=>{const c=add(J.sh,[-5*J.f,1]);return`<circle class="wt" cx="${c[0]}" cy="${c[1]}" r="12"/><circle class="wtf" cx="${c[0]}" cy="${c[1]}" r="2.5"/>`},
- hipbar:(J)=>{const c=add(J.hip,[0,-12]);return`<circle class="wt" cx="${c[0]}" cy="${c[1]}" r="12"/><circle class="wtf" cx="${c[0]}" cy="${c[1]}" r="2.5"/>`},
+ bar:(J)=>barPlate(J.hand),
+ backbar:(J)=>barPlate(add(J.sh,[-5*J.f,1])),
+ hipbar:(J)=>barPlate(add(J.hip,[0,-12])),
  barS:(J)=>`<circle class="wt" cx="${J.hand[0]}" cy="${J.hand[1]}" r="6"/>`,
- db:(J)=>`<rect class="wtf" x="${J.hand[0]-9}" y="${J.hand[1]-3.5}" width="18" height="7" rx="3"/>`,
- dbv:(J)=>`<rect class="wtf" x="${J.hand[0]-3.5}" y="${J.hand[1]-9}" width="7" height="18" rx="3"/>`,
+ db:(J)=>`<rect class="dbh" x="${J.hand[0]-8}" y="${J.hand[1]-1.3}" width="16" height="2.6"/><rect class="dbw" x="${J.hand[0]-11}" y="${J.hand[1]-5}" width="5" height="10" rx="1.5"/><rect class="dbw" x="${J.hand[0]+6}" y="${J.hand[1]-5}" width="5" height="10" rx="1.5"/>`,
+ dbv:(J)=>`<rect class="dbh" x="${J.hand[0]-1.3}" y="${J.hand[1]-8}" width="2.6" height="16"/><rect class="dbw" x="${J.hand[0]-5}" y="${J.hand[1]-11}" width="10" height="5" rx="1.5"/><rect class="dbw" x="${J.hand[0]-5}" y="${J.hand[1]+6}" width="10" height="5" rx="1.5"/>`,
  kb:(J)=>`<circle class="wtf" cx="${J.hand[0]}" cy="${J.hand[1]+8}" r="7"/><path class="cb" d="M${J.hand[0]-4} ${J.hand[1]+3}Q${J.hand[0]} ${J.hand[1]-4} ${J.hand[0]+4} ${J.hand[1]+3}"/>`,
  hdl:(J)=>`<path class="eq" d="M${J.hand[0]} ${J.hand[1]-6}V${J.hand[1]+6}"/>`,
  lbar:(J)=>`<path class="eq" d="M${J.hand[0]-14} ${J.hand[1]}H${J.hand[0]+14}"/>`,
@@ -1073,7 +1083,7 @@ const PROPS={
  padKnee:(J)=>`<circle class="pad" cx="${J.kn[0]}" cy="${J.kn[1]-7}" r="5.5"/>`,
  padFoot:(J)=>`<circle class="pad" cx="${J.an[0]}" cy="${J.an[1]}" r="6"/>`,
  plate:(J)=>{const a=add(J.an,pol(-45+90,15)),b=add(J.an,pol(-45-90,15));return`<path class="eq" style="stroke-width:5" d="M${pt(a)}L${pt(b)}"/>`},
- dbF:(J)=>J.arms.map(a=>`<rect class="wtf" x="${a[2][0]-3.5}" y="${a[2][1]-8}" width="7" height="16" rx="3"/>`).join(""),
+ dbF:(J)=>J.arms.map(a=>`<rect class="dbh" x="${a[2][0]-1.3}" y="${a[2][1]-7}" width="2.6" height="14"/><rect class="dbw" x="${a[2][0]-4.5}" y="${a[2][1]-10}" width="9" height="4.5" rx="1.5"/><rect class="dbw" x="${a[2][0]-4.5}" y="${a[2][1]+5.5}" width="9" height="4.5" rx="1.5"/>`).join(""),
  padsElbowF:(J)=>J.arms.map(a=>`<circle class="pad" cx="${a[1][0]}" cy="${a[1][1]}" r="6"/>`).join(""),
  padsHandF:(J)=>J.arms.map(a=>`<rect class="pad" x="${a[2][0]-3}" y="${a[2][1]-9}" width="6" height="18" rx="3"/>`).join(""),
  kneeOut:(J)=>J.legs.map((g,i)=>`<circle class="pad" cx="${g[1][0]+(i?-7:7)}" cy="${g[1][1]+6}" r="5.5"/>`).join(""),
@@ -1107,8 +1117,8 @@ PAT.bulgarian={props:["db"],st:[["rect",34,118,30,28,"eqf"]],A:{hip:[94,94],t:-8
 PAT.stepup={props:["db"],st:[["rect",108,122,40,24,"eqf"]],A:{hip:[96,100],t:-82,hr:[1,43],foot:[122,122],foot2:[84,G]},B:{hip:[118,70],t:-89,foot2:[112,112]}};
 PAT.calf={st:[["rect",104,G-4,26,6,"eqf"],["line",86,44,120,44,"eq",5]],A:{hip:[100,91],t:-90,hr:[-4,6],foot:[100,G-4],toe:[110,G-4]},B:{hip:[100,82],foot:[100,G-13]},eb:-1};
 PAT.scalf={st:[["line",56,114,100,114,"eq",5],["line",78,114,78,G]],props:["padKnee"],A:{hip:[78,110],t:-92,hand:[106,96],foot:[114,G-4],toe:[124,G-4]},B:{foot:[114,G-12]}};
-PAT.hipthrust={props:["hipbar"],st:[["rect",22,104,38,42,"eqf"]],A:{hip:[92,128],t:-145,hh:[2,-10],foot:[126,G]},B:{hip:[100,104],t:180}};
-PAT.bridge={A:{hip:[96,139],t:180,hand:[78,G-1],foot:[128,G]},B:{hip:[98,124],t:160}};
+PAT.hipthrust={props:["hipbar"],st:[["rect",22,104,38,42,"eqf"]],A:{hip:[92,128],t:-145,hh:[2,-10],foot:[126,G]},B:{hip:[100,104],t:-180}};
+PAT.bridge={A:{hip:[96,136],t:180,ua:7,fa:0,foot:[128,G]},B:{hip:[98,122],t:162,ua:-12,fa:0}};
 PAT.bench={props:["bar"],st:[["line",40,123,134,123,"eq",5],["line",52,123,52,G],["line",122,123,122,G]],
  A:{hip:[112,117],t:180,hand:[72,101],ul:.35,foot:[140,G]},B:{hand:[72,75],ul:1}};
 PAT.smithbench=V(PAT.bench,{st:[...PAT.bench.st,["line",74,10,74,123]]});
@@ -1183,6 +1193,78 @@ PAT.adduct={...FR,props:["kneeIn"],st:PAT.abduct.st,A:{hy:108,ts:.45,l:36,l2:16,
 PAT.jack={...FR,per:1,A:{hy:91,a:10,e:0,s:1,l:3},B:{hy:86,a:165,l:18}};
 PAT.generic={per:3,props:["db"],A:{hip:[100,91],t:-90,ua:92,fa:88,foot:[100,G]},B:{fa:-20}};
 
+/* ===== realistic body renderer ===== */
+const sub2=(a,b)=>[a[0]-b[0],a[1]-b[1]],mul2=(a,k)=>[a[0]*k,a[1]*k],len2=a=>Math.hypot(a[0],a[1])||1e-6,nrm2=a=>mul2(a,1/len2(a)),lrp2=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function cap(a,b,r1,r2){const d=nrm2(sub2(b,a)),n=[-d[1],d[0]],f=v=>v[0].toFixed(1)+" "+v[1].toFixed(1);
+ const a1=add(a,mul2(n,r1)),b1=add(b,mul2(n,r2)),bt=add(b,mul2(d,r2)),b2=add(b,mul2(n,-r2)),a2=add(a,mul2(n,-r1)),at=add(a,mul2(d,-r1));
+ return`M${f(a1)}L${f(b1)}A${r2.toFixed(1)} ${r2.toFixed(1)} 0 0 0 ${f(bt)}A${r2.toFixed(1)} ${r2.toFixed(1)} 0 0 0 ${f(b2)}L${f(a2)}A${r1.toFixed(1)} ${r1.toFixed(1)} 0 0 0 ${f(at)}A${r1.toFixed(1)} ${r1.toFixed(1)} 0 0 0 ${f(a1)}Z`}
+const circ=(c,r)=>`M${(c[0]-r).toFixed(1)} ${c[1].toFixed(1)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+/* side of a segment where the next segment folds (concave side) */
+function foldN(a,b,c,fb){const d=nrm2(sub2(b,a)),n=[-d[1],d[0]],s=(c[0]-b[0])*n[0]+(c[1]-b[1])*n[1];return Math.abs(s)>2?(s>0?n:mul2(n,-1)):(n[0]*fb>=0?n:mul2(n,-1))}
+const MUS_OF={};
+function musFor(key){if(MUS_OF[key])return MUS_OF[key];const e=EX.find(x=>x.p===key);const m=new Set();(e?e.m:[]).forEach(x=>{
+ ({Chest:["chest"],Shoulders:["delt"],"Rear delts":["delt"],Biceps:["bic"],Triceps:["tri"],Forearms:["fore"],Abs:["abs"],Core:["abs"],Obliques:["abs"],Quads:["quad"],"Hip flexors":["quad"],Adductors:["quad"],Abductors:["glute"],Glutes:["glute"],Hamstrings:["ham"],Calves:["calf"],Back:["back"],Lats:["back"],Traps:["trap"],"Lower back":["lowb"],Legs:["quad","ham"],Arms:["bic","tri"]}[x]||[]).forEach(y=>m.add(y))});return MUS_OF[key]=m}
+function bodySex(){try{const p=person(db.active);return p&&p.sex==="f"?"f":"m"}catch(e){return"m"}}
+function sideBody(J,mus,glow){const f=J.f,fem=bodySex()==="f",S=[],far=[],M=[];
+ const u=nrm2(sub2(J.sh,J.hip)),nf=[-u[1]*f,u[0]*f],L=len2(sub2(J.sh,J.hip));const P=(t,k)=>add(add(J.hip,mul2(u,L*t)),mul2(nf,k));
+ const limbs=(hip,kn,an,toe,sh,el,hand,cls)=>{const o=[];
+  o.push([cls+"sk",cap(kn,an,5.6,4.2)+cap(sh,el,4.6,3.9)+cap(el,hand,3.9,3)+circ(hand,3.2)]);
+  o.push([cls+"shr",cap(hip,kn,7.6,6)]);o.push([cls+"sk",cap(lrp2(hip,kn,.55),kn,6.1,5.4)]);
+  o.push([cls+"shirt",cap(sh,lrp2(sh,el,.42),5.6,5.1)]);
+  const td=nrm2(sub2(toe,an));o.push([cls+"shoe",cap(add(an,mul2(td,-1.5)),toe,3.6,2.6)]);return o};
+ far.push(...limbs(J.hip2,J.kn2,J.an2,J.toe2,J.sh2,J.el2,J.hand2,"fb "));
+ /* torso */
+ const tor=`M${pt(P(0,-6.5))}Q${pt(P(.5,fem?-5:-7))} ${pt(P(.92,-6.5))}Q${pt(P(1.08,-2))} ${pt(P(1.05,2))}Q${pt(P(.95,fem?8:9))} ${pt(P(.72,fem?8.5:8.5))}Q${pt(P(.45,fem?5:6.5))} ${pt(P(.25,6))}Q${pt(P(.05,fem?7:6.2))} ${pt(P(-.08,4.5))}Q${pt(P(-.12,-2))} ${pt(P(0,-6.5))}Z`;
+ const hipBlob=circ(add(J.hip,mul2(nf,-.5)),fem?8.2:7.6);
+ const neckA=add(J.sh,mul2(u,2)),hd=J.head,nk=cap(neckA,lrp2(neckA,hd,.55),3.3,3);
+ const near=limbs(J.hip,J.kn,J.an,J.toe,J.sh,J.el,J.hand,"");
+ /* head + hair */
+ const hu=nrm2(sub2(hd,J.sh)),hn=[-hu[1]*f,hu[0]*f],back=mul2(hn,-1);
+ let hair=`M${pt(add(add(hd,mul2(hu,-1)),mul2(back,8.8)))}A8.8 8.8 0 0 ${f>0?1:0} ${pt(add(add(hd,mul2(hu,3.5)),mul2(hn,6.5)))}Q${pt(add(hd,mul2(hu,4.5)))} ${pt(add(hd,mul2(back,3)))}Z`;
+ if(fem)hair+=cap(add(add(hd,mul2(hu,3)),mul2(back,7)),add(add(hd,mul2(hu,-6)),mul2(back,12)),3.4,2.4);
+ const face=circ(add(add(hd,mul2(hn,8.2)),mul2(hu,-.5)),1.4);
+ /* muscles */
+ const thN=foldN(J.hip,J.kn,J.an,f),quadSide=mul2(thN,-1),uaN=foldN(J.sh,J.el,J.hand,f);
+ const seg=(a,b,t0,t1,side,off,r1,r2)=>cap(add(lrp2(a,b,t0),mul2(side,off)),add(lrp2(a,b,t1),mul2(side,off)),r1,r2);
+ if(mus.has("quad"))M.push(seg(J.hip,J.kn,.15,.85,quadSide,2.2,4.6,3.6));
+ if(mus.has("ham"))M.push(seg(J.hip,J.kn,.2,.85,thN,2.3,4.4,3.4));
+ if(mus.has("calf")){const sN=mul2(nrm2(sub2(J.toe,J.an)),-1);M.push(cap(add(lrp2(J.kn,J.an,.15),mul2(sN,1.8)),add(lrp2(J.kn,J.an,.55),mul2(sN,1.8)),4,2.8))}
+ if(mus.has("glute"))M.push(circ(add(add(J.hip,mul2(nf,-4)),mul2(u,-1)),5.6));
+ if(mus.has("bic"))M.push(seg(J.sh,J.el,.3,.85,uaN,1.4,3.2,2.6));
+ if(mus.has("tri"))M.push(seg(J.sh,J.el,.25,.85,uaN,-1.4,3.3,2.6));
+ if(mus.has("fore"))M.push(cap(lrp2(J.el,J.hand,.1),lrp2(J.el,J.hand,.65),3.2,2.4));
+ if(mus.has("delt"))M.push(circ(add(J.sh,mul2(u,-1.5)),5.4));
+ if(mus.has("chest"))M.push(cap(P(.66,5.5),P(.88,6),4.4,4.6));
+ if(mus.has("abs"))M.push(cap(P(.15,4.2),P(.58,4.8),3.6,3.8));
+ if(mus.has("back"))M.push(cap(P(.38,-4.5),P(.85,-4.8),4.2,4.8));
+ if(mus.has("lowb"))M.push(cap(P(.05,-4.3),P(.35,-4.4),3.6,3.8));
+ if(mus.has("trap"))M.push(cap(P(.95,-3),add(J.sh,mul2(u,4)),3.2,2.8));
+ const grp=a=>{const g={};a.forEach(([c,d])=>g[c]=(g[c]||"")+d);return Object.entries(g).map(([c,d])=>`<path class="${c}" d="${d}"/>`).join("")};
+ return grp(far)+`<path class="shr" d="${hipBlob}"/>`+grp(near.slice(0,3))+`<path class="sk" d="${nk}"/><path class="shirt" d="${tor}"/>`+grp(near.slice(3))+`<path class="sk" d="${circ(hd,8.4)}"/><path class="hair" d="${hair}"/><path class="eye" d="${face}"/>`+(M.length?`<path class="mus" style="opacity:${glow.toFixed(2)}" d="${M.join("")}"/>`:"")}
+function frontBody(J,mus,glow){const fem=bodySex()==="f",cx=100,sy=J.sy,hy=J.hy,o=[];
+ const sw=fem?14:16,ww=fem?9.5:11,hw=fem?12.5:11.5;
+ J.legs.forEach(g=>{o.push(["sk",cap(g[1],g[2],5.4,4)]);o.push(["shoe",cap(g[2],g[3],3.4,2.6)]);o.push(["shr",cap(g[0],g[1],7.6,6)]);o.push(["sk",cap(lrp2(g[0],g[1],.55),g[1],6.2,5.4)])});
+ const tor=`M${cx-sw} ${sy-1}Q${cx} ${sy-4} ${cx+sw} ${sy-1}Q${cx+sw+1.5} ${sy+8} ${cx+ww+1} ${sy+22}Q${cx+ww} ${hy-8} ${cx+hw} ${hy}L${cx-hw} ${hy}Q${cx-ww} ${hy-8} ${cx-ww-1} ${sy+22}Q${cx-sw-1.5} ${sy+8} ${cx-sw} ${sy-1}Z`;
+ const shorts=`M${cx-hw} ${hy-5}H${cx+hw}L${cx+hw+1} ${hy+5}H${cx-hw-1}Z`;
+ const arms=J.arms.map(a=>cap(a[1],a[2],3.9,3)+circ(a[2],3.2)+cap(a[0],a[1],4.6,3.9)).join(""),sleeves=J.arms.map(a=>cap(a[0],lrp2(a[0],a[1],.42),5.6,5)).join("");
+ const hd=J.head,M=[];
+ const ua=k=>J.arms[k],lg=k=>J.legs[k];
+ if(mus.has("delt"))[0,1].forEach(k=>M.push(circ(ua(k)[0],5.3)));
+ if(mus.has("chest"))[-1,1].forEach(k=>M.push(`M${cx+k*1.5} ${sy+3}Q${cx+k*sw} ${sy} ${cx+k*(sw-1)} ${sy+9}Q${cx+k*8} ${sy+15} ${cx+k*1.5} ${sy+12}Z`));
+ if(mus.has("abs"))M.push(cap([cx,sy+15],[cx,hy-7],5.2,4.6));
+ if(mus.has("back"))[-1,1].forEach(k=>M.push(cap([cx+k*(sw-3),sy+6],[cx+k*(ww-1),sy+22],3.4,2.4)));
+ if(mus.has("trap"))[-1,1].forEach(k=>M.push(cap([cx+k*3,sy-4],[cx+k*11,sy-1],2.6,2.2)));
+ if(mus.has("bic")||mus.has("tri"))[0,1].forEach(k=>M.push(cap(lrp2(ua(k)[0],ua(k)[1],.25),lrp2(ua(k)[0],ua(k)[1],.85),3.2,2.6)));
+ if(mus.has("fore"))[0,1].forEach(k=>M.push(cap(lrp2(ua(k)[1],ua(k)[2],.1),lrp2(ua(k)[1],ua(k)[2],.65),3,2.3)));
+ if(mus.has("quad")||mus.has("ham")||mus.has("glute"))[0,1].forEach(k=>M.push(cap(lrp2(lg(k)[0],lg(k)[1],.2),lrp2(lg(k)[0],lg(k)[1],.85),4.6,3.6)));
+ if(mus.has("calf"))[0,1].forEach(k=>M.push(cap(lrp2(lg(k)[1],lg(k)[2],.15),lrp2(lg(k)[1],lg(k)[2],.55),3.8,2.8)));
+ let hair=`M${hd[0]-8.6} ${hd[1]+1}A8.6 8.6 0 0 1 ${hd[0]+8.6} ${hd[1]+1}Q${hd[0]+6} ${hd[1]-5} ${hd[0]} ${hd[1]-5.5}Q${hd[0]-6} ${hd[1]-5} ${hd[0]-8.6} ${hd[1]+1}Z`;
+ if(fem)hair+=cap([hd[0]-8,hd[1]],[hd[0]-9,hd[1]+10],2.6,2.2)+cap([hd[0]+8,hd[1]],[hd[0]+9,hd[1]+10],2.6,2.2);
+ const g={};o.forEach(([c,d])=>g[c]=(g[c]||"")+d);
+ return`<path class="sk" d="${g.sk}"/><path class="shoe" d="${g.shoe}"/><path class="shr" d="${g.shr}"/><path class="shr" d="${shorts}"/><path class="sk" d="${cap([cx,sy-2],[cx,hd[1]+5],3.4,3.2)+arms}"/><path class="shirt" d="${tor}"/><path class="shirt" d="${sleeves}"/><path class="sk" d="${circ(hd,8.4)}"/><path class="hair" d="${hair}"/><path class="eye" d="${circ([hd[0]-3,hd[1]+1],1.1)+circ([hd[0]+3,hd[1]+1],1.1)}"/>`+(M.length?`<path class="mus" style="opacity:${glow.toFixed(2)}" d="${M.join("")}"/>`:"")}
+/* tempo: pause at both ends, quicker lift, slower lowering */
+function tempoP(ph){const e=t=>t*t*t*(t*(t*6-15)+10);if(ph<.07)return 0;if(ph<.45)return e((ph-.07)/.38);if(ph<.55)return 1;if(ph<.95)return 1-e((ph-.55)/.40);return 0}
+const realFig=()=>{try{return db.settings.figStyle!=="simple"}catch(e){return true}};
 /* SVG rendering */
 /* static shapes: ["line",x1,y1,x2,y2,cls?,width?] ["rect",x,y,w,h,cls?] ["circle",cx,cy,r,cls?] ["ellipse",cx,cy,rx,ry,cls?] ["path",d,cls?,width?] */
 function staticSVG(pat){return (pat.st||[]).map(s=>{const k=s[0];
@@ -1194,12 +1276,12 @@ function staticSVG(pat){return (pat.st||[]).map(s=>{const k=s[0];
  return""}).join("")}
 function mountFig(svg,key){
  const pat=PAT[key]||PAT.generic;svg.setAttribute("viewBox","0 0 200 160");svg.classList.add("fig");
- svg.innerHTML=`${pat.noGround?"":`<line class="gnd" x1="8" y1="${G+1}" x2="192" y2="${G+1}"/>`}${staticSVG(pat)}<path class="far"/>${pat.view==="front"?'<path class="tf"/>':'<path class="trs"/>'}<path class="lmb"/><circle class="hd" r="8.5"/><g class="dyn"></g>`;
- const rec={svg,pat,key,off:Math.random()*3000,far:svg.querySelector(".far"),trs:svg.querySelector(".trs,.tf"),lmb:svg.querySelector(".lmb"),hd:svg.querySelector(".hd"),dyn:svg.querySelector(".dyn")};
+ svg.innerHTML=`${pat.noGround?"":`<line class="gnd" x1="8" y1="${G+1}" x2="192" y2="${G+1}"/>`}${staticSVG(pat)}<path class="far"/>${pat.view==="front"?'<path class="tf"/>':'<path class="trs"/>'}<path class="lmb"/><circle class="hd" r="8.5"/><g class="body"></g><g class="dyn"></g>`;
+ const rec={svg,pat,key,off:Math.random()*3000,far:svg.querySelector(".far"),trs:svg.querySelector(".trs,.tf"),lmb:svg.querySelector(".lmb"),hd:svg.querySelector(".hd"),dyn:svg.querySelector(".dyn"),body:svg.querySelector(".body"),mus:musFor(key)};
  svg._rec=rec;drawFig(rec,0);animObs.observe(svg);return rec;
 }
 function drawFig(rec,ms){
- const pat=rec.pat,T=(pat.per||2.6)*1000,ph=((ms+rec.off)%T)/T,p=pat.cyc?ph:(1-Math.cos(ph*2*Math.PI))/2;
+ const pat=rec.pat,real=realFig(),T=(pat.per||2.6)*(real&&!pat.cyc&&!pat.fn&&(pat.per||2.6)<3?1.25:1)*1000,ph=((ms+rec.off)%T)/T,p=pat.cyc?ph:real&&!pat.fn&&(pat.per||2.6)<3?tempoP(ph):(1-Math.cos(ph*2*Math.PI))/2;
  const P=lerpPose(pat.A,pat.B,p);if(pat.fn)pat.fn(P,ph,p);
  let J;
  if(pat.view==="front"){J=solveFront(P);
@@ -1212,6 +1294,9 @@ function drawFig(rec,ms){
   rec.lmb.setAttribute("d",`M${pt(J.hip)}L${pt(J.kn)}L${pt(J.an)}L${pt(J.toe)}M${pt(J.sh)}L${pt(J.el)}L${pt(J.hand)}`);
  }
  rec.hd.setAttribute("cx",J.head[0].toFixed(1));rec.hd.setAttribute("cy",J.head[1].toFixed(1));
+ if(real){rec.svg.classList.add("real");const glow=.18+.55*(pat.cyc?.5+.5*Math.sin(ph*6.283):p),sx=J.front?100:(J.an[0]+J.an2[0]+J.toe[0]+J.toe2[0])/4;
+  rec.body.innerHTML=(pat.noGround?"":`<ellipse class="shadow" cx="${sx.toFixed(1)}" cy="${G+1}" rx="${J.front?26:24}" ry="3.2"/>`)+(J.front?frontBody(J,rec.mus,glow):sideBody(J,rec.mus,glow))}
+ else{rec.svg.classList.remove("real");rec.body.innerHTML=""}
  rec.dyn.innerHTML=(pat.props||[]).map(pr=>Array.isArray(pr)?PROPS[pr[0]](J,pr.slice(1)):PROPS[pr](J)).join("");
 }
 const visibleFigs=new Set();
@@ -1408,6 +1493,7 @@ function openGuide(name){
  const e=exInfo(name);
  openSheet(`<div class="sheetTop"><h2>${esc(e.n)}</h2><button class="small" data-close>✕</button></div>
  <svg class="big" data-fig="1" data-p="${e.p}"></svg>
+ ${realFig()&&!e.custom?`<p class="muted small" style="text-align:center;margin:2px 0 8px"><span style="color:#ef4444">●</span> Red glow = the muscles doing the work</p>`:""}
  <div>${e.lv===1?'<span class="badge g">Beginner friendly</span>':'<span class="badge">Intermediate</span>'}<span class="badge">${e.eq}</span>${e.rx?`<span class="badge g">Start with ${esc(e.rx)}</span>`:""}</div>
  <p><b>Main muscles:</b> ${e.m.join(", ")}${e.m2.length?`<br><b>Also works:</b> ${e.m2.join(", ")}`:""}</p>
  ${exHistoryHTML(e.n)}
@@ -3157,7 +3243,7 @@ function openSettings(){const S=db.settings,tog=(id,on,label,sub)=>`<label class
  ${tog("stVoice",S.voice!==false,"Voice cues","Spoken move names in routines and HIIT")}
  <h3 style="margin-top:14px">Food</h3>${tog("stBurn",S.addBurn!==false,"Add workout & step calories to my food budget")}
  <h3 style="margin-top:14px">Show on screen</h3>${MODS.map(([k,l])=>tog("mod_"+k,!hiddenMod(k),l)).join("")}
- <h3 style="margin-top:14px">Appearance</h3><div class="chips"><button class="chip ${document.documentElement.dataset.theme==="light"?"on":""}" data-th="light">☀️ Bright</button><button class="chip ${document.documentElement.dataset.theme!=="light"?"on":""}" data-th="dark">🌙 Dark</button></div>
+ <h3 style="margin-top:14px">Appearance</h3><label>Exercise animations</label><div class="chips" style="margin-bottom:8px"><button class="chip ${realFig()?"on":""}" data-fs="real">🧍 Realistic body</button><button class="chip ${!realFig()?"on":""}" data-fs="simple">✏️ Simple stick figure</button></div><div class="chips"><button class="chip ${document.documentElement.dataset.theme==="light"?"on":""}" data-th="light">☀️ Bright</button><button class="chip ${document.documentElement.dataset.theme!=="light"?"on":""}" data-th="dark">🌙 Dark</button></div>
  <h3 style="margin-top:14px">People &amp; help</h3><div class="actions"><button id="stPeople">👥 Manage people</button><button id="stTour">🧭 Take the tour</button></div>
  <h3 style="margin-top:14px">Data</h3><p class="small" id="stBk"></p><div class="actions"><button class="primary" id="stBackup">☁️ Back up now</button><button id="stImport">📥 Import backup</button></div>
  <div class="actions"><button class="danger" id="stReset">🗑 Delete all data…</button></div>
@@ -3169,6 +3255,7 @@ function openSettings(){const S=db.settings,tog=(id,on,label,sub)=>`<label class
  $("stAuto").onchange=e=>{S.autoRest=e.target.checked;saveDB()};$("stSound").onchange=e=>{S.sound=e.target.checked;saveDB()};$("stVoice").onchange=e=>{S.voice=e.target.checked;saveDB()};
  $("stBurn").onchange=e=>{S.addBurn=e.target.checked;saveDB();refreshAll()};
  MODS.forEach(([k])=>$("mod_"+k).onchange=e=>{S.hide=S.hide||{};S.hide[k]=!e.target.checked;saveDB();refreshAll();if($("food").classList.contains("show"))renderFood()});
+ T.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{S.figStyle=b.dataset.fs;saveDB();T.querySelectorAll("[data-fs]").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("svg.fig").forEach(f=>f._rec&&drawFig(f._rec,performance.now()))});
  T.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);T.querySelectorAll("[data-th]").forEach(x=>x.classList.toggle("on",x===b))});
  $("stPeople").onclick=()=>managePeople();$("stTour").onclick=()=>{closeSheet();setTimeout(startTour,200)};
  $("stBackup").onclick=()=>doBackup(confirm("Include progress & meal photos? (bigger file)"));$("stImport").onclick=()=>{closeSheet();$("importFile").click()};

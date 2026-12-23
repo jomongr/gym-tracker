@@ -10,7 +10,9 @@
  if(touch&&sw<760&&iw>sw*1.25){document.documentElement.style.zoom=(iw/screen.width).toFixed(3);document.documentElement.dataset.desk="1"}}catch(e){}})();
 </script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("gymTheme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
-<title>Gym Tracker</title>
+<title>FormFit</title>
+<meta name="application-name" content="FormFit">
+<meta name="apple-mobile-web-app-title" content="FormFit">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -455,7 +457,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
  <button class="themeBtn" id="themeBtn" aria-label="Switch light or dark theme">🌙</button>
  <button class="themeBtn srchBtn" id="searchBtn" aria-label="Search everything">🔍</button>
  <button class="themeBtn setBtn" id="settingsBtn" aria-label="Settings">⚙️</button>
- <h1>GYM TRACKER <span class="dot">●</span></h1>
+ <h1>FORMFIT <span class="dot">●</span></h1>
  <p>Learn every machine. Track every set. Train together.</p>
  <div class="people" id="peopleBar"></div>
 </header>
@@ -1711,7 +1713,7 @@ $("importFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";i
   (d.goals||[]).forEach(g=>{const pid=idMap[g.pid]||g.pid;if(g&&db.people.some(p=>p.id===pid)&&!db.goals.some(x=>x.id===g.id))db.goals.push({...g,pid})});
   (d.plans||[]).forEach(pl=>{if(pl&&pl.name&&Array.isArray(pl.ex)&&!db.plans.some(x=>x.name.toLowerCase()===pl.name.toLowerCase()))db.plans.push({id:uid(),name:pl.name,ex:pl.ex})});
   (d.custom||[]).forEach(c=>{if(c&&c.n&&!db.custom.some(x=>x.n.toLowerCase()===c.n.toLowerCase()))db.custom.push(c)});
-  saveDB();renderMyPlans();refreshAll();toast(`Imported ${n} workouts ✓`)}catch(err){alert("That file isn't a Gym Tracker export.")}};
+  saveDB();renderMyPlans();refreshAll();toast(`Imported ${n} workouts ✓`)}catch(err){alert("That file isn't a FormFit export.")}};
 
 /* ================= progress ================= */
 const METRICS={best:"Heaviest weight (kg)",e1rm:"Estimated 1-rep max (kg)",vol:"Volume (kg × reps)",reps:"Most reps in a set",time:"Longest set (seconds)",km:"Distance (km)",min:"Duration (min)"};
@@ -1968,7 +1970,7 @@ function showSummary(entries,prs){if(prs&&prs.some(p=>!/^🏅/.test(p)))setTimeo
 function shareCard(entries,prs,dur){
  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1f3320");g.addColorStop(1,"#0b100d");x.fillStyle=g;x.fillRect(0,0,W,H);
- x.fillStyle="#a3e635";x.font="800 64px system-ui,sans-serif";x.fillText("GYM TRACKER ●",70,130);
+ x.fillStyle="#a3e635";x.font="800 64px system-ui,sans-serif";x.fillText("FORMFIT ●",70,130);
  x.fillStyle="#cfe0d2";x.font="500 36px system-ui,sans-serif";x.fillText(new Date(entries[0].date).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}),70,190);
  x.fillText(entries.map(e=>person(e.pid).name).join(" + "),70,240);
  const e0=entries[0],sets=entries.reduce((a,e)=>a+e.exercises.reduce((b,y)=>b+y.sets.length,0),0),vol=entries.reduce((a,e)=>a+volOf(e),0);
@@ -1983,7 +1985,7 @@ function shareCard(entries,prs,dur){
  const du=c.toDataURL("image/png"),bin=atob(du.split(",")[1]),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
  const b=new Blob([arr],{type:"image/png"}),f=new File([b],"workout-summary.png",{type:"image/png"});
  const save=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="workout-summary.png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("Summary image saved to Downloads")};
- const txt=()=>`💪 Workout ${new Date(e0.date).toLocaleDateString()}${dur?" · "+dur+" min":""}\n`+e0.exercises.map(ex=>`• ${ex.name}: ${ex.sets.length}×`).join("\n")+(prs.length?`\n🏆 ${prs[0]}`:"")+"\n— Gym Tracker";
+ const txt=()=>`💪 Workout ${new Date(e0.date).toLocaleDateString()}${dur?" · "+dur+" min":""}\n`+e0.exercises.map(ex=>`• ${ex.name}: ${ex.sets.length}×`).join("\n")+(prs.length?`\n🏆 ${prs[0]}`:"")+"\n— FormFit";
  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"My workout"}).catch(e=>{if(e.name==="AbortError")return;
    if(navigator.share)navigator.share({text:txt()}).catch(()=>save());else save()});return}
  if(navigator.share){navigator.share({text:txt()}).catch(e=>{if(e.name!=="AbortError")save()});return}
@@ -2645,7 +2647,7 @@ function renderReport(pid){const{d,html}=reportHTML(pid,wrOff);
  $("wrCard").innerHTML=`<div class="row"><button class="small grow0" id="wrPrev">‹</button><h3 style="margin:0;text-align:center">📋 ${wrOff===0?"This week so far":wrOff===-1?"Last week":"Weekly report"}</h3><button class="small grow0" id="wrNext" ${wrOff>=0?"disabled":""}>›</button></div>${html}<div class="actions"><button class="small" id="wrShare">📤 Share report</button><button class="small" id="wrMonth">📅 Monthly report (PDF)</button></div>`;
  $("wrPrev").onclick=()=>{wrOff--;renderReport(pid)};$("wrNext").onclick=()=>{if(wrOff<0){wrOff++;renderReport(pid)}};
  $("wrMonth").onclick=()=>openMonthly(pid);
- $("wrShare").onclick=async()=>{const t=`💪 ${person(pid).name}'s week (${d.s.toLocaleDateString()})\nWorkouts: ${d.w}/${d.goal}\nVolume: ${fmt(wtU(d.vol))} ${unitU()}\n${d.prs.length?"PRs: "+d.prs.join(", ")+"\n":""}${d.days?`Avg calories: ${fmt(d.kcal)} · protein ${nf(d.prot)} g\n`:""}${d.wchg!=null?`Weight change: ${(d.wchg>0?"+":"")+r1(d.wchg)} kg\n`:""}— Gym Tracker`;
+ $("wrShare").onclick=async()=>{const t=`💪 ${person(pid).name}'s week (${d.s.toLocaleDateString()})\nWorkouts: ${d.w}/${d.goal}\nVolume: ${fmt(wtU(d.vol))} ${unitU()}\n${d.prs.length?"PRs: "+d.prs.join(", ")+"\n":""}${d.days?`Avg calories: ${fmt(d.kcal)} · protein ${nf(d.prot)} g\n`:""}${d.wchg!=null?`Weight change: ${(d.wchg>0?"+":"")+r1(d.wchg)} kg\n`:""}— FormFit`;
   try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);toast("Report copied — paste it anywhere")}catch(e){toast("Couldn't share")}};
 }
 function maybeWeeklyPopup(){const wk=weekKey(new Date());if(db.settings.wrSeen===wk)return;const pid=db.active,d=reportData(pid,-1);db.settings.wrSeen=wk;saveDB();
@@ -2908,7 +2910,7 @@ function openReminders(){const p=person(db.active),R=p.remind||{days:["MO","WE",
   const f=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}T${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}00`,en=new Date(st.getTime()+dur*6e4);
   return{D,st,en,f,alarm,rule:`RRULE:FREQ=WEEKLY;BYDAY=${D.join(",")}`,title:`🏋️ Gym${db.people.length>1?" — "+p.name:""}`}};
  $("rmIcs").onclick=()=>{const b=build();if(!b)return;const now=new Date(),z=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
-  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Gym Tracker//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT",`UID:gym-${uid()}@gym-tracker`,`DTSTAMP:${z(now)}`,`DTSTART:${b.f(b.st)}`,`DTEND:${b.f(b.en)}`,b.rule,`SUMMARY:${b.title}`,"DESCRIPTION:Time to train! Open Gym Tracker: https://jomongr.github.io/gym-tracker/",
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//FormFit//EN","CALSCALE:GREGORIAN","BEGIN:VEVENT",`UID:gym-${uid()}@formfit`,`DTSTAMP:${z(now)}`,`DTSTART:${b.f(b.st)}`,`DTEND:${b.f(b.en)}`,b.rule,`SUMMARY:${b.title}`,"DESCRIPTION:Time to train! Open FormFit: https://jomongr.github.io/gym-tracker/",
    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Gym time soon 💪",`TRIGGER:-PT${b.alarm}M`,"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   const blob=new Blob([ics],{type:"text/calendar"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gym-reminders.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast("Calendar file ready — open it to add the events 📅")};
  $("rmG").onclick=()=>{const b=build();if(!b)return;window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(b.title)}&dates=${b.f(b.st)}/${b.f(b.en)}&recur=${encodeURIComponent(b.rule)}&details=${encodeURIComponent("Time to train! https://jomongr.github.io/gym-tracker/")}`,"_blank")};
@@ -2919,7 +2921,7 @@ const blobToData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.
 async function backupData(withPhotos){const d={app:"gym-tracker",v:2,exported:new Date().toISOString(),people:db.people,history:db.history,custom:db.custom,body:db.body,plans:db.plans,food:db.food,foods:db.foods,water:db.water,sleep:db.sleep,goals:db.goals,mealFavs:db.mealFavs,suppLog:db.suppLog,fasts:db.fasts,routinesDone:db.routinesDone,mealPlan:db.mealPlan,cycles:db.cycles,rest:db.rest,steps:db.steps};
  if(withPhotos){d.photos=[];d.mealPhotos=[];for(const p of db.people){try{for(const ph of await PDB.all(p.id))d.photos.push({id:ph.id,pid:ph.pid,date:ph.date,pose:ph.pose,data:await blobToData(ph.blob)});for(const x of await MDB.allDay(p.id))d.mealPhotos.push({id:x.id,pid:x.pid,date:x.date,meal:x.meal,t:x.t,data:await blobToData(x.blob)})}catch(e){}}}return d}
 async function doBackup(withPhotos){const d=await backupData(withPhotos),name=`gym-tracker-backup-${stamp()}.json`,file=new File([JSON.stringify(d)],name,{type:"application/json"});
- try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Gym Tracker backup"});db.settings.lastBackup=new Date().toISOString();saveDB();toast("Backup shared ✓");renderBackupInfo();renderStats();return}}catch(e){if(e.name==="AbortError")return}
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"FormFit backup"});db.settings.lastBackup=new Date().toISOString();saveDB();toast("Backup shared ✓");renderBackupInfo();renderStats();return}}catch(e){if(e.name==="AbortError")return}
  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);db.settings.lastBackup=new Date().toISOString();saveDB();toast("Backup file saved ✓");renderBackupInfo();renderStats()}
 const daysSinceBackup=()=>db.settings.lastBackup?Math.floor((Date.now()-new Date(db.settings.lastBackup))/864e5):null;
 function renderBackupInfo(){const el=$("backupInfo");if(!el)return;const d=daysSinceBackup();el.innerHTML=d==null?"⚠️ No backup yet.":d===0?"✅ Backed up today.":`Last backup: ${d} day${d===1?"":"s"} ago.`}
@@ -2979,7 +2981,7 @@ function handleShortcut(){const a=new URLSearchParams(location.search).get("a");
 /* ================= male / female profile ================= */
 function setSex(pid,s){const p=person(pid);p.sex=s;p.calc={...(p.calc||{}),...(s==="m"||s==="f"?{s}:{})};db.settings.sexAsked=db.settings.sexAsked||{};db.settings.sexAsked[pid]=1;saveDB()}
 function askSex(pid,welcome){const p=person(pid);
- openSheet(`<div class="sheetTop"><h2>${welcome?"👋 Welcome to Gym Tracker":"About "+esc(p.name)}</h2>${welcome?"":`<button class="small" data-close>✕</button>`}</div>
+ openSheet(`<div class="sheetTop"><h2>${welcome?"👋 Welcome to FormFit":"About "+esc(p.name)}</h2>${welcome?"":`<button class="small" data-close>✕</button>`}</div>
  ${welcome?`<p class="muted">Let's set up your profile — it takes 5 seconds.</p><label>Your name</label><input id="sxName" value="${esc(p.name==="Me"?"":p.name)}" placeholder="Your name" maxlength="24">`:""}
  <label>${welcome?"I am":esc(p.name)+" is"}</label>
  <div class="sexpick"><button data-sx="m" class="${p.sex==="m"?"on":""}"><i>♂</i>Male</button><button data-sx="f" class="${p.sex==="f"?"on":""}"><i>♀</i>Female</button></div>
@@ -3335,7 +3337,7 @@ function openSettings(){const S=db.settings,tog=(id,on,label,sub)=>`<label class
  <h3 style="margin-top:14px">People &amp; help</h3><div class="actions"><button id="stPeople">👥 Manage people</button><button id="stTour">🧭 Take the tour</button></div>
  <h3 style="margin-top:14px">Data</h3><p class="small" id="stBk"></p><div class="actions"><button class="primary" id="stBackup">☁️ Back up now</button><button id="stImport">📥 Import backup</button></div>
  <div class="actions"><button class="danger" id="stReset">🗑 Delete all data…</button></div>
- <p class="muted small" style="margin-top:16px">Gym Tracker · data stays on this phone · <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="https://unsplash.com" target="_blank" rel="noopener">photos: Unsplash</a></p>`);
+ <p class="muted small" style="margin-top:16px">FormFit · data stays on this phone · <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="https://unsplash.com" target="_blank" rel="noopener">photos: Unsplash</a></p>`);
  const d=daysSinceBackup();$("stBk").textContent=d==null?"No backup yet.":d===0?"Last backup: today ✓":`Last backup: ${d} day${d===1?"":"s"} ago`;
  const T=$("sheetIn");
  T.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{S.unit=b.dataset.unit;saveDB();T.querySelectorAll("[data-unit]").forEach(x=>x.classList.toggle("on",x===b));refreshAll();if(session)renderSession();toast(`Weights now in ${unitU()}`)});
@@ -3366,12 +3368,12 @@ function printHTML(html,title){let box=$("printBox");if(!box){box=document.creat
 function planCardHTML(p){const rows=p.ex.map(n=>{const e=exInfo(n);return`<tr><td class="pf">${e.custom?"":`<svg data-fig="1" data-p="${e.p}"></svg>`}</td><td><b>${esc(n)}</b><br><small>${e.m.join(", ")}</small></td><td>${esc((p.rx&&p.rx[n])||e.rx||"3 × 10")}</td>${[1,2,3,4].map(()=>"<td class='wk'></td>").join("")}</tr>`}).join("");
  return`<div class="pcard"><h1>🏋️ ${esc(p.name)}</h1><p class="sub">${p.day?"Day: "+p.day+" · ":""}${p.when?esc(p.when)+" · ":""}${p.ex.length} exercises${p.note?" · "+esc(p.note):""}</p>
  <table class="ptab"><thead><tr><th></th><th>Exercise</th><th>Sets × reps</th><th>Wk 1</th><th>Wk 2</th><th>Wk 3</th><th>Wk 4</th></tr></thead><tbody>${rows}</tbody></table>
- <p class="sub">Write the weight you used in each week's box. Warm up 5–10 min first. Rest 60–90 s between sets. — Gym Tracker</p></div>`}
+ <p class="sub">Write the weight you used in each week's box. Warm up 5–10 min first. Rest 60–90 s between sets. — FormFit</p></div>`}
 function openPlanCard(p){openSheet(`<div class="sheetTop"><h2>🖨 Workout card</h2><button class="small" data-close>✕</button></div><div class="cardprev">${planCardHTML(p)}</div>
  <div class="actions"><button class="primary" id="pcPrint">🖨 Print / save as PDF</button><button id="pcShare">📤 Share as text</button></div><p class="muted small">On Android: Print → choose <b>Save as PDF</b> to keep or send it.</p>`);
  mountAll($("sheetIn"));
  $("pcPrint").onclick=()=>{const h=$("sheetIn").querySelector(".pcard").outerHTML;printHTML(h,p.name)};
- $("pcShare").onclick=async()=>{const t=`🏋️ ${p.name}\n`+p.ex.map((n,i)=>`${i+1}. ${n} — ${(p.rx&&p.rx[n])||exInfo(n).rx||"3 × 10"}`).join("\n")+"\n— Gym Tracker";try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);toast("Copied — paste it anywhere")}catch(e){}}}
+ $("pcShare").onclick=async()=>{const t=`🏋️ ${p.name}\n`+p.ex.map((n,i)=>`${i+1}. ${n} — ${(p.rx&&p.rx[n])||exInfo(n).rx||"3 × 10"}`).join("\n")+"\n— FormFit";try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);toast("Copied — paste it anywhere")}catch(e){}}}
 
 /* ================= monthly report ================= */
 function monthData(pid,y,m){const a=new Date(y,m,1),b=new Date(y,m+1,1),inR=d=>{d=new Date(d);return d>=a&&d<b},H=histOf(pid).filter(w=>inR(w.date)),keys=[...Array(new Date(y,m+1,0).getDate())].map((_,i)=>dkey(new Date(y,m,i+1)));
@@ -3395,7 +3397,7 @@ function monthHTML(pid,y,m){const d=monthData(pid,y,m),p=person(pid),mx=Math.max
  <tr><td>Average calories</td><td>${d.days?fmt(d.kcal)+" kcal (target "+fmt(T.kcal)+")":"—"}</td></tr><tr><td>Average protein</td><td>${d.days?nf(d.prot)+" g (target "+nf(T.p)+" g)":"—"}</td></tr>
  <tr><td>Days with food logged</td><td>${d.days}</td></tr><tr><td>Average water</td><td>${d.water?fmt(d.water)+" ml":"—"}</td></tr><tr><td>Average steps</td><td>${d.steps?fmt(d.steps):"—"}</td></tr><tr><td>Average sleep</td><td>${d.sleep?r1(d.sleep)+" h":"—"}</td></tr>
  <tr><td>Body weight</td><td>${d.bw.length?`${d.bw[0].weight} → ${d.bw[d.bw.length-1].weight} kg (${(d.bw[d.bw.length-1].weight-d.bw[0].weight>0?"+":"")+r1(d.bw[d.bw.length-1].weight-d.bw[0].weight)} kg)`:"—"}</td></tr></tbody></table>
- <p class="sub">Generated by Gym Tracker on ${new Date().toLocaleDateString()}</p></div>`}
+ <p class="sub">Generated by FormFit on ${new Date().toLocaleDateString()}</p></div>`}
 function openMonthly(pid,y,m){const n=new Date();y=y??n.getFullYear();m=m??n.getMonth();
  openSheet(`<div class="sheetTop"><h2>📅 Monthly report</h2><button class="small" data-close>✕</button></div>
  <div class="row"><button class="small grow0" id="mrPrev">‹</button><h3 style="margin:0;text-align:center">${new Date(y,m,1).toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><button class="small grow0" id="mrNext" ${y===n.getFullYear()&&m===n.getMonth()?"disabled":""}>›</button></div>
@@ -3405,7 +3407,7 @@ function openMonthly(pid,y,m){const n=new Date();y=y??n.getFullYear();m=m??n.get
  $("mrPrint").onclick=()=>printHTML(monthHTML(pid,y,m),`Gym report ${new Date(y,m,1).toLocaleDateString(undefined,{month:"long",year:"numeric"})}`)}
 
 /* ================= quick start tour ================= */
-const TOUR=[[null,"today","👋 Welcome!","This quick tour shows you the main parts of Gym Tracker. It takes 30 seconds."],
+const TOUR=[[null,"today","👋 Welcome!","This quick tour shows you the main parts of FormFit. It takes 30 seconds."],
  ["#peopleBar","today","👥 People","Switch between you and friends here. Everyone has their own workouts, food and stats. Tap + Add friend to add someone."],
  ["#todayBox .tiles","today","🏠 Today","Your day at a glance: training, calories, water, steps and recovery. Tap any tile to jump there."],
  ["#genBtn","workout","🪄 Your plan","Not sure what to do? Let the app create a personal weekly plan for you — or pick a beginner plan below it."],
@@ -3753,7 +3755,7 @@ function openYearReview(pid,y){const D=yearData(pid,y),p=person(pid),WD=["Monday
  ${D.keys.length?`<p>📆 Favourite day: <b>${WD[D.wd.indexOf(Math.max(...D.wd))]}</b> · Best month: <b>${new Date(y,bestM,1).toLocaleDateString(undefined,{month:"long"})}</b> (${D.mon[bestM]} days)</p>`:""}
  ${D.fav.length?`<p>⭐ Most trained: ${D.fav.map(([n,s])=>`<b>${esc(n)}</b> (${s} sets)`).join(", ")}</p>`:""}
  <div class="actions"><button class="primary" id="yrShare">📤 Share</button></div>`);
- $("yrShare").onclick=async()=>{const t=`🎉 My ${y} in the gym\n`+lines.map(([v,l])=>`• ${v} ${l}`).join("\n")+(D.fav.length?`\n⭐ Most trained: ${D.fav.map(x=>x[0]).join(", ")}`:"")+"\n— Gym Tracker";try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);toast("Copied — paste it anywhere")}catch(e){}}}
+ $("yrShare").onclick=async()=>{const t=`🎉 My ${y} in the gym\n`+lines.map(([v,l])=>`• ${v} ${l}`).join("\n")+(D.fav.length?`\n⭐ Most trained: ${D.fav.map(x=>x[0]).join(", ")}`:"")+"\n— FormFit";try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);toast("Copied — paste it anywhere")}catch(e){}}}
 
 /* ================= heart-rate strap (Web Bluetooth) ================= */
 const HR={dev:null,bpm:0,t:0,log:[],want:false};
@@ -3818,7 +3820,7 @@ PERSONAL RECORDS: ${rec.join("; ")||"none"}
 FOOD last 7 days: ${days.join(" | ")||"not logged"}
 BODY WEIGHT: ${bw.join(", ")||"not logged"}. SLEEP avg: ${sl.length?r1(sl.reduce((a,b)=>a+b,0)/sl.length)+"h":"?"}. STEPS avg: ${st.length?Math.round(st.reduce((a,b)=>a+b,0)/st.length):"?"}.
 EXERCISES AVAILABLE (gym equipment${g?" limited":": full gym"}, injuries excluded): ${EX.filter(e=>okEx(e.n,pid)).map(e=>e.n).join(", ")}`}
-const COACH_SYS=`You are a friendly, expert personal trainer and sports nutritionist inside a gym tracker app. Answer using the athlete's real data given below; quote their numbers. Be concise and practical (short paragraphs or bullet points, under ~180 words unless asked for more). Use the athlete's weight unit.
+const COACH_SYS=`You are a friendly, expert personal trainer and sports nutritionist inside the FormFit fitness app. Answer using the athlete's real data given below; quote their numbers. Be concise and practical (short paragraphs or bullet points, under ~180 words unless asked for more). Use the athlete's weight unit.
 Safety: you are not a doctor. For pain, injury, dizziness, chest pain, or eating-disorder signs, advise seeing a doctor/physio and do not give aggressive plans. Never recommend extreme diets (< 1200 kcal) or drugs.
 When you recommend a specific workout for today/next session, add one final line exactly like: WORKOUT: Exercise One | Exercise Two | ... using only names from EXERCISES AVAILABLE (4–7 exercises).`;
 function coachLog(pid){db.coach=db.coach||{};return db.coach[pid]=db.coach[pid]||[]}
@@ -4276,7 +4278,7 @@ function openSync(){const c=syCfg();
    await syncNow(false);toast("🔄 Sync is on");openSync()}catch(e){if(!join||!/No data/.test(e.message))localStorage.removeItem(SYK);$("sySt").textContent="⚠️ "+e.message;go.disabled=false;go.textContent="🔄 Turn on sync"}};
  const cp=$("syCopy");if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(c.code);toast("Code copied")}catch(e){}};
  const nw=$("syNow");if(nw)nw.onclick=async()=>{_syDirty=true;await syncNow(false);openSync()};
- const sh=$("syShare");if(sh)sh.onclick=async()=>{const t=`Gym Tracker sync setup\n1) Open the app → ⚙️ Settings → 🔄 Sync between phones\n2) Paste this config:\n{ apiKey: "${c.apiKey}", projectId: "${c.projectId}" }\n3) Sync code: ${c.code}`;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);toast("Copied — send it to yourself")}catch(e){}};
+ const sh=$("syShare");if(sh)sh.onclick=async()=>{const t=`FormFit sync setup\n1) Open the app → ⚙️ Settings → 🔄 Sync between phones\n2) Paste this config:\n{ apiKey: "${c.apiKey}", projectId: "${c.projectId}" }\n3) Sync code: ${c.code}`;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);toast("Copied — send it to yourself")}catch(e){}};
  const off=$("syOff");if(off)off.onclick=()=>{if(!confirm("Turn off sync on this phone? Your data stays here and in the cloud."))return;localStorage.removeItem(SYK);openSync()}}
 
 /* ================= tabs & init ================= */
@@ -4309,8 +4311,8 @@ applyTheme(document.documentElement.dataset.theme||"light");
 let installEvt=null;
 if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("installBtn").hidden=false});
-$("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;$("installBtn").hidden=true;if(r.outcome==="accepted")toast("Installing Gym Tracker 📲")};
-window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;toast("Gym Tracker installed ✓ — find it on your home screen")});
+$("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;$("installBtn").hidden=true;if(r.outcome==="accepted")toast("Installing FormFit 📲")};
+window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;toast("FormFit installed ✓ — find it on your home screen")});
 if(document.documentElement.dataset.desk&&!localStorage.getItem("deskTipSeen")){setTimeout(()=>{openSheet(`<div class="sheetTop"><h2>Phone looks like a desktop?</h2><button class="small" data-close>✕</button></div>
  <p>Chrome's <b>Desktop site</b> setting is on, so pages are drawn at computer size. I've scaled the app to fit your phone, but for the best result:</p>
  <ol><li>Open this page in Chrome, tap <b>⋮</b> and <b>untick “Desktop site”</b>.</li><li>If you already installed the app: long-press its icon → <b>Uninstall</b>, then install it again from Chrome (⋮ → <b>Install app</b>). Your workouts stay saved.</li></ol>

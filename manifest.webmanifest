@@ -1,6 +1,6 @@
 {
-  "name": "Gym Tracker",
-  "short_name": "Gym Tracker",
+  "name": "FormFit – Gym & Fitness Tracker",
+  "short_name": "FormFit",
   "description": "Free gym tracker for you and your friends: animated guides for 90+ exercises, workout logging, 12-week programs, calorie & macro tracking, AI food photos and coach, progress charts and more.",
   "id": "/gym-tracker/",
   "start_url": "./",

@@ -1,6 +1,6 @@
-# Publishing Gym Tracker on Google Play
+# Publishing FormFit on Google Play
 
-Gym Tracker is a PWA. Google Play accepts PWAs packaged as a **Trusted Web Activity (TWA)**, which is a small Android app that opens the website full-screen with no browser bar. Updates you push to GitHub Pages show up in the Play app automatically.
+FormFit is a PWA. Google Play accepts PWAs packaged as a **Trusted Web Activity (TWA)**, which is a small Android app that opens the website full-screen with no browser bar. Updates you push to GitHub Pages show up in the Play app automatically.
 
 ## What you need
 - A Google Play developer account: **US$25 one-time** at <https://play.google.com/console/signup>
@@ -11,8 +11,8 @@ Gym Tracker is a PWA. Google Play accepts PWAs packaged as a **Trusted Web Activ
 1. Open <https://www.pwabuilder.com> and enter `https://jomongr.github.io/gym-tracker/`.
 2. Click **Package for stores → Android → Generate package**.
 3. Options:
-   - Package ID: `io.github.jomongr.gymtracker`
-   - App name: `Gym Tracker` · Short name: `Gym Tracker`
+   - Package ID: `io.github.jomongr.formfit`
+   - App name: `FormFit` · Short name: `FormFit`
    - Signing key: **Create new**
 4. Download the zip. It contains `app-release-signed.aab`, `assetlinks.json` and `signing.keystore`, plus a text file with the key passwords.
    > ⚠️ **Back up `signing.keystore` and the passwords.** Without them you can never update the app.
@@ -28,7 +28,7 @@ Android needs `https://jomongr.github.io/.well-known/assetlinks.json`. That's th
 3. After uploading the app to Play (step 3), open **Play Console → your app → Test and release → App integrity → App signing**. Copy the **SHA-256 certificate fingerprint** of the *App signing key* and add it as a second fingerprint in `assetlinks.json`. Google re-signs your app, so both fingerprints must be listed. If you skip this, the app shows a browser bar at the top.
 
 ## Step 3 – Create the app in Play Console
-1. **Create app** → name "Gym Tracker", type App, Free.
+1. **Create app** → name "FormFit", type App, Free.
 2. **Store listing:** use the texts below and the images in `/screenshots` (6 phone screenshots, 1082×1922) and `feature-graphic.png` (1024×500).
 3. **Privacy policy URL:** `https://jomongr.github.io/gym-tracker/privacy.html`
 4. **App content:** content rating questionnaire (fitness, no violence, so it should come out as Everyone/PEGI 3), target audience 13+, no ads.
@@ -39,10 +39,10 @@ Android needs `https://jomongr.github.io/.well-known/assetlinks.json`. That's th
 ## Store listing texts
 
 **Short description (max 80 chars)**
-> Free gym tracker with animated guides, AI coach, programs and calorie tracking.
+> Free gym app with animated guides, AI coach, programs and calorie tracking.
 
 **Full description**
-> Gym Tracker is a free, ad-free workout app for you and your friends.
+> FormFit is a free, ad-free workout app for you and your friends.
 >
 > 🏋️ **Learn every exercise**: 90+ animated guides for machines, free weights, cables and bodyweight, with setup steps, common mistakes and video links.
 > 📅 **Train with a plan**: 5-question plan generator and 12-week programs that raise your weights automatically, with deload weeks.

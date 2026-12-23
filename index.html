@@ -450,6 +450,13 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
 .srchBtn{right:120px!important}.gsH{margin:12px 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.gsR{display:block;width:100%;text-align:left;margin:4px 0;padding:10px 12px}.gsR small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .obBar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:10px}.obBar i{display:block;height:100%;background:var(--green);transition:width .3s}.obc .chip{padding:10px 14px;font-size:15px}
 .syList li{margin:6px 0}.syList code{font-size:12px}
+
+.fig.real .eq{stroke:#6b7684;stroke-width:5}.fig.real .eqf{fill:#232a33;stroke:#3e4856;stroke-width:1}.fig.real .pad{fill:#232a33;opacity:1;stroke:#3e4856;stroke-width:1}.fig.real .mv{stroke:#6b7684}
+.fig .mtb{stroke:#6b7684;stroke-linecap:round;fill:none}.fig .mfr{fill:#55606d}.fig .mrod{stroke:#9aa4b0;stroke-width:1.2}.fig .mpl{fill:#2b333d;stroke:#47515e;stroke-width:.6}.fig .mpl.on{fill:#3a4350;stroke:#a3e635;stroke-width:.8}
+.fig .mcab{stroke:#b6c0cb;stroke-width:1.3;fill:none}.fig .mpul{fill:#1f262e;stroke:#9aa4b0;stroke-width:1.4}.fig .mhook{fill:#9aa4b0}.fig .mplt{fill:#1b2129;stroke:#a3e635;stroke-width:2.4}.fig .mplh{fill:#9aa4b0}
+html[data-theme=light] .fig.real .eq,html[data-theme=light] .fig .mtb{stroke:#8a96a3}html[data-theme=light] .fig .mfr{fill:#8a96a3}html[data-theme=light] .fig.real .eqf,html[data-theme=light] .fig.real .pad{fill:#3b4350;stroke:#2a313b}
+html[data-theme=light] .fig .mpl{fill:#5a6472;stroke:#3b4350}html[data-theme=light] .fig .mpl.on{fill:#6b7684;stroke:#65a30d}html[data-theme=light] .fig .mcab{stroke:#4b5563}html[data-theme=light] .fig .mplt{fill:#2b333d;stroke:#65a30d}
+.trainc{border-color:var(--green)!important;background:rgba(101,163,13,.12)}
 </style>
 </head>
 <body>
@@ -823,8 +830,8 @@ E("Cable Crunch","Cable","Abs","","kcrunch","w",2,"3 × 12–15",
 "Curl your spine — think “ribs to hips”.");
 
 /* ---- Cardio ---- */
-E("Outdoor Run","Cardio","Cardio","Calves, Quads, Glutes","walk","c",1,"20–40 min","Warm up with 5 min easy walking|Shoes with good cushioning","Run at a pace where you can still talk in short sentences|Land under your hips, short quick steps|Relax shoulders and arms","Starting too fast|Over-striding (heel far in front)","Track it with 🗺 GPS run on the Workout tab.","Running|Jogging|Run");
-E("Outdoor Walk","Cardio","Cardio","Calves, Glutes","walk","c",1,"30–60 min","Comfortable shoes|Stand tall","Walk briskly, arms swinging naturally|Aim for a pace that makes you breathe a little harder","Looking down at the phone|Too slow to raise the heart rate","Great for recovery days and fat loss.","Walking|Walk");
+E("Outdoor Run","Cardio","Cardio","Calves, Quads, Glutes","outdoor","c",1,"20–40 min","Warm up with 5 min easy walking|Shoes with good cushioning","Run at a pace where you can still talk in short sentences|Land under your hips, short quick steps|Relax shoulders and arms","Starting too fast|Over-striding (heel far in front)","Track it with 🗺 GPS run on the Workout tab.","Running|Jogging|Run");
+E("Outdoor Walk","Cardio","Cardio","Calves, Glutes","outdoor","c",1,"30–60 min","Comfortable shoes|Stand tall","Walk briskly, arms swinging naturally|Aim for a pace that makes you breathe a little harder","Looking down at the phone|Too slow to raise the heart rate","Great for recovery days and fat loss.","Walking|Walk");
 E("Outdoor Cycling","Cardio","Cardio","Quads, Glutes, Calves","bike","c",1,"30–60 min","Helmet on|Saddle height: slight knee bend at the bottom","Pedal smoothly at 80–90 rpm|Keep upper body relaxed","Saddle too low|Grinding a too-heavy gear","Track it with 🗺 GPS run (Ride).","Cycling|Bike ride");
 E("Treadmill","Cardio","Cardio","Legs","walk","c",1,"10–30 min",
 "Stand on the side rails, clip the safety key to your clothes|Start the belt slowly and step on",
@@ -1243,6 +1250,7 @@ PAT.deadbug={A:{hip:[110,138],t:180,ua:-90,fa:-90,ua2:-90,fa2:-90,th:-90,sn:0,th
 const walkFn=(lift)=>(P,ph)=>{const s=Math.sin(ph*2*Math.PI);if(s>0)P.foot2=[P.foot2[0],P.foot2[1]-lift*s];else P.foot=[P.foot[0],P.foot[1]+lift*s];P.hip=[P.hip[0],P.hip[1]-1.5*Math.abs(Math.cos(ph*2*Math.PI))]};
 PAT.walk={per:1.4,fn:walkFn(7),st:[["rect",36,G,128,5,"eqf"],["line",150,G,158,60,"eq",4],["line",158,60,140,64,"eq",4]],
  A:{hip:[100,92],t:-86,foot:[116,G],foot2:[84,G],ua:72,fa:20,ua2:112,fa2:70},B:{foot:[84,G],foot2:[116,G],ua:112,fa:70,ua2:72,fa2:20}};
+PAT.outdoor=V(PAT.walk,{st:[]});
 PAT.carry=V(PAT.walk,{st:[],props:["db"],A:{ua:90,fa:90,ua2:90,fa2:90},B:{ua:90,fa:90,ua2:90,fa2:90}});
 PAT.stairs={per:1.6,fn:walkFn(8),st:[["path","M40 146V132H70V118H100V104H130V90H160","eq",4]],
  A:{hip:[100,80],t:-84,foot:[112,118],foot2:[90,132],hand:[128,70],hand2:[128,70]},B:{foot:[90,132],foot2:[112,118]}};
@@ -1339,6 +1347,41 @@ function frontBody(J,mus,glow){const fem=bodySex()==="f",cx=100,sy=J.sy,hy=J.hy,
 /* tempo: pause at both ends, quicker lift, slower lowering */
 function tempoP(ph){const e=t=>t*t*t*(t*(t*6-15)+10);if(ph<.07)return 0;if(ph<.45)return e((ph-.07)/.38);if(ph<.55)return 1;if(ph<.95)return 1-e((ph-.55)/.40);return 0}
 const realFig=()=>{try{return db.settings.figStyle!=="simple"}catch(e){return true}};
+/* ===== realistic machines (drawn behind the body in realistic mode) ===== */
+function mStack(x,top,p,o){o=o||{};const w=o.w||18,n=o.n||11,pl=4.2,base=G-2,lift=p*(o.lift||24),sel=o.sel||4,frameTop=top;let s="";
+ s+=`<rect class="mfr" x="${x-w/2-4}" y="${frameTop}" width="4" height="${G-frameTop}" rx="1.5"/><rect class="mfr" x="${x+w/2}" y="${frameTop}" width="4" height="${G-frameTop}" rx="1.5"/><rect class="mfr" x="${x-w/2-6}" y="${frameTop-4}" width="${w+12}" height="5" rx="2"/>`;
+ s+=`<line class="mrod" x1="${x}" y1="${frameTop+4}" x2="${x}" y2="${base}"/>`;
+ for(let i=0;i<n;i++){const y=base-(i+1)*pl,up=i>=n-sel,yy=up?y-lift:y;s+=`<rect class="${up?"mpl on":"mpl"}" x="${x-w/2}" y="${yy.toFixed(1)}" width="${w}" height="${pl-.6}" rx="1"/>`}
+ const topY=base-n*pl-lift;s+=`<line class="mcab" x1="${x}" y1="${(topY).toFixed(1)}" x2="${x}" y2="${frameTop+6}"/><circle class="mpul" cx="${x}" cy="${frameTop+5}" r="3.4"/>`;return s}
+const mTube=(x1,y1,x2,y2,w)=>`<line class="mtb" style="stroke-width:${w||5}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+const mCab=pts=>`<polyline class="mcab" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+const mPul=(x,y)=>`<circle class="mpul" cx="${x}" cy="${y}" r="3.4"/>`;
+const mPlate=(c,r)=>`<circle class="mplt" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${r||13}"/><circle class="mplh" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="2.5"/>`;
+const MACH={
+ squat:()=>mTube(124,22,124,G)+mTube(132,22,132,G)+mTube(120,22,136,22,4)+`<rect class="mhook" x="114" y="62" width="10" height="4" rx="1.5"/>`+mTube(112,104,140,104,3),
+ smithsquat:()=>mTube(100,6,100,G,4)+mTube(112,6,112,G,4)+mTube(94,6,118,6,5)+mTube(88,G,124,G,6),
+ bench:()=>mTube(56,123,56,72)+mTube(64,123,64,72)+`<rect class="mhook" x="62" y="80" width="9" height="4" rx="1.5"/>`,
+ smithbench:()=>mTube(68,8,68,123,4)+mTube(80,8,80,123,4)+mTube(62,8,86,8,5),
+ pullup:()=>mTube(62,20,62,G)+mTube(138,20,138,G),hlr:()=>mTube(62,14,62,G)+mTube(138,14,138,G),hang:()=>mTube(62,10,62,G)+mTube(138,10,138,G),
+ pulldown:(J,p)=>mStack(160,4,p)+mCab([[100,6],[160,6]])+mPul(100,6)+mTube(86,112,150,112,4),
+ row:(J,p)=>mStack(178,64,p)+mCab([[178,70],[178,128],[152,128]])+mPul(178,128),
+ pushdown:(J,p)=>mStack(152,6,p)+mCab([[132,10],[152,10]])+mPul(132,10),
+ cablecurl:(J,p)=>mStack(152,10,p)+mCab([[152,14],[132,14],[132,140],[130,140]])+mPul(132,14)+mPul(132,140),
+ facepull:(J,p)=>mStack(172,6,p)+mCab([[172,10],[150,10],[150,44],[148,44]])+mPul(150,10)+mPul(150,44),
+ kcrunch:(J,p)=>mStack(138,2,p)+mCab([[138,6],[118,6]])+mPul(118,6),
+ clateral:(J,p)=>mStack(20,6,p,{w:12,n:10})+mCab([[20,10],[38,10],[38,144],[40,144]])+mPul(38,144),
+ crossover:(J,p)=>mStack(10,4,p,{w:10,n:10,lift:18})+mStack(190,4,p,{w:10,n:10,lift:18}),
+ rower:()=>"",
+ mchest:(J,p)=>mStack(152,36,p)+mTube(64,56,152,36,4),mincline:(J,p)=>mStack(152,36,p)+mTube(64,56,152,36,4),
+ mohp:(J,p)=>mStack(142,26,p)+mTube(74,50,142,26,4),mrow:(J,p)=>mStack(154,40,p)+mTube(112,70,154,40,4),
+ legext:(J,p)=>mStack(28,40,p)+mTube(58,58,28,40,4),legcurl:(J,p)=>mStack(28,40,p)+mTube(58,58,28,40,4),lyingcurl:(J,p)=>mStack(164,60,p)+mTube(132,126,164,60,4),
+ scalf:(J,p)=>mStack(130,50,p)+mTube(100,114,130,50,4),calf:(J,p)=>mStack(150,24,p)+mTube(120,44,150,24,4),
+ mcrunch:(J,p)=>mStack(140,40,p)+mTube(110,114,140,40,4),kickback:(J,p)=>mStack(156,40,p)+mTube(126,70,156,40,4),apullup:(J,p)=>mStack(164,20,p)+mTube(140,20,164,20,4),
+ mlateral:(J,p)=>mStack(172,40,p,{w:14})+mTube(120,112,172,40,4),fly:(J,p)=>mStack(172,40,p,{w:14})+mTube(120,112,172,40,4),
+ abduct:(J,p)=>mStack(172,50,p,{w:14})+mTube(124,112,172,50,4),adduct:(J,p)=>mStack(172,50,p,{w:14})+mTube(124,112,172,50,4),
+ legpress:(J)=>{const d=nrm2([74,-74]),n=[-d[1],d[0]],c=add(add(J.an,mul2(d,10)),mul2(n,-4));return mTube(76,108,150,34,3)+mTube(84,114,158,40,3)+mPlate(add(c,mul2(d,6)),14)+mPlate(add(c,mul2(d,12)),11)},
+ hack:(J)=>{const d=nrm2([46,-100]),c=add(J.sh,mul2([-d[1],d[0]],-9));return mTube(76,140,122,40,3)+mPlate(c,12)},
+ walk:()=>""};
 /* SVG rendering */
 /* static shapes: ["line",x1,y1,x2,y2,cls?,width?] ["rect",x,y,w,h,cls?] ["circle",cx,cy,r,cls?] ["ellipse",cx,cy,rx,ry,cls?] ["path",d,cls?,width?] */
 function staticSVG(pat){return (pat.st||[]).map(s=>{const k=s[0];
@@ -1369,7 +1412,7 @@ function drawFig(rec,ms){
  }
  rec.hd.setAttribute("cx",J.head[0].toFixed(1));rec.hd.setAttribute("cy",J.head[1].toFixed(1));
  if(real){rec.svg.classList.add("real");const glow=.18+.55*(pat.cyc?.5+.5*Math.sin(ph*6.283):p),sx=J.front?100:(J.an[0]+J.an2[0]+J.toe[0]+J.toe2[0])/4;
-  rec.body.innerHTML=(pat.noGround?"":`<ellipse class="shadow" cx="${sx.toFixed(1)}" cy="${G+1}" rx="${J.front?26:24}" ry="3.2"/>`)+(J.front?frontBody(J,rec.mus,glow):sideBody(J,rec.mus,glow))}
+  rec.body.innerHTML=(MACH[rec.key]?MACH[rec.key](J,pat.cyc?.5:p):"")+(pat.noGround?"":`<ellipse class="shadow" cx="${sx.toFixed(1)}" cy="${G+1}" rx="${J.front?26:24}" ry="3.2"/>`)+(J.front?frontBody(J,rec.mus,glow):sideBody(J,rec.mus,glow))}
  else{rec.svg.classList.remove("real");rec.body.innerHTML=""}
  rec.dyn.innerHTML=(pat.props||[]).map(pr=>Array.isArray(pr)?PROPS[pr[0]](J,pr.slice(1)):PROPS[pr](J)).join("");
 }
@@ -1511,7 +1554,7 @@ function renderSession(){
    <button class="small" data-adds="${i}|${pid}">+ Add set</button></div>`}).join("")}${i<session.exercises.length-1?`<button class="small linkbtn ${e.link?"on":""}" data-link="${i}">${e.link?"🔗 Linked with next exercise — tap to unlink":"🔗 Superset with next exercise"}</button>`:""}</div>`}).join("")||`<div class="card empty">No exercises yet. Tap <b>+ Add exercise</b> below.</div>`;
  const L=$("exerciseList");mountAll(L);
  L.querySelectorAll("input[data-k]").forEach(inp=>inp.oninput=()=>{const d=inp.dataset;session.exercises[d.i].sets[d.pid][d.j][d.k]=Math.max(0,(parseFloat(inp.value)||0)*Number(d.div));saveActive()});
- L.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{const[i,pid,j]=b.dataset.ok.split("|");const s=session.exercises[i].sets[pid][j];s.done=!s.done;saveActive();renderSession();livePR(i,pid,j);if(s.done&&db.settings.autoRest){const ex=session.exercises[i],nx=session.exercises[+i+1];if(ex.link&&nx){toast("🔗 Superset — straight to "+nx.name);setTimeout(()=>{const c=$("exerciseList").children[+i+1];c&&c.scrollIntoView({behavior:"smooth",block:"start"})},250)}else startTimer(db.settings.rest)}});
+ L.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{const[i,pid,j]=b.dataset.ok.split("|");const s=session.exercises[i].sets[pid][j];s.done=!s.done;saveActive();renderSession();livePR(i,pid,j);if(s.done&&db.settings.autoRest){const ex=session.exercises[i],nx=session.exercises[+i+1];if(ex.link&&nx){toast("🔗 Superset — straight to "+nx.name);setTimeout(()=>{const c=$("exerciseList").children[+i+1];c&&c.scrollIntoView({behavior:"smooth",block:"start"})},250)}else startSmartRest(+i,pid,+j)}});
  L.querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>openSwap(+b.dataset.swap));
  L.querySelectorAll("[data-exnote]").forEach(b=>b.onclick=()=>{const e=session.exercises[+b.dataset.exnote],n=prompt(`Note for ${e.name} (shown next time too):`,e.note||"");if(n===null)return;e.note=n.trim()||undefined;saveActive();renderSession()});
  L.querySelectorAll("[data-sn]").forEach(b=>b.onclick=()=>{const[i,pid,j]=b.dataset.sn.split("|");openSetNote(i,pid,j)});
@@ -2135,26 +2178,30 @@ function openFoodAdd(meal,startTab){
  const addTray=(it,label)=>{tray.push(it);drawTray();toast(`+ ${label} added to the list`)};
  const tabs=()=>{$("faTabs").innerHTML=[["search","🔍 Search"],["photo","🍛 Photo AI"],["barcode","▥ Barcode"],["type","✍️ Type"],["label","📷 Label"],["mine","⭐ My foods"],["quick","⚡ Quick add"]].map(([k,l])=>`<button class="chip ${k===tab?"on":""}" data-t="${k}">${l}</button>`).join("");
   $("faTabs").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(b.dataset.t==="type"){closeSheet();setTimeout(()=>openSmartAdd(meal),60);return}if(b.dataset.t==="barcode"){closeSheet();setTimeout(()=>openBarcode(meal),60);return}if(b.dataset.t==="label"){closeSheet();setTimeout(()=>openLabel("",f=>{setTimeout(()=>{openFoodAdd(meal);tab="search";},80)}),60);return}tab=b.dataset.t;tabs();body()})};
- const detail=(fd)=>{let mode=fd.sg?"sv":"g";const el=$("faDetail");
-  const draw=()=>{el.innerHTML=`<div class="card" style="margin:8px 0"><h3>${esc(fd.n)}</h3>
-   <div class="chips">${fd.sg?`<button class="chip ${mode==="sv"?"on":""}" data-md="sv">Servings (${esc(fd.sl)} = ${fd.sg} g)</button>`:""}<button class="chip ${mode==="g"?"on":""}" data-md="g">Grams</button></div>
-   <div class="row" style="margin-top:8px"><input id="faAmt" type="number" inputmode="decimal" min="0" step="${mode==="sv"?0.5:5}" value="${mode==="sv"?1:(fd.sg||100)}"><button class="primary grow0" id="faAdd">+ Add to list</button></div>
-   <p class="small" id="faPrev"></p></div>`;
-   el.querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{mode=b.dataset.md;draw()});
-   const g=()=>{const v=parseFloat($("faAmt").value)||0;return mode==="sv"?v*fd.sg:v};
-   const prev=()=>{const k=g()/100;$("faPrev").innerHTML=`<b>${nf(fd.kcal*k)} kcal</b> · Protein ${r1(fd.p*k)} g · Carbs ${r1(fd.c*k)} g · Fat ${r1(fd.f*k)} g · Fiber ${r1(fd.fi*k)} g`};
-   $("faAmt").oninput=prev;prev();
-   $("faAdd").onclick=()=>{const gg=g();if(!(gg>0)){toast("Enter an amount");return}addTray(mkItem(pid,meal,fd,gg),fd.n);el.innerHTML="";const q=$("faQ");if(q){q.value="";q.dispatchEvent(new Event("input"))}};
+ const detail=(fd)=>{const P=portionsOf(fd);let mode=P.length?0:"g";const el=$("faDetail");
+  const draw=()=>{const isG=mode==="g";el.innerHTML=`<div class="card" style="margin:8px 0"><h3>${esc(fd.n)}</h3>
+   <div class="chips">${P.map((x,i)=>`<button class="chip ${mode===i?"on":""}" data-md="${i}">${esc(x.l)} · ${Math.round(x.g)} g</button>`).join("")}<button class="chip ${isG?"on":""}" data-md="g">Grams</button></div>
+   <div class="row" style="margin-top:8px"><button class="small grow0" id="faMinus" aria-label="Less">−</button><input id="faAmt" type="number" inputmode="decimal" min="0" step="${isG?5:.5}" value="${isG?(fd.sg||100):1}"><button class="small grow0" id="faPlus" aria-label="More">+</button><span class="small grow0" id="faUnit">${isG?"g":"×"}</span><button class="primary grow0" id="faAdd">+ Add</button></div>
+   <p class="small" id="faPrev"></p>${fd.online?`<p class="muted small">From Open Food Facts — check the values on the package.</p>`:""}</div>`;
+   el.querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{mode=b.dataset.md==="g"?"g":+b.dataset.md;draw()});
+   const g=()=>{const v=parseFloat($("faAmt").value)||0;return mode==="g"?v:v*P[mode].g};
+   const prev=()=>{const gg=g(),k=gg/100;$("faPrev").innerHTML=`<b>${nf(fd.kcal*k)} kcal</b> · ${Math.round(gg)} g · Protein ${r1(fd.p*k)} g · Carbs ${r1(fd.c*k)} g · Fat ${r1(fd.f*k)} g · Fiber ${r1(fd.fi*k)} g`};
+   const step=d=>{const i=$("faAmt"),st=mode==="g"?(g()>=100?10:5):.5;i.value=Math.max(0,Math.round(((parseFloat(i.value)||0)+d*st)*100)/100);prev()};
+   $("faMinus").onclick=()=>step(-1);$("faPlus").onclick=()=>step(1);$("faAmt").oninput=prev;prev();
+   $("faAdd").onclick=()=>{const gg=g();if(!(gg>0)){toast("Enter an amount");return}const it=mkItem(pid,meal,fd,gg);if(mode!=="g"){it.sl=P[mode].l;it.sv=P[mode].g}addTray(it,fd.n);if(fd.online&&!db.foods.some(x=>x.n===fd.n)){db.foods.push({n:fd.n,kcal:fd.kcal,p:fd.p,c:fd.c,f:fd.f,fi:fd.fi,sl:fd.sl,sg:fd.sg,cat:"My foods"});saveDB()}el.innerHTML="";const q=$("faQ");if(q){q.value="";q.dispatchEvent(new Event("input"))}};
    el.scrollIntoView({behavior:"smooth",block:"nearest"})};draw()};
  const body=()=>{const B=$("faBody");
   if(tab==="photo"){photoAIBody(B,{meal:()=>meal,addTray});return}
   if(tab==="search"){B.innerHTML=`<input id="faQ" placeholder="Search ${FOODS.length}+ foods: rice, chicken, banana…"><div id="faDetail"></div><div id="faList"></div>`;
-   const list=()=>{const q=$("faQ").value.toLowerCase().trim();let L=q?[...db.foods,...FOODS].filter(f=>f.n.toLowerCase().includes(q)||(f.cat||"").toLowerCase().includes(q)):recentFoods(pid);
+   const list=()=>{if(!$("faQ"))return;const q=$("faQ").value.toLowerCase().trim(),W=normQ(q).split(" ").filter(Boolean).map(stemQ);let L=q?[...db.foods,...FOODS].filter(f=>{const t=normQ(f.n+" "+(f.cat||""));return W.every(w=>t.includes(w))}):recentFoods(pid);
     const head=q?"":(L.length?`<p class="muted small">Recently eaten</p>`:`<p class="muted small">Type to search, or browse popular foods below.</p>`);
     if(!q&&!L.length)L=FOODS.slice(0,25);
-    $("faList").innerHTML=head+L.slice(0,60).map(foodRow).join("")+(q&&!L.length?`<p class="muted">Not found — add it under ⭐ My foods or ⚡ Quick add.</p>`:"");
-    $("faList").querySelectorAll("[data-fi]").forEach(b=>b.onclick=()=>detail(L[+b.dataset.fi]))};
-   $("faQ").oninput=list;list();
+    $("faList").innerHTML=head+L.slice(0,60).map(foodRow).join("")+(q?`${!L.length?`<p class="muted">Not in the app's list.</p>`:""}<button class="wide" id="faOnline" style="margin-top:8px">🌐 Search online products for “${esc(q)}”</button><div id="faOnRes"></div>`:"");
+    $("faList").querySelectorAll("[data-fi]").forEach(b=>b.onclick=()=>detail(L[+b.dataset.fi]));
+    const ob=$("faOnline");if(ob)ob.onclick=async()=>{ob.disabled=true;ob.textContent="🌐 Searching Open Food Facts…";try{const R=await offSearch(q);const box=$("faOnRes");if(!box)return;ob.remove();
+     box.innerHTML=R.length?`<p class="muted small">Online products (per 100 g):</p>`+R.map((f,i)=>`<button class="pick" data-on="${i}"><div style="flex:1">${esc(f.n)}<span>100 g: ${nf(f.kcal)} kcal · P ${r1(f.p)} g · C ${r1(f.c)} g · F ${r1(f.f)} g</span></div></button>`).join(""):`<p class="muted">Nothing found online either — try another word, or ⚡ Quick add.</p>`;
+     box.querySelectorAll("[data-on]").forEach(b=>b.onclick=()=>detail(R[+b.dataset.on]))}catch(e){ob.disabled=false;ob.textContent="🌐 Search online — "+(navigator.onLine?"try again":"no internet")}}};
+   let _ft;$("faQ").oninput=()=>{clearTimeout(_ft);_ft=setTimeout(list,120)};list();
   }else if(tab==="mine"){B.innerHTML=`<div id="faDetail"></div><div id="faList"></div>
    <button class="wide" id="mkRecipe" style="margin-top:10px">🍲 Create a recipe from ingredients</button>
    <h3 style="margin-top:14px">Create a food</h3><p class="muted small">Copy the values from the package (per serving).</p>
@@ -2180,11 +2227,11 @@ function openFoodAdd(meal,startTab){
 function editFood(id){
  const x=db.food.find(i=>i.id===id);if(!x)return;
  openSheet(`<div class="sheetTop"><h2>${esc(x.name)}</h2><button class="small" data-close>✕</button></div>
- ${x.per?`<label>Amount (g)${x.sv?` — ${esc(x.sl)} = ${x.sv} g`:""}</label><input id="efG" type="number" inputmode="decimal" value="${r1(x.g)}">`:`<p class="muted">Quick-add entry.</p>`}
+ ${x.per?`<label>Amount (g)</label><input id="efG" type="number" inputmode="decimal" value="${r1(x.g)}">${(()=>{const f=[...db.foods,...FOODS].find(z=>z.n===x.name)||{sl:x.sl,sg:x.sv,n:x.name};const P=portionsOf(f);return P.length?`<div class="chips" style="margin-top:6px">${P.flatMap(pp=>[1,2].map(m=>`<button class="chip" data-efp="${pp.g*m}">${m===2?"2 × ":""}${esc(pp.l)}</button>`)).slice(0,8).join("")}</div>`:""})()}`:`<p class="muted">Quick-add entry.</p>`}
  <p class="small" id="efPrev"></p><label>Move to another meal</label><div class="chips">${MEALS.map(([m,l])=>`<button class="chip ${m===x.meal?"on":""}" data-mv="${m}">${esc(l)}</button>`).join("")}</div>
  <div class="actions"><button class="danger" id="efDel">Delete</button><button class="primary" id="efSave">Save</button></div>`);
  const calc=()=>{const g=x.per?(parseFloat($("efG").value)||0):0,k=g/100,v=x.per?{kcal:x.per.kcal*k,p:x.per.p*k,c:x.per.c*k,f:x.per.f*k,fi:x.per.fi*k}:x;$("efPrev").innerHTML=`<b>${nf(v.kcal)} kcal</b> · P ${r1(v.p)} g · C ${r1(v.c)} g · F ${r1(v.f)} g · Fi ${r1(v.fi)} g`;return{g,v}};
- if(x.per)$("efG").oninput=calc;calc();
+ if(x.per){$("efG").oninput=calc;$("sheetIn").querySelectorAll("[data-efp]").forEach(b=>b.onclick=()=>{$("efG").value=Math.round(+b.dataset.efp*10)/10;calc()})}calc();
  $("efDel").onclick=()=>{db.food=db.food.filter(i=>i.id!==id);saveDB();closeSheet();renderFood()};
  const apply=()=>{const{g,v}=calc();if(x.per){x.g=g;Object.assign(x,{kcal:v.kcal,p:v.p,c:v.c,f:v.f,fi:v.fi})}};
  $("sheetIn").querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{apply();const moved=x.meal!==b.dataset.mv;x.meal=b.dataset.mv;saveDB();closeSheet();renderFood();if(moved)toast(`Moved to ${MEALS.find(q=>q[0]===x.meal)[1]} ✓`)});
@@ -2310,6 +2357,60 @@ function parseQty(s){s=s.replace(/½/g," 1/2").replace(/¼/g," 1/4").replace(/¾
  m=s.match(new RegExp("^(.+?)\\s*[-:(]?\\s*"+NUMRX.replace("|a|an|one|two|three|four|five|six|seven|eight|nine|ten|half|quarter","")+"\\s*("+UNITS+")\\)?$","i"));if(m)return{n:numVal(m[2]),u:m[3]||"",name:m[1]};
  return{n:null,u:"",name:s}}
 const normName=s=>s.toLowerCase().replace(/[^a-z0-9äöüß%\s]/g," ").replace(/\s+/g," ").trim();
+/* ===== more foods (per 100 g: kcal, protein, carbs, fat, fiber | default serving | category). Typical averages. ===== */
+[["Appam",195,3.5,38,3,1,"1 appam",60,"Kerala"],["Puttu (rice)",180,3.5,35,3,1.5,"1 piece",100,"Kerala"],["Idiyappam",150,2.5,33,.5,1,"1 piece",40,"Kerala"],["Kerala parotta",330,7,45,13,1.5,"1 parotta",90,"Kerala"],
+ ["Kadala curry",140,6.5,15,6,5,"1 bowl",200,"Kerala"],["Avial",110,2.5,9,7.5,3,"1 bowl",150,"Kerala"],["Thoran (vegetable with coconut)",100,2.5,8,6.5,3.5,"1 serving",100,"Kerala"],["Fish fry (Kerala)",230,22,4,14,.5,"1 piece",80,"Kerala"],
+ ["Beef fry (Kerala)",250,24,4,15,1,"1 serving",150,"Kerala"],["Egg curry",150,8,5,11,1,"1 bowl",200,"Indian"],["Rasam",30,1,5,.8,.8,"1 bowl",200,"Indian"],["Curd rice",140,4,22,4,.5,"1 bowl",250,"Indian"],
+ ["Lemon rice",175,3,30,5,1,"1 plate",200,"Indian"],["Coconut chutney",230,3,8,21,5,"2 tbsp",30,"Indian"],["Payasam",200,4.5,32,6,.5,"1 bowl",150,"Kerala"],["Banana chips",520,2.3,58,33,7,"1 handful",30,"Kerala"],
+ ["Pazham pori (banana fritter)",300,3,45,12,2,"1 piece",70,"Kerala"],["Upma",150,3.5,22,5,1.8,"1 bowl",200,"Indian"],["Poha",160,3,27,4.5,1.5,"1 plate",180,"Indian"],["Medu vada",290,9,28,16,4,"1 vada",50,"Indian"],
+ ["Uttapam",180,5,30,4.5,2,"1 uttapam",120,"Indian"],["Masala dosa",190,4,28,7,2,"1 dosa",180,"Indian"],["Aloo paratha",260,6,36,10,3.5,"1 paratha",120,"Indian"],["Naan",290,9,50,6,2,"1 naan",90,"Indian"],
+ ["Puri",360,7,45,17,2.5,"1 puri",25,"Indian"],["Palak paneer",160,8,6,12,2.5,"1 bowl",200,"Indian"],["Butter chicken",175,14,5,11,1,"1 bowl",250,"Indian"],["Chicken tikka",150,25,3,4.5,.5,"6 pieces",150,"Indian"],
+ ["Tandoori chicken",160,24,3,6,.5,"1 leg",150,"Indian"],["Mutton curry",200,16,4,13,1,"1 bowl",250,"Indian"],["Veg biryani",160,3.5,27,4.5,2,"1 plate",300,"Indian"],["Pulao",150,3,26,3.5,1.5,"1 plate",250,"Indian"],
+ ["Khichdi",120,4.5,20,2.5,2.5,"1 bowl",250,"Indian"],["Aloo gobi",100,2.5,11,5.5,3,"1 bowl",150,"Indian"],["Bhindi masala",100,2,8,7,3.5,"1 bowl",150,"Indian"],["Samosa",300,5,32,17,2.5,"1 samosa",80,"Indian"],
+ ["Pakora / bhaji",290,6,25,18,3.5,"4 pieces",80,"Indian"],["Dhokla",160,6,27,3.5,1.5,"2 pieces",60,"Indian"],["Gulab jamun",300,4,50,10,.5,"1 piece",40,"Indian"],["Lassi, sweet",90,3,15,2.5,0,"1 glass",250,"Drinks"],
+ ["Filter coffee (milk, sugar)",60,1.8,8,2,0,"1 cup",150,"Drinks"],["Raita",60,3,5,3,.5,"1 bowl",100,"Indian"],["Pickle (achar)",180,1.5,6,17,2,"1 tbsp",15,"Indian"],["Papad, roasted",370,25,58,3,10,"1 papad",12,"Indian"],
+ ["Moong sprouts",30,3,6,.2,1.8,"1 cup",100,"Indian"],["Soya chunks, dry",345,52,33,.5,13,"1 handful",30,"Protein"],["Besan chilla",190,9,22,7,4,"1 chilla",80,"Indian"],["Moong dal, cooked",105,7,19,.4,7.6,"1 bowl",200,"Indian"],
+ ["Bratwurst",300,13,1,27,0,"1 sausage",100,"German"],["Currywurst with sauce",230,10,10,17,.5,"1 portion",200,"German"],["Schnitzel (pork, breaded)",270,22,13,14,.5,"1 schnitzel",150,"German"],["Leberkäse",300,12,2,27,0,"1 slice",120,"German"],
+ ["Brezel (pretzel)",340,9,70,3,3,"1 pretzel",80,"German"],["Rye bread (Roggenbrot)",220,7,40,1.5,8,"1 slice",50,"German"],["Kartoffelsalat",150,2,14,9,1.5,"1 serving",200,"German"],["Sauerkraut",20,1,3,.2,2.5,"1 serving",150,"German"],
+ ["Spätzle, cooked",160,5.5,28,2.5,1,"1 plate",200,"German"],["Käsespätzle",220,9,22,11,1,"1 plate",300,"German"],["Rotkohl (red cabbage), cooked",60,1,10,2,2.5,"1 serving",150,"German"],["Gulasch (beef stew)",130,13,4,7,1,"1 bowl",300,"German"],
+ ["Frikadelle",240,16,8,16,.5,"1 piece",80,"German"],["Maultaschen",200,8,25,7,1.5,"2 pieces",150,"German"],["Apfelstrudel",250,3,35,11,1.5,"1 slice",120,"German"],["Berliner (doughnut)",360,6,48,16,1.5,"1 piece",70,"Snacks"],
+ ["Salami",380,22,1,32,0,"5 slices",30,"Deli"],["Ham (Kochschinken)",110,19,1,3.5,0,"2 slices",40,"Deli"],["Cream cheese (Frischkäse)",250,6,3.5,24,0,"1 tbsp",30,"Dairy"],["Feta",265,14,4,21,0,"1 portion",30,"Dairy"],
+ ["Parmesan",430,38,4,29,0,"1 tbsp",10,"Dairy"],["Kefir",60,3.4,4,3,0,"1 glass",250,"Dairy"],["Soy milk, unsweetened",33,3.3,.5,1.8,.5,"1 glass",250,"Drinks"],["Oat milk",45,.7,6.5,1.5,.8,"1 glass",250,"Drinks"],
+ ["Almond milk, unsweetened",15,.5,.3,1.1,.4,"1 glass",250,"Drinks"],["Cream (30% fat)",290,2.4,3,30,0,"1 tbsp",15,"Dairy"],["Mayonnaise",680,1,1,75,0,"1 tbsp",15,"Sauces"],["Ketchup",110,1.2,25,.2,.3,"1 tbsp",17,"Sauces"],
+ ["Pesto",450,5,5,45,2,"1 tbsp",15,"Sauces"],["Radler",40,.3,8,0,0,"1 bottle",500,"Drinks"],["Apfelschorle",24,0,5.5,0,0,"1 glass",300,"Drinks"],["Red wine",85,.1,2.6,0,0,"1 glass",150,"Drinks"],["Energy drink",45,0,11,0,0,"1 can",250,"Drinks"],
+ ["Turkey breast, cooked",135,30,0,1,0,"1 portion",120,"Protein"],["Pork chop, cooked",230,27,0,13,0,"1 chop",150,"Protein"],["Sardines in oil, canned",210,25,0,11.5,0,"1 can",90,"Protein"],["Tuna in oil, canned",190,26,0,9,0,"1 can (drained)",120,"Protein"],
+ ["Egg, fried",196,13.6,.8,15,0,"1 egg",46,"Protein"],["Scrambled eggs",150,10,1.6,11,0,"2 eggs",120,"Protein"],["Bacon, cooked",540,37,1.4,42,0,"2 slices",16,"Protein"],["Fried chicken",260,20,9,16,.5,"1 piece",120,"Fast food"],
+ ["Falafel",333,13,32,18,5,"1 falafel",17,"Fast food"],["Sushi (maki rolls)",150,4.5,30,1,1,"6 pieces",150,"Fast food"],["Fried rice",165,4.5,25,5,1,"1 plate",300,"Fast food"],["Chow mein / fried noodles",160,5,22,6,1.5,"1 plate",300,"Fast food"],
+ ["Lasagne",160,9,13,8,1,"1 portion",300,"Meals"],["Spaghetti bolognese",150,8,18,5,1.5,"1 plate",350,"Meals"],["Instant noodles, prepared",115,2.5,15,5,1,"1 pack",300,"Meals"],
+ ["Rice noodles, cooked",108,1.8,24,.2,1,"1 bowl",200,"Grains"],["Couscous, cooked",112,3.8,23,.2,1.4,"1 cup",160,"Grains"],["Bulgur, cooked",83,3,19,.2,4.5,"1 cup",180,"Grains"],["Tortilla wrap",310,8.5,52,7.5,3.5,"1 wrap",60,"Grains"],
+ ["Pita bread",275,9,56,1.2,2.2,"1 pita",60,"Grains"],["Popcorn, air-popped",387,13,78,4.5,15,"1 bowl",25,"Snacks"],["Ice cream, vanilla",207,3.5,24,11,.7,"1 scoop",66,"Snacks"],["Milk chocolate",535,7.6,59,30,3.4,"1 row",25,"Snacks"],
+ ["Gummy bears",343,6.9,77,.1,0,"1 handful",25,"Snacks"],["Pear",57,.4,15,.1,3.1,"1 pear",180,"Fruit"],["Kiwi",61,1.1,15,.5,3,"1 kiwi",75,"Fruit"],["Peach",39,.9,10,.3,1.5,"1 peach",150,"Fruit"],["Plum",46,.7,11,.3,1.4,"1 plum",66,"Fruit"],
+ ["Cherries",63,1.1,16,.2,2.1,"1 cup",140,"Fruit"],["Pomegranate",83,1.7,19,1.2,4,"½ fruit",140,"Fruit"],["Guava",68,2.6,14,1,5.4,"1 guava",100,"Fruit"],["Jackfruit",95,1.7,23,.6,1.5,"1 cup",150,"Fruit"],
+ ["Bell pepper",31,1,6,.3,2.1,"1 pepper",120,"Vegetables"],["Cauliflower, cooked",23,1.8,4,.5,2.3,"1 cup",125,"Vegetables"],["Cabbage, raw",25,1.3,5.8,.1,2.5,"1 cup",90,"Vegetables"],["Zucchini",17,1.2,3.1,.3,1,"1 zucchini",200,"Vegetables"],
+ ["Eggplant, cooked",35,.8,8.7,.2,2.5,"1 cup",100,"Vegetables"],["Beetroot",43,1.6,9.6,.2,2.8,"1 beet",80,"Vegetables"],["Green beans, cooked",35,1.9,7.9,.3,3.2,"1 cup",125,"Vegetables"],["Okra",33,1.9,7.5,.2,3.2,"1 cup",100,"Vegetables"],
+ ["Pumpkin",26,1,6.5,.1,.5,"1 cup",116,"Vegetables"],["Kale",49,4.3,8.8,.9,3.6,"1 cup",67,"Vegetables"],["Asparagus",20,2.2,3.9,.1,2.1,"5 spears",100,"Vegetables"],
+ ["Pistachios",560,20,28,45,10,"1 handful",30,"Nuts"],["Sunflower seeds",584,21,20,51,8.6,"1 tbsp",10,"Nuts"],["Pumpkin seeds",559,30,11,49,6,"1 tbsp",10,"Nuts"],["Flaxseed (Leinsamen)",534,18,29,42,27,"1 tbsp",10,"Nuts"],
+ ["Mixed nuts",607,20,21,54,7,"1 handful",30,"Nuts"],["Hazelnuts",628,15,17,61,9.7,"1 handful",30,"Nuts"],["Black beans, cooked",132,8.9,24,.5,8.7,"1 cup",170,"Legumes"],["Edamame",121,12,9,5,5,"1 cup",155,"Legumes"]
+].forEach(a=>F(...a));
+/* real portion sizes */
+const PORT={"Rice, white, cooked":[["1 cup",158],["1 bowl",200],["1 plate",300]],"Rice, basmati, cooked":[["1 cup",158],["1 bowl",200]],"Rice, brown, cooked":[["1 cup",195]],"Pasta, cooked":[["1 cup",140],["1 plate",250]],
+ "Chapati / roti":[["1 chapati",40]],"Paratha":[["1 paratha",80]],"Idli":[["1 idli",40]],"Dosa, plain":[["1 dosa",85]],"Egg, whole (boiled)":[["1 egg",50],["2 eggs",100]],"Egg white":[["1 egg white",33]],
+ "Banana":[["1 small",90],["1 medium",118],["1 large",136]],"Apple":[["1 apple",180]],"Orange":[["1 orange",130]],"Mango":[["1 mango",200],["1 cup",165]],"Dates":[["1 date",8],["3 dates",24]],
+ "Milk, whole 3.5%":[["1 glass",250],["1 cup",200],["splash",30]],"Milk, semi-skimmed 1.5%":[["1 glass",250],["1 cup",200]],"Milk, skimmed":[["1 glass",250]],"Whey protein powder":[["1 scoop",30]],
+ "Peanut butter":[["1 tbsp",16],["1 tsp",5]],"Olive oil":[["1 tbsp",13],["1 tsp",4.5]],"Coconut oil":[["1 tbsp",13],["1 tsp",4.5]],"Ghee":[["1 tsp",5],["1 tbsp",14]],"Butter":[["1 tsp",5],["1 tbsp",14]],
+ "Lentils / dal, cooked":[["1 bowl",200],["1 cup",200]],"Dal tadka":[["1 bowl",200]],"Chicken breast, cooked":[["1 breast",170],["palm size",100]],"Greek yogurt, 0% fat":[["1 cup",170],["1 tbsp",20]],"Yogurt / curd, plain":[["1 bowl",150],["1 cup",245]],
+ "Oats (dry)":[["½ cup",40],["1 cup",80],["1 tbsp",8]],"Almonds":[["10 almonds",12],["1 handful",30]],"Peanuts":[["1 handful",30]],"White bread":[["1 slice",28]],"Wholemeal bread":[["1 slice",35]],"Bread roll (Brötchen)":[["1 roll",60]],
+ "Honey":[["1 tsp",7],["1 tbsp",21]],"Sugar":[["1 tsp",4],["1 tbsp",12]],"Chai (milk tea with sugar)":[["1 cup",150],["1 glass",250]],"Coffee, black":[["1 cup",200]],"Latte / cappuccino":[["1 cup",250]],"Beer":[["1 bottle",500],["1 glass",330]],
+ "Potato, boiled":[["1 potato",150]],"Sweet potato, baked":[["1 potato",150]],"Avocado":[["½ avocado",75],["1 avocado",150]],"Cheddar / Gouda cheese":[["1 slice",20]],"Tomato":[["1 tomato",120]],"Cucumber":[["½ cucumber",150]],"Carrot":[["1 carrot",60]],
+ "Chicken biryani":[["1 plate",350]],"Paneer":[["1 cube",15],["100 g",100]],"Tofu, firm":[["½ block",200]],"Protein bar":[["1 bar",60]],"Pizza, cheese":[["1 slice",107],["whole pizza",450]]};
+function portionsOf(f){const out=[];const add=(l,g)=>{if(l&&g>0&&!out.some(x=>x.l===l))out.push({l,g})};add(f.sl,f.sg);(PORT[f.n]||f.pt||[]).forEach(([l,g])=>add(l,g));return out}
+{const _tg=toGrams;toGrams=function(f,n,u){u=(u||"").toLowerCase();if(u&&!/^(g|gm|gms|grams?|kg|ml|l|ltr|litres?|liters?)$/.test(u)){const w=u.replace(/(es|s)$/,"");const p=portionsOf(f).find(x=>x.l.toLowerCase().includes(w));if(p){const m=p.l.match(/^(\d+(?:\.\d+)?|½)\s/);const per=m?p.g/(m[1]==="½"?.5:+m[1]):p.g;return(n??1)*per}}return _tg(f,n,u)}}
+/* online product search (Open Food Facts) */
+async function offSearch(q){const u=`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&fields=product_name,brands,nutriments,serving_size,serving_quantity,quantity`;
+ const r=await fetch(u);if(!r.ok)throw new Error("Online search unavailable ("+r.status+")");const j=await r.json();
+ return(j.products||[]).map(p=>{const n=p.nutriments||{},kc=n["energy-kcal_100g"]??(n["energy_100g"]?n["energy_100g"]/4.184:null);if(kc==null||!p.product_name)return null;
+  const sg=parseFloat(p.serving_quantity)||0;return{n:(p.product_name+(p.brands?" – "+String(p.brands).split(",")[0]:"")).slice(0,70),kcal:+kc,p:+(n.proteins_100g||0),c:+(n.carbohydrates_100g||0),f:+(n.fat_100g||0),fi:+(n.fiber_100g||0),sl:sg?(p.serving_size||"1 serving"):"",sg:sg||0,cat:"Online",online:1}}).filter(Boolean).slice(0,15)}
+
 const RAW_ALIAS=[["chicken thigh","Chicken thigh, raw"],["chicken","Chicken breast, raw"],["mince","Beef mince 10% fat, raw"],["beef","Beef mince 10% fat, raw"],["rice","Rice, uncooked"],["pasta","Pasta, dry"],["spaghetti","Pasta, dry"],["noodle","Pasta, dry"],["lentil","Lentils, dry"],["dal","Lentils, dry"],["chickpea","Chickpeas, dry"],["chana","Chickpeas, dry"],["potato","Potato, raw"],["fish","Fish fillet, raw"],["flour","Wheat flour / atta"],["atta","Wheat flour / atta"],["coconut milk","Coconut milk"],["garlic","Garlic"]];
 function matchFood(name,raw){const t=normName(name);if(!t)return null;const all=[...db.foods,...FOODS];
  if(raw||/\b(raw|dry|uncooked)\b/.test(t)){for(const[a,fn]of RAW_ALIAS)if(new RegExp("(^|\\s)"+a).test(t)&&!/\b(cooked|boiled|curry|biryani)\b/.test(t))return FOODS.find(f=>f.n===fn)}
@@ -2884,7 +2985,7 @@ function applyVoice(text){if(!session){toast("Start a workout first");return}
  const ex=session.exercises[i],arr=ex.sets[pid]=ex.sets[pid]||[];let j=arr.findIndex(s=>!s.done);if(j<0){arr.push(newSet(arr[arr.length-1]));j=arr.length-1}
  const s=arr[j];["weight","reps","seconds","km"].forEach(k=>{if(v[k]!=null)s[k]=v[k]});s.done=true;lastVoiceEx=i;saveActive();renderSession();
  toast(`🎤 ${ex.name}${session.pids.length>1?" ("+person(pid).name+")":""} · set ${j+1}: ${setText(s,exInfo(ex.name).ty)}`);
- if(db.settings.autoRest&&!(ex.link&&session.exercises[i+1]))startTimer(db.settings.rest);
+ if(db.settings.autoRest&&!(ex.link&&session.exercises[i+1]))startSmartRest(+i,pid,+j);
  setTimeout(()=>{const c=$("exerciseList").children[i];c&&c.scrollIntoView({behavior:"smooth",block:"center"})},150)}
 function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){openSheet(`<div class="sheetTop"><h2>🎤 Voice logging</h2><button class="small" data-close>✕</button></div><p>Voice input isn't available in this browser. You can type it instead:</p><div class="row"><input id="vTxt" placeholder="bench press 60 kg 8 reps"><button class="primary grow0" id="vGo">Log</button></div>`);$("vGo").onclick=()=>{const t=$("vTxt").value;closeSheet();applyVoice(t)};return}
@@ -3315,7 +3416,7 @@ function nextDown(info,top){return isLb()?Math.round((top*2.20462-(weightStep(in
 const hiddenMod=k=>!!(db.settings.hide||{})[k];
 const _chirp=chirp,_beep=beep;chirp=function(){if(db.settings.sound===false)return;return _chirp.apply(this,arguments)};beep=function(){if(db.settings.sound===false){if("vibrate"in navigator)navigator.vibrate([300,150,300]);return}return _beep.apply(this,arguments)};
 [["renderWater","water","waterCard"],["renderSupps","supps","suppCard"],["renderFast","fast","fastCard"],["renderStepsCard","steps","stepsCard"],["renderSleepCard","sleep","sleepCard"],["renderCycleCard","cycle","cycleCard"],["renderRestCard","rest","restCard"],["renderSoreCard","sore","soreCard"]].forEach(([fn,key,id])=>{const f=window[fn];window[fn]=function(){const el=$(id);if(el&&hiddenMod(key)){el.hidden=true;return}if(el)el.hidden=false;return f.apply(this,arguments)}});
-{const f=renderToday;renderToday=function(){f.apply(this,arguments);try{renderWeeklyAICard()}catch(e){}try{cycTodayCard()}catch(e){}setTimeout(()=>{try{applyTodayHide()}catch(e){}},0);{const t=$("todayBox").querySelector(".tiles");if(t&&!$("tdCoach")){t.insertAdjacentHTML("beforebegin",`<div class="toolrow"><button id="tdCoach">🤖 Ask my coach</button><button id="tdEat">🤔 What should I eat?</button></div>`);$("tdCoach").onclick=openCoach;$("tdEat").onclick=()=>openWhatEat()}}$("todayBox").querySelectorAll("[data-go]").forEach(t=>{const g=t.dataset.go;if(["water","steps","sleep","supps","fast","cycle","rest"].includes(g)&&hiddenMod(g))t.remove()})}}
+{const f=renderToday;renderToday=function(){f.apply(this,arguments);try{trainCard()}catch(e){}try{renderWeeklyAICard()}catch(e){}try{cycTodayCard()}catch(e){}setTimeout(()=>{try{applyTodayHide()}catch(e){}},0);{const t=$("todayBox").querySelector(".tiles");if(t&&!$("tdCoach")){t.insertAdjacentHTML("beforebegin",`<div class="toolrow"><button id="tdCoach">🤖 Ask my coach</button><button id="tdEat">🤔 What should I eat?</button></div>`);$("tdCoach").onclick=openCoach;$("tdEat").onclick=()=>openWhatEat()}}$("todayBox").querySelectorAll("[data-go]").forEach(t=>{const g=t.dataset.go;if(["water","steps","sleep","supps","fast","cycle","rest"].includes(g)&&hiddenMod(g))t.remove()})}}
 
 /* ================= settings page ================= */
 const MODS=[["water","💧 Water tracker"],["steps","👟 Steps"],["sleep","😴 Recovery check-in"],["rest","🛌 Rest-day card"],["sore","🩹 Soreness check"],["supps","💊 Supplements"],["fast","⏳ Fasting timer"],["cycle","🌸 Cycle tracker (female profiles)"]];
@@ -3325,7 +3426,7 @@ function openSettings(){const S=db.settings,tog=(id,on,label,sub)=>`<label class
  <p class="muted small">Changes how workout weights are shown and entered. Body weight, measurements and the plate calculator stay in kg/cm.</p>
  <h3 style="margin-top:14px">Workout</h3>
  <label>Default rest time</label><div class="chips">${[45,60,90,120,180].map(s=>`<button class="chip ${s===S.rest?"on":""}" data-rest="${s}">${s<60?s+" s":s/60+" min"}</button>`).join("")}</div>
- ${tog("stAuto",S.autoRest!==false,"Start rest timer when I tick ✓ a set")}
+ ${tog("stAuto",S.autoRest!==false,"Start rest timer when I tick ✓ a set")}${tog("stSmart",S.smartRest!==false,"Smart rest per exercise","2½ min heavy lifts · 75 s isolation · longer after hard sets")}
  ${tog("stSound",S.sound!==false,"Sounds (beeps)","Timer, HIIT and routines")}
  ${tog("stVoice",S.voice!==false,"Voice cues","Spoken move names in routines and HIIT")}
  <h3 style="margin-top:14px">Sync</h3><div class="actions"><button class="primary" id="stSync">🔄 Sync between phones</button></div>
@@ -3335,17 +3436,17 @@ function openSettings(){const S=db.settings,tog=(id,on,label,sub)=>`<label class
  <h3 style="margin-top:14px">Accessibility</h3><label>Text size</label><div class="chips" style="margin-bottom:6px">${[[1,"A Normal"],[1.12,"A+ Large"],[1.25,"A++ Extra large"]].map(([v,l])=>`<button class="chip ${(S.textSize||1)===v?"on":""}" data-ts="${v}">${l}</button>`).join("")}</div>${tog("stRM",!!S.reduceMotion,"Reduce motion","Stops exercise animations and effects")}${tog("stHC",!!S.highContrast,"High contrast","Stronger text and borders")}
  <h3 style="margin-top:14px">Appearance</h3><label>Exercise animations</label><div class="chips" style="margin-bottom:8px"><button class="chip ${realFig()?"on":""}" data-fs="real">🧍 Realistic body</button><button class="chip ${!realFig()?"on":""}" data-fs="simple">✏️ Simple stick figure</button></div><div class="chips"><button class="chip ${document.documentElement.dataset.theme==="light"?"on":""}" data-th="light">☀️ Bright</button><button class="chip ${document.documentElement.dataset.theme!=="light"?"on":""}" data-th="dark">🌙 Dark</button></div>
  <h3 style="margin-top:14px">People &amp; help</h3><div class="actions"><button id="stPeople">👥 Manage people</button><button id="stTour">🧭 Take the tour</button></div>
- <h3 style="margin-top:14px">Data</h3><p class="small" id="stBk"></p><div class="actions"><button class="primary" id="stBackup">☁️ Back up now</button><button id="stImport">📥 Import backup</button></div>
+ <h3 style="margin-top:14px">Data</h3><div class="actions"><button id="stExp">📊 Export to Excel / CSV</button></div><p class="small" id="stBk"></p><div class="actions"><button class="primary" id="stBackup">☁️ Back up now</button><button id="stImport">📥 Import backup</button></div>
  <div class="actions"><button class="danger" id="stReset">🗑 Delete all data…</button></div>
  <p class="muted small" style="margin-top:16px">FormFit · data stays on this phone · <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="https://unsplash.com" target="_blank" rel="noopener">photos: Unsplash</a></p>`);
  const d=daysSinceBackup();$("stBk").textContent=d==null?"No backup yet.":d===0?"Last backup: today ✓":`Last backup: ${d} day${d===1?"":"s"} ago`;
  const T=$("sheetIn");
  T.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{S.unit=b.dataset.unit;saveDB();T.querySelectorAll("[data-unit]").forEach(x=>x.classList.toggle("on",x===b));refreshAll();if(session)renderSession();toast(`Weights now in ${unitU()}`)});
  T.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>{S.rest=+b.dataset.rest;saveDB();T.querySelectorAll("[data-rest]").forEach(x=>x.classList.toggle("on",x===b))});
- $("stAuto").onchange=e=>{S.autoRest=e.target.checked;saveDB()};$("stSound").onchange=e=>{S.sound=e.target.checked;saveDB()};$("stVoice").onchange=e=>{S.voice=e.target.checked;saveDB()};
+ $("stAuto").onchange=e=>{S.autoRest=e.target.checked;saveDB()};$("stSmart").onchange=e=>{S.smartRest=e.target.checked;saveDB()};$("stSound").onchange=e=>{S.sound=e.target.checked;saveDB()};$("stVoice").onchange=e=>{S.voice=e.target.checked;saveDB()};
  const aiDraw=()=>{$("stAI").innerHTML=gKey()?"🍛 Food photo AI: <b>ready</b> (Google Gemini key saved)":"🍛 Food photo AI: not set up";$("stAIBtn").textContent=gKey()?"Remove key":"Set up"};aiDraw();
  $("stAIBtn").onclick=()=>{if(gKey()){if(confirm("Remove your Gemini key from this phone?")){localStorage.removeItem(GKEY);localStorage.removeItem(GMOD);aiDraw()}}else{closeSheet();setTimeout(()=>openFoodAdd(guessMeal(),"photo"),80)}};
- $("stGym").onclick=()=>{closeSheet();setTimeout(openGym,80)};$("stSync").onclick=()=>{closeSheet();setTimeout(openSync,80)};$("stCi").onclick=()=>{closeSheet();setTimeout(openCheckinSettings,80)};$("stInj").onclick=()=>{closeSheet();setTimeout(()=>openInjury(),80)};$("stHr").onclick=()=>{closeSheet();setTimeout(openHR,80)};
+ $("stGym").onclick=()=>{closeSheet();setTimeout(openGym,80)};$("stExp").onclick=()=>{closeSheet();setTimeout(openExport,80)};$("stSync").onclick=()=>{closeSheet();setTimeout(openSync,80)};$("stCi").onclick=()=>{closeSheet();setTimeout(openCheckinSettings,80)};$("stInj").onclick=()=>{closeSheet();setTimeout(()=>openInjury(),80)};$("stHr").onclick=()=>{closeSheet();setTimeout(openHR,80)};
  $("stBurn").onchange=e=>{S.addBurn=e.target.checked;saveDB();refreshAll()};
  MODS.forEach(([k])=>$("mod_"+k).onchange=e=>{S.hide=S.hide||{};S.hide[k]=!e.target.checked;saveDB();refreshAll();if($("food").classList.contains("show"))renderFood()});
  T.querySelectorAll("[data-ts]").forEach(b=>b.onclick=()=>{S.textSize=+b.dataset.ts;saveDB();applyA11y();T.querySelectorAll("[data-ts]").forEach(x=>x.classList.toggle("on",x===b))});$("stRM").onchange=e=>{S.reduceMotion=e.target.checked;saveDB();applyA11y()};$("stHC").onchange=e=>{S.highContrast=e.target.checked;saveDB();applyA11y()};
@@ -3585,7 +3686,7 @@ function openRepCounter(opts){opts=opts||{};let type=opts.type||rcTypeFor(opts.e
   catch(e){if(!$("rcMsg"))return;$("rcMsg").hidden=false;if(!/Camera not/.test($("rcMsg").innerHTML))$("rcMsg").innerHTML=esc(e.message==="no camera"?"This browser can't use the camera.":e.message||"Could not start the camera.")}})();
  ov._logic=()=>logic;ov._onRes=onRes;return ov}
 function rcSave(n,type,opts){const exName=opts.exName||RC[type].ex;
- if(opts.i!=null&&session&&session.exercises[opts.i]){const e=session.exercises[opts.i],pid=opts.pid||session.pids[0],arr=e.sets[pid]=e.sets[pid]||[];let s=arr.find(x=>!x.done&&!x.reps);if(!s){s=newSet(arr[arr.length-1]);arr.push(s)}s.reps=n;s.done=true;saveActive();renderSession();toast(`✓ ${n} reps saved to ${e.name}`);livePR(opts.i,pid,arr.indexOf(s));if(db.settings.autoRest)startTimer(db.settings.rest);return}
+ if(opts.i!=null&&session&&session.exercises[opts.i]){const e=session.exercises[opts.i],pid=opts.pid||session.pids[0],arr=e.sets[pid]=e.sets[pid]||[];let s=arr.find(x=>!x.done&&!x.reps);if(!s){s=newSet(arr[arr.length-1]);arr.push(s)}s.reps=n;s.done=true;saveActive();renderSession();toast(`✓ ${n} reps saved to ${e.name}`);livePR(opts.i,pid,arr.indexOf(s));if(db.settings.autoRest)startSmartRest(opts.i,pid,arr.indexOf(s));return}
  openSheet(`<div class="sheetTop"><h2>📷 ${n} reps counted</h2><button class="small" data-close>✕</button></div><p>${RC[type].n} · ${n} reps</p>
  <div class="actions" style="flex-direction:column">${session?session.exercises.map((e,i)=>`<button data-rci="${i}">Add as set to ${esc(e.name)}</button>`).join("")+`<button class="primary" data-rcnew="1">+ Add “${esc(exName)}” to this workout</button>`:`<button class="primary" data-rcnew="1">Start a workout and save this set</button>`}</div>`);
  const T=$("sheetIn");T.querySelectorAll("[data-rci]").forEach(b=>b.onclick=()=>{closeSheet();rcSave(n,type,{i:+b.dataset.rci})});
@@ -4116,7 +4217,7 @@ const PG_SEC={over:["wrCard","goalCard","plateauCard","hmCard","badgeCard"],str:
 function showPgSec(k){if(k==="all"){db.settings.pgSec="all";Object.values(PG_SEC).flat().forEach(id=>{const el=$(id);if(el)el.style.display=""});try{renderProgress()}catch(e){}return}k=PG_SEC[k]?k:"over";db.settings.pgSec=k;Object.entries(PG_SEC).forEach(([s,ids])=>ids.forEach(id=>{const el=$(id);if(el)el.style.display=s===k?"":"none"}));document.querySelectorAll("#pgNav [data-pg]").forEach(b=>b.classList.toggle("on",b.dataset.pg===k));
  if(k==="str"){try{renderProgress()}catch(e){}}}
 /* tools menu */
-const TOOLS=[["📷","Rep counter",()=>openRepCounter()],["🎥","Form check",()=>openFormCheck()],["🗺","GPS run",()=>openRunsList()],["⏱","HIIT timer",()=>openHIIT()],["🏢","My gym",()=>openGym()],["🤕","Injury",()=>openInjury()],["❤️","Heart rate",()=>openHR()],["🎒","Gym bag",()=>openBag()],["🔩","Plates",()=>openPlates(60)],["🧮","1RM",()=>{try{open1RM()}catch(e){showTab("progress");showPgSec("body")}}],["🤖","AI coach",()=>openCoach()],["🧘","Pelvic floor",()=>openPelvic()]];
+const TOOLS=[["📷","Rep counter",()=>openRepCounter()],["🎥","Form check",()=>openFormCheck()],["🗺","GPS run",()=>openRunsList()],["⏱","HIIT timer",()=>openHIIT()],["🏢","My gym",()=>openGym()],["🤕","Injury",()=>openInjury()],["❤️","Heart rate",()=>openHR()],["🎒","Gym bag",()=>openBag()],["🔩","Plates",()=>openPlates(60)],["🧮","1RM",()=>{try{open1RM()}catch(e){showTab("progress");showPgSec("body")}}],["🤖","AI coach",()=>openCoach()],["🧘","Pelvic floor",()=>openPelvic()],["⏰","Reminders",()=>openReminders()],["📊","Export Excel",()=>openExport()]];
 function renderTools(){const el=$("toolGrid");if(!el)return;el.innerHTML=TOOLS.map((t,i)=>`<button class="tool" data-tool="${i}"><b>${t[0]}</b><span>${t[1]}</span></button>`).join("");el.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>TOOLS[+b.dataset.tool][2]())}
 /* customize Today */
 const TODAY_PARTS=[["qact","⚡ Quick buttons",".qact"],["coach","🤖 Coach & meal ideas","#tdCoach"],["training","🏋️ Training tile",'.tile[data-go="workout"]'],["food","🍽 Calories tile",'.tile[data-go="food"]'],["water","💧 Water tile",'.tile[data-go="water"]'],["steps","👟 Steps tile",'.tile[data-go="steps"]'],["sleep","😴 Recovery tile",'.tile[data-go="sleep"]'],["cycle","🌸 Cycle tile & card",'.tile[data-go="cycle"],#cyToday'],["weekly","🧠 Weekly AI review","#waiCard"]];
@@ -4161,6 +4262,7 @@ const FEAT=[["🏋️ Start a workout","workout start train session gym",()=>sho
  ["🛌 Rest day","rest day recovery off",()=>openRestDay(db.active)],["🩹 Soreness check","sore soreness doms muscles",()=>openSore(db.active)],["🌸 Cycle tracker","cycle period menstrual tracker",()=>openCycle(db.active)],["📋 Weekly report","weekly report week summary",()=>{showTab("progress");showPgSec("over")}],
  ["📅 Monthly report (PDF)","monthly report pdf month",()=>openMonthly(db.active)],["🏆 Records wall","records pr personal best wall",()=>openRecordsWall()],["🎉 Year in review","year review heatmap calendar",()=>openYearReview(db.active,new Date().getFullYear())],["📈 Strength charts","chart graph progress strength",()=>{showTab("progress");showPgSec("str")}],
  ["⚖️ Body weight & measurements","body weight measurements waist bmi body fat",()=>{showTab("progress");showPgSec("body")}],["📸 Progress photos","progress photos before after compare",()=>{showTab("progress");showPgSec("body")}],["👥 Friend leaderboard","friends leaderboard compare",()=>{showTab("progress");showPgSec("friends")}],
+ ["⏰ Workout reminders","reminder remind alarm calendar notification schedule",()=>openReminders()],["📊 Export to Excel / CSV","export excel csv spreadsheet download data sheets",()=>openExport()],
  ["⚙️ Settings","settings options units kg lb sound",()=>openSettings()],["☁️ Backup","backup export import restore",()=>openSettings()],["🧭 App tour","tour help guide tutorial",()=>startTour()],["✏️ Customize Today","customize today dashboard",()=>{showTab("today");openTodayCust()}],["📚 Exercise library","exercises library guide how to",()=>showTab("library")]];
 function searchAll(q){q=normQ(q);if(!q)return null;const words=q.split(" ").map(stemQ),hit=t=>{t=normQ(t);return words.every(w=>t.includes(w))};
  const feats=FEAT.filter(f=>hit(f[0]+" "+f[1])).slice(0,6),ex=filterEx(q,"All","").slice(0,6),foods=[...db.foods,...FOODS].filter(f=>hit(f.n+" "+(f.cat||""))).slice(0,6);
@@ -4280,6 +4382,104 @@ function openSync(){const c=syCfg();
  const nw=$("syNow");if(nw)nw.onclick=async()=>{_syDirty=true;await syncNow(false);openSync()};
  const sh=$("syShare");if(sh)sh.onclick=async()=>{const t=`FormFit sync setup\n1) Open the app → ⚙️ Settings → 🔄 Sync between phones\n2) Paste this config:\n{ apiKey: "${c.apiKey}", projectId: "${c.projectId}" }\n3) Sync code: ${c.code}`;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);toast("Copied — send it to yourself")}catch(e){}};
  const off=$("syOff");if(off)off.onclick=()=>{if(!confirm("Turn off sync on this phone? Your data stays here and in the cloud."))return;localStorage.removeItem(SYK);openSync()}}
+
+/* ================= smart rest ================= */
+const HEAVY_N=/squat|deadlift|bench press|overhead (barbell )?press|barbell row|leg press|hip thrust|hack squat|romanian/i;
+function restFor(name,set,pid){const info=exInfo(name);if(db.settings.smartRest===false)return{s:db.settings.rest||90,why:""};
+ let s,why;if(info.ty==="c")return{s:0,why:""};if(info.ty==="t"){s=45;why:"hold"}
+ else if(HEAVY_N.test(info.n)&&info.ty==="w"){s=150;why="heavy compound"}else if(COMPOUND_N(info.n)){s=110;why="compound"}else if(info.m.some(m=>/Abs|Core|Obliques/.test(m))){s=50;why="core"}else{s=75;why="isolation"}
+ if(info.ty==="t")why="hold";const g=(person(pid||db.active).calc||{}).g;const P=progOf(pid);if((P&&P.goal==="str")||(db.settings.genLast||{}).goal==="str"){if(why==="heavy compound"||why==="compound"){s+=30}}
+ if(set&&set.rpe>=9){s+=30;why+=", hard set"}else if(set&&set.rpe&&set.rpe<=6){s=Math.max(45,s-20);why+=", easy set"}
+ return{s:Math.round(s/15)*15,why}}
+function startSmartRest(i,pid,j){const e=session.exercises[i],set=e.sets[pid][j],r=restFor(e.name,set,pid);if(!r.s)return;startTimer(r.s);if(db.settings.smartRest!==false)toast(`⏱ Rest ${Math.floor(r.s/60)}:${String(r.s%60).padStart(2,"0")} — ${r.why}`)}
+
+/* ================= smarter progression (RPE + double progression) ================= */
+function lastNFor(pid,name,n){return histOf(pid).filter(w=>w.exercises.some(e=>sameEx(e.name,name))).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,n).map(w=>({date:w.date,sets:w.exercises.find(e=>sameEx(e.name,name)).sets}))}
+{const _nt=nextTip;nextTip=function(pid,name){const base=_nt(pid,name);const info=exInfo(name);if(!base||info.ty!=="w")return base;
+ const L=lastNFor(pid,name,4),last=L[0];if(!last)return base;const S=last.sets.filter(s=>(s.reps||0)>0&&s.weight>0);if(!S.length)return base;
+ const[lo,hi]=repRange(info),top=Math.max(...S.map(s=>s.weight)),atTop=S.filter(s=>s.weight===top),minR=Math.min(...atTop.map(s=>s.reps)),rp=atTop.map(s=>s.rpe).filter(Boolean),rpe=rp.length?rp.reduce((a,b)=>a+b,0)/rp.length:null;
+ const st=w=>nextUp(info,w),U=v=>`${wtU(v)} ${unitU()}`,rtxt=rpe?` (felt ${rpe<=6.5?"easy":rpe<=8?"moderate":rpe<9.5?"hard":"max effort"}, RPE ${Math.round(rpe*10)/10})`:"";
+ /* stalled? same top weight 3 sessions without more reps */
+ const tops=L.slice(0,3).map(x=>{const s=x.sets.filter(y=>y.weight>0);if(!s.length)return null;const t=Math.max(...s.map(y=>y.weight));return{t,r:Math.min(...s.filter(y=>y.weight===t).map(y=>y.reps||0))}}).filter(Boolean);
+ const stalled=tops.length===3&&tops.every(x=>x.t===tops[0].t)&&tops[0].r<=tops[2].r&&minR<hi;
+ const lw=(()=>{const stp=isLb()?(/dumbbell/i.test(info.n)?2.5:5)/2.20462:weightStep(info,top);return Math.max(stp,Math.round(top*0.9/stp)*stp)})();
+ if(stalled)return{text:`Stuck at <b>${U(top)}</b> for 3 sessions. Take a light week: <b>${U(lw)} × ${hi}</b>, then build back up — you'll usually beat it after.`,set:{weight:lw,reps:hi}};
+ if(minR>=hi){if(rpe&&rpe<=7){const nw=st(st(top));return{text:`${hi}+ reps on every set and it felt easy${rtxt} — jump to <b>${U(nw)} × ${lo}</b>.`,set:{weight:nw,reps:lo}}}
+  if(rpe&&rpe>=9.5)return{text:`You hit ${hi} reps but it was max effort${rtxt}. Do <b>${U(top)} × ${hi}</b> once more with cleaner reps, then add weight.`,set:{weight:top,reps:hi}};return{...base,text:base.text+rtxt}}
+ if(rpe&&rpe<=6.5&&minR>=lo){const nw=st(top);return{text:`That felt easy${rtxt} — go up to <b>${U(nw)}</b> and aim for ${lo}–${Math.min(hi,minR)} reps.`,set:{weight:nw,reps:lo}}}
+ if(rpe&&rpe>=9.5&&minR<lo)return{text:`Very hard last time${rtxt}. Use <b>${U(nextDown(info,top))}</b> for ${lo}–${hi} good reps today.`,set:{weight:nextDown(info,top),reps:lo}};
+ return{...base,text:base.text+rtxt}}}
+
+/* ================= accurate calorie burn ================= */
+function personAgeSex(pid){const p=person(pid),c=p.calc||{};return{age:+c.a||30,sex:p.sex==="f"||c.s==="f"?"f":"m"}}
+function keytelKcalMin(hr,kg,age,sex){return Math.max(0,sex==="f"?(-20.4022+0.4472*hr-0.1263*kg+0.074*age)/4.184:(-55.0969+0.6309*hr+0.1988*kg+0.2017*age)/4.184)}
+workoutKcal=function(w){const kg=bodyWeight(w.pid),{age,sex}=personAgeSex(w.pid),rest1=kg/60;/* net kcal = above resting (1 MET ≈ 1 kcal/kg/h) */
+ if(w.hr&&w.hr.avg&&w.duration){const g=keytelKcalMin(w.hr.avg,kg,age,sex),cardioMin=w.exercises.filter(e=>exInfo(e.name).ty==="c").reduce((a,e)=>a+e.sets.reduce((b,s)=>b+(s.seconds||0),0)/60,0),f=cardioMin>=w.duration*.5?1:.75;return Math.round(Math.max(0,g-rest1)*w.duration*f)}
+ let cMin=0,cK=0,sets=0,comp=0;
+ w.exercises.forEach(e=>{const info=exInfo(e.name);
+  if(info.ty==="c"){const min=e.sets.reduce((a,s)=>a+(s.seconds||0),0)/60,km=e.sets.reduce((a,s)=>a+(s.km||0),0);let met=CARDIO_MET[info.n]||6;
+   if(info.n==="Outdoor Cycling"&&km&&min){const kmh=km/(min/60);met=kmh<16?4:kmh<20?6.8:kmh<25?8:10}
+   if(/Treadmill|Outdoor Run|Outdoor Walk/.test(info.n)&&km&&min){const kmh=km/(min/60);met=kmh<4?2.8:kmh<5?3.5:kmh<6.5?4.5:kmh<8?7:kmh<9.7?9.3:kmh<11.3?10.5:kmh<12.9?11.5:12.8}
+   cMin+=min;cK+=(met-1)*kg*min/60}
+  else if(info.ty==="t"){const min=e.sets.reduce((a,s)=>a+(s.seconds||0),0)/60;cMin+=min;cK+=((CARDIO_MET[info.n]||3.8)-1)*kg*min/60}
+  else{sets+=e.sets.length;if(HEAVY_N.test(info.n)||COMPOUND_N(info.n))comp+=e.sets.length}});
+ if(!sets)return Math.round(cK);const strMin=w.duration?Math.max(sets*1.2,w.duration-cMin):sets*2.6,dens=sets/strMin,share=comp/sets;
+ const met=Math.min(6.5,3.5+1.8*share+(dens>.45?.7:dens>.33?.35:0));return Math.round(cK+(met-1)*kg*strMin/60)};
+function kcalMethod(w){return w.hr&&w.hr.avg&&w.duration?"from your heart rate":"estimated from exercises, body weight and time"}
+
+/* ================= Excel / CSV export ================= */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipStore(files){/* files: [{name, data:Uint8Array}] → Uint8Array (no compression) */const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+ files.forEach(f=>{const nm=enc.encode(f.name),c=crc32(f.data),sz=f.data.length;const h=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(sz),...u32(sz),...u16(nm.length),...u16(0)]);
+  parts.push(h,nm,f.data);cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(sz),...u32(sz),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);off+=h.length+nm.length+sz});
+ const cdSize=cd.reduce((a,b)=>a+b.length,0),end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cdSize),...u32(off),0,0]);
+ const all=[...parts,...cd,end],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;all.forEach(b=>{out.set(b,p);p+=b.length});return out}
+const xesc=v=>String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,"");
+function colName(i){let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function sheetXML(rows){const widths=rows[0].map((_,c)=>Math.min(40,Math.max(8,...rows.slice(0,200).map(r=>String(r[c]??"").length+2))));
+ return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=colName(ci)+(ri+1);if(v===null||v===undefined||v==="")return"";if(typeof v==="number"&&isFinite(v))return`<c r="${ref}"${ri===0?' s="1"':""}><v>${Math.round(v*1000)/1000}</v></c>`;return`<c r="${ref}" t="inlineStr"${ri===0?' s="1"':""}><is><t xml:space="preserve">${xesc(v)}</t></is></c>`}).join("")}</row>`).join("")}</sheetData><autoFilter ref="A1:${colName(rows[0].length-1)}${Math.max(1,rows.length)}"/></worksheet>`}
+function makeXlsx(sheets){const enc=new TextEncoder(),F=[];const add=(n,s)=>F.push({name:n,data:enc.encode(s)});
+ add("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`);
+ add("_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+ add("xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xesc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets>${sheets.some(s=>s.rows.length>1)?`<definedNames>${sheets.map((s,i)=>`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xesc(s.name)}'!$A$1:$${colName(s.rows[0].length-1)}$${Math.max(1,s.rows.length)}</definedName>`).join("")}</definedNames>`:""}</workbook>`);
+ add("xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+ add("xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF4D7C0F"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+ sheets.forEach((s,i)=>add(`xl/worksheets/sheet${i+1}.xml`,sheetXML(s.rows)));return zipStore(F)}
+function exportSheets(pids){const P=new Set(pids),nm=id=>person(id).name,U=unitU(),dk=d=>dkey(d),tm=d=>new Date(d).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+ const W=[["Date","Time","Person","Exercise","Set","Weight ("+U+")","Reps","Seconds","Km","RPE","Set note","Workout min","Avg HR","kcal (est.)"]];
+ db.history.filter(h=>P.has(h.pid)).sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(h=>{const kc=workoutKcal(h);h.exercises.forEach(e=>e.sets.forEach((s,i)=>W.push([dk(h.date),tm(h.date),nm(h.pid),e.name,i+1,s.weight?wtU(s.weight):null,s.reps||null,s.seconds||null,s.km||null,s.rpe||null,s.note||"",h.duration||null,h.hr?h.hr.avg:null,i===0&&e===h.exercises[0]?kc:null])))});
+ const Fd=[["Date","Person","Meal","Food","Grams","kcal","Protein g","Carbs g","Fat g","Fiber g"]],mealName=m=>(MEALS.find(x=>x[0]===m)||[0,m])[1].replace(/^\S+\s/,"");
+ db.food.filter(f=>P.has(f.pid)).sort((a,b)=>a.date<b.date?-1:1).forEach(f=>Fd.push([f.date,nm(f.pid),mealName(f.meal),f.name,f.g||null,Math.round(f.kcal),r1(f.p),r1(f.c),r1(f.f),r1(f.fi||0)]));
+ const bk=[...new Set(db.body.filter(b=>P.has(b.pid)).flatMap(b=>Object.keys(b)))].filter(k=>!["id","pid","date"].includes(k)),B=[["Date","Person",...bk.map(k=>k[0].toUpperCase()+k.slice(1))]];
+ db.body.filter(b=>P.has(b.pid)).sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(b=>B.push([dk(b.date),nm(b.pid),...bk.map(k=>typeof b[k]==="number"?b[k]:b[k]??null)]));
+ const days=new Set();[["water"],["steps"],["sleep"]].forEach(([k])=>Object.keys(db[k]||{}).forEach(x=>{const[p2,d]=x.split("|");if(P.has(p2))days.add(p2+"|"+d)}));
+ const D=[["Date","Person","Water ml","Steps","Sleep h","Sleep quality","Rest day"]];[...days].sort((a,b)=>a.split("|")[1]<b.split("|")[1]?-1:1).forEach(x=>{const[p2,d]=x.split("|"),sl=(db.sleep||{})[x];D.push([d,nm(p2),waterOf(p2,d)||null,stepsOf(p2,d)||null,sl?sl.h:null,sl?sl.q:null,(db.rest||{})[x]?"yes":""])});
+ const R=[["Person","Exercise","Best weight ("+U+")","Reps at best","Date","Est. 1RM ("+U+")","Most reps (bodyweight)","Records broken"]];pids.forEach(pid=>recordsOf(pid).forEach(r=>R.push([nm(pid),r.n,r.w?wtU(r.w):null,r.w?r.wr:null,r.wd?dk(r.wd):(r.rd?dk(r.rd):""),r.e1?wtU(r.e1):null,r.reps||null,r.breaks||0])));
+ return[{name:"Workouts",rows:W},{name:"Food",rows:Fd},{name:"Body",rows:B},{name:"Daily",rows:D},{name:"Records",rows:R}]}
+const toCSV=rows=>"\uFEFF"+rows.map(r=>r.map(v=>{v=v==null?"":String(v);return/[",\n;]/.test(v)?`"${v.replace(/"/g,'""')}"`:v}).join(",")).join("\r\n");
+async function deliverFile(blob,name){const f=new File([blob],name,{type:blob.type});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e.name==="AbortError")return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("Saved to Downloads: "+name)}
+function openExport(){let sel=new Set([db.active]);
+ openSheet(`<div class="sheetTop"><h2>📊 Export to Excel</h2><button class="small" data-close>✕</button></div><p class="small">All your workouts (every set), food log, body measurements, daily water/steps/sleep and records — ready for Excel, Numbers or Google Sheets.</p>
+ <label>Whose data?</label><div class="chips" id="exWho">${db.people.map(p=>`<button class="chip ${sel.has(p.id)?"on":""}" data-xp="${p.id}">${esc(p.name)}</button>`).join("")}</div><p class="small" id="exCount"></p>
+ <div class="actions" style="flex-direction:column"><button class="primary" id="exX">📗 Excel file (.xlsx) — all sheets</button><button id="exCW">Workouts as CSV</button><button id="exCF">Food log as CSV</button></div><p class="muted small">CSV opens in Google Sheets. Excel file has one tab per topic, with filters and a frozen header.</p>`);
+ const cnt=()=>{const S=exportSheets([...sel]);$("exCount").textContent=`${S[0].rows.length-1} sets · ${S[1].rows.length-1} food entries · ${S[2].rows.length-1} body entries`};
+ $("exWho").querySelectorAll("[data-xp]").forEach(b=>b.onclick=()=>{const id=b.dataset.xp;if(sel.has(id)&&sel.size>1)sel.delete(id);else sel.add(id);b.classList.toggle("on",sel.has(id));cnt()});cnt();
+ const base=()=>"FormFit "+(sel.size===1?person([...sel][0]).name+" ":"")+dkey(new Date());
+ $("exX").onclick=()=>{const S=exportSheets([...sel]);deliverFile(new Blob([makeXlsx(S)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),base()+".xlsx")};
+ $("exCW").onclick=()=>deliverFile(new Blob([toCSV(exportSheets([...sel])[0].rows)],{type:"text/csv"}),base()+" workouts.csv");
+ $("exCF").onclick=()=>deliverFile(new Blob([toCSV(exportSheets([...sel])[1].rows)],{type:"text/csv"}),base()+" food.csv")}
+
+/* ================= reminders: smarter ================= */
+const DAYCODE={Mon:"MO",Tue:"TU",Wed:"WE",Thu:"TH",Fri:"FR",Sat:"SA",Sun:"SU"};
+{const _or=openReminders;openReminders=function(){const p=person(db.active),P=progOf();if(!p.remind&&P){const d=[...new Set(P.days.map(x=>DAYCODE[(x.day||"").slice(0,3)]).filter(Boolean))];if(d.length)p.remind={days:d,time:"18:00",dur:60,alarm:30,auto:1}}return _or()}}
+function trainCard(){const box=$("todayBox");if(!box||$("trainTd"))return;const p=person(db.active),R=p.remind,P=progOf();const code=["SU","MO","TU","WE","TH","FR","SA"][new Date().getDay()];
+ const planned=R&&!R.auto?R.days.includes(code):P?P.days.some(d=>DAYCODE[(d.day||"").slice(0,3)]===code):false;if(!planned)return;if(histOf(db.active).some(w=>dkey(w.date)===dkey(new Date())))return;
+ const nx=P&&progNext(P),label=nx&&nx.di>=0?P.days[nx.di].label:"your workout";const t=R&&R.time?R.time:"";
+ const t1=box.querySelector(".tiles");if(!t1)return;t1.insertAdjacentHTML("beforebegin",`<div class="card trainc" id="trainTd"><div class="row"><div><b>🏋️ Training day${t?" · "+t:""}</b><p class="small" style="margin:4px 0 0">Planned: ${esc(label)}</p></div><button class="primary grow0" id="trainGo">▶ Start</button></div>${R?"":`<p class="small muted" style="margin:6px 0 0"><a href="#" id="trainRem">⏰ Get calendar reminders</a></p>`}</div>`);
+ $("trainGo").onclick=()=>{if(nx&&nx.di>=0)startProgDay(nx.w,nx.di);else showTab("workout")};const r=$("trainRem");if(r)r.onclick=e=>{e.preventDefault();openReminders()}}
 
 /* ================= tabs & init ================= */
 function showTab(id){

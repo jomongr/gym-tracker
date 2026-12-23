@@ -457,6 +457,15 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
 html[data-theme=light] .fig.real .eq,html[data-theme=light] .fig .mtb{stroke:#8a96a3}html[data-theme=light] .fig .mfr{fill:#8a96a3}html[data-theme=light] .fig.real .eqf,html[data-theme=light] .fig.real .pad{fill:#3b4350;stroke:#2a313b}
 html[data-theme=light] .fig .mpl{fill:#5a6472;stroke:#3b4350}html[data-theme=light] .fig .mpl.on{fill:#6b7684;stroke:#65a30d}html[data-theme=light] .fig .mcab{stroke:#4b5563}html[data-theme=light] .fig .mplt{fill:#2b333d;stroke:#65a30d}
 .trainc{border-color:var(--green)!important;background:rgba(101,163,13,.12)}
+
+.stdRow{margin:10px 0}.stdBar{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;height:8px;margin:5px 0 3px}.stdBar i{border-radius:3px;opacity:.75}.stdBar em{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--text);transform:translateX(-2px);box-shadow:0 0 0 2px var(--bg)}
+.mtRow{display:grid;grid-template-columns:86px 1fr 34px;align-items:center;gap:8px;margin:5px 0;font-size:13px}.mtBar{position:relative;height:10px;border-radius:5px;background:rgba(127,140,130,.18);overflow:hidden}.mtBar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.mtBar b{position:absolute;top:0;bottom:0;border-left:2px dashed rgba(163,230,53,.8);border-right:2px dashed rgba(163,230,53,.8);background:rgba(163,230,53,.08)}
+.mtBar i.low{background:#f87171}.mtBar i.near{background:#fbbf24}.mtBar i.ok{background:var(--green)}.mtBar i.high{background:#60a5fa}.mtRow em{font-style:normal;font-weight:800;text-align:right}.mtRow em.low{color:#f87171}.mtRow em.ok{color:var(--green)}
+.ftHero{display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:rgba(101,163,13,.14);margin-bottom:8px}.ftHero div{text-align:center}.ftHero b{display:block;font-size:40px;line-height:1;color:var(--green)}.ftHero span{font-size:11px;color:var(--muted)}.ftRow{border-bottom:1px solid var(--line);padding:8px 0}
+.rdyc{border-color:rgba(163,230,53,.45)!important}.rdyRow{display:flex;gap:14px;align-items:center}.rdyRing{flex:0 0 66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(127,140,130,.2) 0);position:relative}.rdyRing::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--panel,#121a15)}html[data-theme=light] .rdyRing::before{background:#fff}.rdyRing b{position:relative;font-size:22px}
+.xpBox{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;margin:4px 0 8px;border-radius:12px;text-align:left}.xpLv{font-weight:900;color:var(--green)}.xpT{font-size:13px;white-space:nowrap}.xpBar{flex:1;height:8px;border-radius:5px;background:rgba(127,140,130,.2);overflow:hidden;display:block}.xpBar i{display:block;height:100%;background:linear-gradient(90deg,#65a30d,#a3e635)}.xpBar.big{height:12px;margin:6px 0}.xpBox small{font-size:11px;color:var(--muted);white-space:nowrap}
+.habList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.habB{display:flex;align-items:center;gap:6px;padding:9px 8px;text-align:left;font-size:13px}.habB b{flex:1;font-weight:600;line-height:1.2}.habB small{font-size:11px}.habB.on{background:rgba(101,163,13,.25);border-color:var(--green)}.habB.on b{text-decoration:line-through;opacity:.75}
+.habWeek{display:flex;justify-content:space-between;margin-top:8px}.habWeek span{display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--muted);gap:2px}.habWeek i{width:18px;height:18px;border-radius:5px;background:var(--green);display:block}.hbRow{padding:6px 0;border-bottom:1px solid var(--line);gap:8px}
 </style>
 </head>
 <body>
@@ -512,7 +521,7 @@ html[data-theme=light] .fig .mpl{fill:#5a6472;stroke:#3b4350}html[data-theme=lig
   <div class="card">
    <h2 id="workoutHeading">Workout in progress</h2>
    <div id="sessionClock" class="clock" hidden></div>
-   <button class="small" id="sesHr" style="margin:4px 0">❤️ Connect heart-rate sensor</button>
+   <div class="row" style="gap:6px;margin:4px 0"><button class="small" id="sesHr">❤️ Heart rate</button><button class="small" id="vcBtn">🎧 Hands-free voice coach</button></div>
    <p id="workoutStatus" class="muted">Auto-save active ✓</p>
    <label>Training</label>
    <div class="chips" id="sessionWho"></div>
@@ -529,7 +538,7 @@ html[data-theme=light] .fig .mpl{fill:#5a6472;stroke:#3b4350}html[data-theme=lig
 <!-- FOOD -->
 <section id="food">
  <div class="daybar"><button class="small" id="fdPrev">‹</button><h2 id="foodDay">Today</h2><button class="small" id="fdNext">›</button></div>
- <div class="quickfood"><button class="primary" id="snapBtn">🍛 Snap meal</button><button class="primary" id="eatBtn">🤔 What to eat?</button><button class="primary" id="addAnyBtn">🔍 Add food</button><button id="barcodeBtn">▥ Barcode</button><button id="smartBtn">✍️ Type food</button><button id="labelBtn">📷 Scan label</button><button id="recipeBtn">🍲 Recipes</button><button id="planBtn">🗓 Meal plan</button><button id="photoDiaryBtn" class="span2">📷 Meal photo diary</button></div>
+ <div class="quickfood"><button class="primary" id="snapBtn">🍛 Snap meal</button><button class="primary" id="eatBtn">🤔 What to eat?</button><button class="primary" id="addAnyBtn">🔍 Add food</button><button id="barcodeBtn">▥ Barcode</button><button id="smartBtn">✍️ Type food</button><button id="labelBtn">📷 Scan label</button><button id="recipeBtn">🍲 Recipes</button><button id="planBtn">🗓 Meal plan</button><button id="prepBtn">🥡 Meal prep</button><button id="photoDiaryBtn" class="span2">📷 Meal photo diary</button></div>
  <div class="card" id="foodSum"></div>
  <div class="card" id="waterCard"></div>
  <div class="card" id="suppCard"></div>
@@ -621,6 +630,8 @@ html[data-theme=light] .fig .mpl{fill:#5a6472;stroke:#3b4350}html[data-theme=lig
   <p id="chartInfo" class="muted"></p>
  </div>
  <div class="card" id="prCard"><div class="row"><h3 style="margin:0">Personal records</h3><button class="small grow0" id="wallBtn">🏆 Records wall</button></div><div id="prList" style="margin-top:8px"></div></div>
+ <div class="card" id="stdCard"></div>
+ <div class="card" id="mtCard"></div>
  <div class="card" id="statCard"><h3>Training statistics</h3><div id="statistics" class="muted"></div></div>
 </section>
 <p class="credit" id="credit"></p>
@@ -1502,6 +1513,7 @@ function startSession(pids,dateISO,exNames){
  saveActive();showSessionUI();renderSession();showTab("workout");window.scrollTo(0,0);
 }
 function showSessionUI(){
+ setTimeout(()=>{try{readySessionBanner();renderVcBtn();if(!session&&VC.on)vcStop(true)}catch(e){}},0);
  setTimeout(()=>{try{renderNextBar()}catch(e){}},0);
  setTimeout(()=>{try{cycSessionBanner()}catch(e){}},0);
  const on=!!session;$("startArea").hidden=on;$("activeArea").hidden=!on;$("saveBar").hidden=!on;document.body.classList.toggle("sessionOn",on);
@@ -1812,7 +1824,7 @@ window.addEventListener("resize",()=>{if(window.innerWidth===lastW)return;lastW=
  if($("progress").classList.contains("show"))renderProgress();if($("food").classList.contains("show"))renderFood()});
 
 /* ================= stats tiles ================= */
-function renderProgressExtras(){const pid=$("progPerson").value&&db.people.some(p=>p.id===$("progPerson").value)?$("progPerson").value:db.active;try{renderHeatmap(pid)}catch(e){console.error(e)}renderReport(pid);renderGoals(pid);renderPlateau(pid);renderBadges(pid);renderMuscleMap(pid);renderBoard();renderCalcCard(pid);renderBody(pid);renderSleepStats(pid);renderPhotos(pid)}
+function renderProgressExtras(){const pid=$("progPerson").value&&db.people.some(p=>p.id===$("progPerson").value)?$("progPerson").value:db.active;try{renderHeatmap(pid)}catch(e){console.error(e)}try{renderStdCard(pid);renderMtCard(pid)}catch(e){console.error(e)}renderReport(pid);renderGoals(pid);renderPlateau(pid);renderBadges(pid);renderMuscleMap(pid);renderBoard();renderCalcCard(pid);renderBody(pid);renderSleepStats(pid);renderPhotos(pid)}
 function renderStats(){
  renderBackupBanner();renderWeek();renderSleepCard();renderCycleCard();renderRestCard();renderSoreCard();renderInjCard();renderProgCard();renderStepsCard();
  const H=histOf(db.active),now=new Date(),wk=weekKey(now),thisWeek=H.filter(w=>weekKey(w.date)===wk).length;
@@ -2276,7 +2288,7 @@ function openTargets(pid){
  $("tSave").onclick=()=>{const v=id=>Math.max(0,parseFloat($(id).value)||0);db.settings.addBurn=$("tBurn").checked;p.targets={kcal:v("tK")||2000,p:v("tP"),c:v("tC"),f:v("tF"),fi:v("tFi")};saveDB();closeSheet();renderFood();toast("Targets saved 🎯")};
 }
 
-$("addAnyBtn").onclick=()=>openFoodAdd();$("barcodeBtn").onclick=()=>openBarcode();$("recipeBtn").onclick=()=>openRecipe();$("planBtn").onclick=()=>openMealPlan();$("photoDiaryBtn").onclick=()=>openPhotoDiary();$("smartBtn").onclick=()=>openSmartAdd();$("labelBtn").onclick=()=>openLabel();
+$("addAnyBtn").onclick=()=>openFoodAdd();$("barcodeBtn").onclick=()=>openBarcode();$("recipeBtn").onclick=()=>openRecipe();$("planBtn").onclick=()=>openMealPlan();$("prepBtn").onclick=()=>openMealPrep();$("photoDiaryBtn").onclick=()=>openPhotoDiary();$("smartBtn").onclick=()=>openSmartAdd();$("labelBtn").onclick=()=>openLabel();
 $("fdPrev").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),-1);renderFood()};
 $("fdNext").onclick=()=>{foodDate=shiftKey(foodDate||dkey(new Date()),1);renderFood()};
 /* ================= calculators: BMI, calories, body fat ================= */
@@ -3390,7 +3402,7 @@ function renderToday(){const pid=db.active,p=person(pid),now=new Date(),k=dkey(n
   <button class="tile wide" data-go="food"><small>🍽 Calories</small><b>${left>=0?fmt(left)+" kcal left":fmt(-left)+" kcal over"}</b><span>${fmt(S.kcal)} eaten · P ${nf(S.p)}/${nf(T.p)} g · C ${nf(S.c)} · F ${nf(S.f)} · Fi ${nf(S.fi)}</span>${bar(S.kcal,T.kcal+burn,left<0?"#f87171":"var(--green)")}</button>
   <button class="tile" data-go="water"><small>💧 Water</small><b>${fmt(water)} ml</b><span>of ${fmt(wg)}</span>${bar(water,wg,"#38bdf8")}</button>
   <button class="tile" data-go="steps"><small>👟 Steps</small><b>${fmt(steps)}</b><span>of ${fmt(sg)}</span>${bar(steps,sg,"#f59e0b")}</button>
-  <button class="tile" data-go="sleep"><small>😴 Recovery</small><b>${sl?readiness(sl)+"/100":"Check in"}</b><span>${sl?sl.h+" h sleep":"How did you sleep?"}</span></button>
+  <button class="tile" data-go="sleep"><small>⚡ Readiness</small><b>${sl?((readyScore(pid)||{}).score??readiness(sl))+"/100":"Check in"}</b><span>${sl?sl.h+" h sleep":"How did you sleep?"}</span></button>
   ${cyc}${sup.length?`<button class="tile" data-go="supps"><small>💊 Supplements</small><b>${supDone}/${sup.length}</b><span>${supDone>=sup.length?"All done ✓":"tap to tick"}</span></button>`:""}
   ${p.fast?`<button class="tile" data-go="fast"><small>⏳ Fasting</small><b>${r1((Date.now()-new Date(p.fast.start))/36e5)} h</b><span>goal ${p.fast.goal} h</span></button>`:""}
   ${plat.length?`<button class="tile" data-go="plateau"><small>📉 Plateau</small><b>${plat.length} lift${plat.length===1?"":"s"} stuck</b><span>see tips</span></button>`:""}
@@ -3416,7 +3428,7 @@ function nextDown(info,top){return isLb()?Math.round((top*2.20462-(weightStep(in
 const hiddenMod=k=>!!(db.settings.hide||{})[k];
 const _chirp=chirp,_beep=beep;chirp=function(){if(db.settings.sound===false)return;return _chirp.apply(this,arguments)};beep=function(){if(db.settings.sound===false){if("vibrate"in navigator)navigator.vibrate([300,150,300]);return}return _beep.apply(this,arguments)};
 [["renderWater","water","waterCard"],["renderSupps","supps","suppCard"],["renderFast","fast","fastCard"],["renderStepsCard","steps","stepsCard"],["renderSleepCard","sleep","sleepCard"],["renderCycleCard","cycle","cycleCard"],["renderRestCard","rest","restCard"],["renderSoreCard","sore","soreCard"]].forEach(([fn,key,id])=>{const f=window[fn];window[fn]=function(){const el=$(id);if(el&&hiddenMod(key)){el.hidden=true;return}if(el)el.hidden=false;return f.apply(this,arguments)}});
-{const f=renderToday;renderToday=function(){f.apply(this,arguments);try{trainCard()}catch(e){}try{renderWeeklyAICard()}catch(e){}try{cycTodayCard()}catch(e){}setTimeout(()=>{try{applyTodayHide()}catch(e){}},0);{const t=$("todayBox").querySelector(".tiles");if(t&&!$("tdCoach")){t.insertAdjacentHTML("beforebegin",`<div class="toolrow"><button id="tdCoach">🤖 Ask my coach</button><button id="tdEat">🤔 What should I eat?</button></div>`);$("tdCoach").onclick=openCoach;$("tdEat").onclick=()=>openWhatEat()}}$("todayBox").querySelectorAll("[data-go]").forEach(t=>{const g=t.dataset.go;if(["water","steps","sleep","supps","fast","cycle","rest"].includes(g)&&hiddenMod(g))t.remove()})}}
+{const f=renderToday;renderToday=function(){f.apply(this,arguments);try{trainCard()}catch(e){}try{readyCard()}catch(e){console.error(e)}try{habitCard()}catch(e){console.error(e)}try{xpCard()}catch(e){console.error(e)}try{renderWeeklyAICard()}catch(e){}try{cycTodayCard()}catch(e){}setTimeout(()=>{try{applyTodayHide()}catch(e){}},0);{const t=$("todayBox").querySelector(".tiles");if(t&&!$("tdCoach")){t.insertAdjacentHTML("beforebegin",`<div class="toolrow"><button id="tdCoach">🤖 Ask my coach</button><button id="tdEat">🤔 What should I eat?</button></div>`);$("tdCoach").onclick=openCoach;$("tdEat").onclick=()=>openWhatEat()}}$("todayBox").querySelectorAll("[data-go]").forEach(t=>{const g=t.dataset.go;if(["water","steps","sleep","supps","fast","cycle","rest"].includes(g)&&hiddenMod(g))t.remove()})}}
 
 /* ================= settings page ================= */
 const MODS=[["water","💧 Water tracker"],["steps","👟 Steps"],["sleep","😴 Recovery check-in"],["rest","🛌 Rest-day card"],["sore","🩹 Soreness check"],["supps","💊 Supplements"],["fast","⏳ Fasting timer"],["cycle","🌸 Cycle tracker (female profiles)"]];
@@ -4213,14 +4225,14 @@ function applyCollapse(){document.querySelectorAll(".card[data-col]").forEach(c=
 document.addEventListener("click",e=>{const card=e.target.closest(".card[data-col]");if(!card)return;const head=card.firstElementChild;if(!head||!head.contains(e.target))return;if(e.target.closest("button,input,select,a,label,textarea")&&!e.target.closest(".colT"))return;
  db.settings.col=db.settings.col||{};db.settings.col[card.id]=!card.classList.contains("colx");saveDB();applyCollapse()});
 /* progress sections */
-const PG_SEC={over:["wrCard","goalCard","plateauCard","hmCard","badgeCard"],str:["chartCard","prCard","mmCard","statCard"],body:["bodyCard","calcCard","photoCard","sleepStats"],friends:["lbCard"]};
+const PG_SEC={over:["wrCard","goalCard","plateauCard","hmCard","badgeCard"],str:["chartCard","stdCard","mtCard","prCard","mmCard","statCard"],body:["bodyCard","calcCard","photoCard","sleepStats"],friends:["lbCard"]};
 function showPgSec(k){if(k==="all"){db.settings.pgSec="all";Object.values(PG_SEC).flat().forEach(id=>{const el=$(id);if(el)el.style.display=""});try{renderProgress()}catch(e){}return}k=PG_SEC[k]?k:"over";db.settings.pgSec=k;Object.entries(PG_SEC).forEach(([s,ids])=>ids.forEach(id=>{const el=$(id);if(el)el.style.display=s===k?"":"none"}));document.querySelectorAll("#pgNav [data-pg]").forEach(b=>b.classList.toggle("on",b.dataset.pg===k));
  if(k==="str"){try{renderProgress()}catch(e){}}}
 /* tools menu */
-const TOOLS=[["📷","Rep counter",()=>openRepCounter()],["🎥","Form check",()=>openFormCheck()],["🗺","GPS run",()=>openRunsList()],["⏱","HIIT timer",()=>openHIIT()],["🏢","My gym",()=>openGym()],["🤕","Injury",()=>openInjury()],["❤️","Heart rate",()=>openHR()],["🎒","Gym bag",()=>openBag()],["🔩","Plates",()=>openPlates(60)],["🧮","1RM",()=>{try{open1RM()}catch(e){showTab("progress");showPgSec("body")}}],["🤖","AI coach",()=>openCoach()],["🧘","Pelvic floor",()=>openPelvic()],["⏰","Reminders",()=>openReminders()],["📊","Export Excel",()=>openExport()]];
+const TOOLS=[["📷","Rep counter",()=>openRepCounter()],["🎥","Form check",()=>openFormCheck()],["🗺","GPS run",()=>openRunsList()],["⏱","HIIT timer",()=>openHIIT()],["🏢","My gym",()=>openGym()],["🤕","Injury",()=>openInjury()],["❤️","Heart rate",()=>openHR()],["🎒","Gym bag",()=>openBag()],["🔩","Plates",()=>openPlates(60)],["🧮","1RM",()=>{try{open1RM()}catch(e){showTab("progress");showPgSec("body")}}],["🤖","AI coach",()=>openCoach()],["🧘","Pelvic floor",()=>openPelvic()],["🧪","Fitness tests",()=>openFitTests()],["🎧","Voice coach",()=>session?(VC.on?vcStop():vcStart()):toast("Start a workout first, then turn on the voice coach")],["✅","Habits",()=>openHabits()],["🥡","Meal prep",()=>openMealPrep()],["⏰","Reminders",()=>openReminders()],["📊","Export Excel",()=>openExport()]];
 function renderTools(){const el=$("toolGrid");if(!el)return;el.innerHTML=TOOLS.map((t,i)=>`<button class="tool" data-tool="${i}"><b>${t[0]}</b><span>${t[1]}</span></button>`).join("");el.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>TOOLS[+b.dataset.tool][2]())}
 /* customize Today */
-const TODAY_PARTS=[["qact","⚡ Quick buttons",".qact"],["coach","🤖 Coach & meal ideas","#tdCoach"],["training","🏋️ Training tile",'.tile[data-go="workout"]'],["food","🍽 Calories tile",'.tile[data-go="food"]'],["water","💧 Water tile",'.tile[data-go="water"]'],["steps","👟 Steps tile",'.tile[data-go="steps"]'],["sleep","😴 Recovery tile",'.tile[data-go="sleep"]'],["cycle","🌸 Cycle tile & card",'.tile[data-go="cycle"],#cyToday'],["weekly","🧠 Weekly AI review","#waiCard"]];
+const TODAY_PARTS=[["qact","⚡ Quick buttons",".qact"],["coach","🤖 Coach & meal ideas","#tdCoach"],["training","🏋️ Training tile",'.tile[data-go="workout"]'],["food","🍽 Calories tile",'.tile[data-go="food"]'],["water","💧 Water tile",'.tile[data-go="water"]'],["steps","👟 Steps tile",'.tile[data-go="steps"]'],["sleep","😴 Recovery tile",'.tile[data-go="sleep"]'],["cycle","🌸 Cycle tile & card",'.tile[data-go="cycle"],#cyToday'],["weekly","🧠 Weekly AI review","#waiCard"],["ready","⚡ Readiness score","#rdyTd"],["xp","⭐ XP & level","#xpTd"],["habits","✅ Habits","#habTd"],["train","🏋️ Training-day card","#trainTd"]];
 function applyTodayHide(){const h=new Set(db.settings.todayHide||[]);TODAY_PARTS.forEach(([k,,sel])=>{document.querySelectorAll(sel.split(",").map(s=>"#todayBox "+s).join(",")).forEach(el=>{const t=k==="coach"?el.parentElement:el;t.style.display=h.has(k)?"none":""})});
  if(!$("tdCust")){$("todayBox").insertAdjacentHTML("beforeend",`<div class="actions" style="justify-content:center"><button class="small" id="tdCust">✏️ Customize Today</button></div>`);$("tdCust").onclick=openTodayCust}}
 function openTodayCust(){const h=new Set(db.settings.todayHide||[]);
@@ -4262,6 +4274,7 @@ const FEAT=[["🏋️ Start a workout","workout start train session gym",()=>sho
  ["🛌 Rest day","rest day recovery off",()=>openRestDay(db.active)],["🩹 Soreness check","sore soreness doms muscles",()=>openSore(db.active)],["🌸 Cycle tracker","cycle period menstrual tracker",()=>openCycle(db.active)],["📋 Weekly report","weekly report week summary",()=>{showTab("progress");showPgSec("over")}],
  ["📅 Monthly report (PDF)","monthly report pdf month",()=>openMonthly(db.active)],["🏆 Records wall","records pr personal best wall",()=>openRecordsWall()],["🎉 Year in review","year review heatmap calendar",()=>openYearReview(db.active,new Date().getFullYear())],["📈 Strength charts","chart graph progress strength",()=>{showTab("progress");showPgSec("str")}],
  ["⚖️ Body weight & measurements","body weight measurements waist bmi body fat",()=>{showTab("progress");showPgSec("body")}],["📸 Progress photos","progress photos before after compare",()=>{showTab("progress");showPgSec("body")}],["👥 Friend leaderboard","friends leaderboard compare",()=>{showTab("progress");showPgSec("friends")}],
+ ["🧪 Fitness tests & fitness age","fitness test age pushup plank cooper sit reach resting heart rate",()=>openFitTests()],["🏅 Strength standards","strength standards level beginner intermediate advanced",()=>{showTab("progress");showPgSec("str")}],["🎯 Weekly muscle sets","muscle volume sets weekly target",()=>{showTab("progress");showPgSec("str")}],["⚡ Readiness score","readiness recovery score",()=>showTab("today")],["⭐ XP & level","xp level points rank",()=>openXP()],["✅ Habits","habit habits daily streak",()=>openHabits()],["🎧 Voice coach","voice coach hands free audio guide",()=>session?vcStart():toast("Start a workout first")],["🥡 Meal prep planner","meal prep batch cooking",()=>openMealPrep()],
  ["⏰ Workout reminders","reminder remind alarm calendar notification schedule",()=>openReminders()],["📊 Export to Excel / CSV","export excel csv spreadsheet download data sheets",()=>openExport()],
  ["⚙️ Settings","settings options units kg lb sound",()=>openSettings()],["☁️ Backup","backup export import restore",()=>openSettings()],["🧭 App tour","tour help guide tutorial",()=>startTour()],["✏️ Customize Today","customize today dashboard",()=>{showTab("today");openTodayCust()}],["📚 Exercise library","exercises library guide how to",()=>showTab("library")]];
 function searchAll(q){q=normQ(q);if(!q)return null;const words=q.split(" ").map(stemQ),hit=t=>{t=normQ(t);return words.every(w=>t.includes(w))};
@@ -4481,6 +4494,156 @@ function trainCard(){const box=$("todayBox");if(!box||$("trainTd"))return;const 
  const t1=box.querySelector(".tiles");if(!t1)return;t1.insertAdjacentHTML("beforebegin",`<div class="card trainc" id="trainTd"><div class="row"><div><b>🏋️ Training day${t?" · "+t:""}</b><p class="small" style="margin:4px 0 0">Planned: ${esc(label)}</p></div><button class="primary grow0" id="trainGo">▶ Start</button></div>${R?"":`<p class="small muted" style="margin:6px 0 0"><a href="#" id="trainRem">⏰ Get calendar reminders</a></p>`}</div>`);
  $("trainGo").onclick=()=>{if(nx&&nx.di>=0)startProgDay(nx.w,nx.di);else showTab("workout")};const r=$("trainRem");if(r)r.onclick=e=>{e.preventDefault();openReminders()}}
 
+/* ================= strength standards ================= */
+const STD_LV=["Beginner","Novice","Intermediate","Advanced","Elite"],STD_COL=["#94a3b8","#60a5fa","#34d399","#fbbf24","#f472b6"];
+const STD={"Barbell Bench Press":{m:[.5,.75,1,1.5,2],f:[.25,.5,.75,1,1.4]},"Barbell Back Squat":{m:[.75,1,1.5,2,2.5],f:[.5,.75,1.25,1.5,2]},"Deadlift":{m:[1,1.25,1.75,2.5,3],f:[.5,1,1.25,1.75,2.5]},
+ "Overhead Barbell Press":{m:[.35,.55,.75,1,1.4],f:[.2,.35,.5,.75,1]},"Barbell Row":{m:[.5,.65,.9,1.2,1.5],f:[.25,.4,.6,.85,1.1]},"Pull-Up":{m:[1,5,10,20,30],f:[0,1,5,10,15],reps:1},"Push-Up":{m:[5,15,30,45,60],f:[2,8,18,30,40],reps:1}};
+function bestE1(pid,name){let b=0,rp=0;histOf(pid).forEach(w=>w.exercises.forEach(e=>{if(!sameEx(e.name,name))return;e.sets.forEach(s=>{if(s.weight>0&&s.reps>0&&s.reps<=12)b=Math.max(b,s.weight*(1+s.reps/30));if(!(s.weight>0))rp=Math.max(rp,s.reps||0)})}));return{e1:b,reps:rp}}
+function stdRows(pid){const sex=personAgeSex(pid).sex,bw=bodyWeight(pid);return Object.entries(STD).map(([n,t])=>{const T=t[sex],b=bestE1(pid,n),v=t.reps?b.reps:b.e1/bw;if(!(t.reps?b.reps:b.e1))return{n,none:1};
+ let lv=-1;T.forEach((x,i)=>{if(v>=x)lv=i});const nx=T[lv+1],pos=Math.min(1,(lv<0?v/T[0]*.2:lv>=4?1:.2*(lv+1)+.2*(v-T[lv])/(T[lv+1]-T[lv])));
+ return{n,v,lv,pos,reps:t.reps,cur:t.reps?b.reps:b.e1,next:nx==null?null:t.reps?nx:nx*bw,nextLv:STD_LV[lv+1]}})}
+function renderStdCard(pid){const el=$("stdCard");if(!el)return;const R=stdRows(pid),have=R.filter(r=>!r.none);
+ el.innerHTML=`<div class="row"><h3 style="margin:0">🏅 Strength standards</h3><small class="grow0 muted">vs ${wtU(bodyWeight(pid))} ${unitU()} body weight</small></div>
+ ${have.length?have.map(r=>`<div class="stdRow"><div class="row"><b>${esc(r.n)}</b><span class="grow0" style="color:${r.lv<0?"var(--muted)":STD_COL[r.lv]}">${r.lv<0?"Getting started":STD_LV[r.lv]}</span></div>
+  <div class="stdBar">${STD_LV.map((l,i)=>`<i style="background:${STD_COL[i]}"></i>`).join("")}<em style="left:${(r.pos*100).toFixed(1)}%"></em></div>
+  <small class="muted">${r.reps?`${r.cur} reps`:`Est. 1RM ${wtU(Math.round(r.cur*2)/2)} ${unitU()} (${(r.v).toFixed(2)}× body weight)`}${r.next!=null?` · ${r.nextLv}: ${r.reps?r.next+" reps":wtU(Math.ceil(r.next/2.5)*2.5)+" "+unitU()}`:" · top level 🏆"}</small></div>`).join(""):`<p class="small muted">Log bench press, squat, deadlift, overhead press, rows, pull-ups or push-ups to see your level.</p>`}
+ <p class="muted small" style="margin:6px 0 0">Approximate standards for adult lifters. Age, height and training years matter too.</p>`}
+
+/* ================= weekly muscle targets ================= */
+const MT_GROUPS=[["Chest",["chest"]],["Back",["lats","upback"]],["Shoulders",["delt_f","delt_b"]],["Biceps",["biceps"]],["Triceps",["triceps"]],["Quads",["quads"]],["Hamstrings",["hams"]],["Glutes",["glutes"]],["Calves",["calf_f","calf_b"]],["Abs",["abs","obl"]]];
+function renderMtCard(pid){const el=$("mtCard");if(!el)return;const r=muscleSets(pid,7),beg=(db.settings.genLast||{}).lvl!=="int",lo=beg?8:10,hi=beg?14:20,mx=hi*1.4;
+ const rows=MT_GROUPS.map(([n,ks])=>{const v=Math.round(Math.max(...ks.map(k=>r[k]||0))*10)/10;return{n,v}});
+ el.innerHTML=`<div class="row"><h3 style="margin:0">🎯 Weekly sets per muscle</h3><small class="grow0 muted">last 7 days</small></div><p class="small muted" style="margin:4px 0 8px">Target ${lo}–${hi} hard sets per muscle a week to build muscle${beg?" (beginner range)":""}.</p>
+ ${rows.map(x=>{const st=x.v<lo*.5?"low":x.v<lo?"near":x.v<=hi?"ok":"high";return`<div class="mtRow"><span>${x.n}</span><div class="mtBar"><i class="${st}" style="width:${Math.min(100,x.v/mx*100)}%"></i><b style="left:${lo/mx*100}%;width:${(hi-lo)/mx*100}%"></b></div><em class="${st}">${x.v}</em></div>`}).join("")}
+ <p class="small" style="margin:8px 0 0">${(()=>{const low=rows.filter(x=>x.v<lo).map(x=>x.n);return low.length?`Needs more this week: <b>${low.slice(0,4).join(", ")}</b>.`:"✅ Every muscle is in the growth range this week!"})()}</p>`}
+
+/* ================= fitness tests ================= */
+function ftNorm(t,v,age,sex){const dec=Math.max(0,Math.floor((age-20)/10));let th;/* thresholds for scores 5..2 (excellent, good, average, fair) */
+ if(t==="push")th=sex==="m"?[36,29,22,17].map(x=>x-4*dec):[30,21,15,10].map(x=>x-3*dec);
+ else if(t==="plank")th=[120,90,60,30];else if(t==="squat")th=sex==="m"?[45,38,30,22].map(x=>x-3*dec):[40,33,25,18].map(x=>x-3*dec);
+ else if(t==="cooper")th=sex==="m"?[2800,2400,2200,1600].map(x=>x-100*dec):[2700,2200,1800,1500].map(x=>x-100*dec);
+ else if(t==="reach")th=sex==="m"?[15,8,0,-8]:[20,13,5,-3];
+ else if(t==="rhr"){th=sex==="m"?[55,61,69,77]:[58,64,72,80];return v<=th[0]?5:v<=th[1]?4:v<=th[2]?3:v<=th[3]?2:1}
+ return v>=th[0]?5:v>=th[1]?4:v>=th[2]?3:v>=th[3]?2:1}
+const FT=[["push","💪 Push-ups","Max push-ups in a row with good form (chest to fist height). Women may do them from the knees.","reps"],["plank","🧱 Plank","Hold a forearm plank as long as possible with a straight body.","seconds"],
+ ["squat","🦵 1-minute squats","As many full bodyweight squats as possible in 60 seconds.","reps"],["cooper","🏃 Cooper test","Run as far as you can in 12 minutes (track, GPS run or treadmill).","meters"],
+ ["reach","🙆 Sit-and-reach","Sit, legs straight, reach toward your toes. 0 = touching toes; past toes = plus, short = minus.","cm"],["rhr","❤️ Resting heart rate","Count your pulse for 60 s right after waking up, still lying down.","bpm"]];
+const FT_LBL=["","Poor","Fair","Average","Good","Excellent"];
+function ftOf(pid){db.ftests=db.ftests||{};return db.ftests[pid]=db.ftests[pid]||[]}
+function ftScore(rec,pid){const{age,sex}=personAgeSex(pid);const sc=FT.filter(([k])=>rec[k]!=null&&rec[k]!=="").map(([k])=>ftNorm(k,+rec[k],age,sex));if(!sc.length)return null;const avg=sc.reduce((a,b)=>a+b,0)/sc.length;return{avg,n:sc.length,fage:Math.max(16,Math.round(age+(3-avg)*6))}}
+function openFitTests(){const pid=db.active,L=ftOf(pid),last=L[L.length-1],{age,sex}=personAgeSex(pid),hasAge=!!(person(pid).calc||{}).a;const v={};
+ openSheet(`<div class="sheetTop"><h2>🧪 Fitness tests</h2><button class="small" data-close>✕</button></div>
+ ${last?(()=>{const s=ftScore(last,pid);return`<div class="ftHero"><div><b>${s.fage}</b><span>fitness age</span></div><p class="small">Real age ${age}${hasAge?"":" (set your age in the calculators)"} · last test ${new Date(last.d).toLocaleDateString()} · ${s.n} tests · average <b>${FT_LBL[Math.round(s.avg)]}</b></p></div>`})():`<p class="small">Do any of these tests (one is enough) — repeat every 4–8 weeks to see progress.</p>`}
+ ${FT.map(([k,l,how,u])=>{const pv=last&&last[k]!=null?last[k]:null;return`<div class="ftRow"><div class="row"><b>${l}</b>${pv!=null?`<small class="grow0 muted">last: ${pv} ${u} · ${FT_LBL[ftNorm(k,+pv,age,sex)]}</small>`:""}</div><p class="small muted" style="margin:2px 0 4px">${how}</p><div class="row"><input type="number" inputmode="decimal" data-ft="${k}" placeholder="${u}"><span class="small grow0" id="ftl_${k}"></span>${k==="plank"?`<button class="small grow0" data-ftt="plank">⏱ Timer</button>`:k==="squat"?`<button class="small grow0" data-ftt="squat">⏱ 60 s</button>`:k==="cooper"?`<button class="small grow0" id="ftRun">🗺 GPS</button>`:""}</div></div>`}).join("")}
+ <div class="actions"><button class="primary" id="ftSave">Save results</button></div><p class="muted small">Scores use common published norms for adults — a rough guide, not a medical test. Skip anything that causes pain.</p>
+ ${L.length>1?`<h3>History</h3>${L.slice().reverse().slice(0,6).map(r=>{const s=ftScore(r,pid);return`<p class="small">${new Date(r.d).toLocaleDateString()} · fitness age <b>${s?s.fage:"–"}</b> · ${FT.filter(([k])=>r[k]!=null).map(([k,l,,u])=>`${l.split(" ").slice(1).join(" ")} ${r[k]}`).join(" · ")}</p>`}).join("")}`:""}`);
+ $("sheetIn").querySelectorAll("[data-ft]").forEach(i=>i.oninput=()=>{const k=i.dataset.ft;v[k]=i.value===""?null:+i.value;$("ftl_"+k).textContent=i.value===""?"":FT_LBL[ftNorm(k,+i.value,age,sex)]});
+ $("sheetIn").querySelectorAll("[data-ftt]").forEach(b=>b.onclick=()=>{const k=b.dataset.ftt;if(b._t){clearInterval(b._t);b._t=null;return}let s=k==="squat"?60:0;const st=Date.now();speak(k==="squat"?"Go! One minute.":"Hold the plank. Go!");
+  b._t=setInterval(()=>{const e=Math.floor((Date.now()-st)/1000);if(k==="squat"){const left=60-e;b.textContent=left>0?`⏱ ${left}s`:"⏱ 60 s";if(left<=0){clearInterval(b._t);b._t=null;try{beep()}catch(x){}speak("Time! Enter your squats.")}}else{b.textContent=`⏹ ${e}s`;const i=$("sheetIn").querySelector('[data-ft="plank"]');i.value=e;i.oninput()}},250)});
+ const rn=$("ftRun");if(rn)rn.onclick=()=>{closeSheet();openRun()};
+ $("ftSave").onclick=()=>{if(!Object.values(v).some(x=>x!=null)){toast("Enter at least one result");return}L.push({d:new Date().toISOString(),...v});saveDB();const s=ftScore(L[L.length-1],pid);toast(`🧪 Saved — fitness age ${s.fage}`);openFitTests()}}
+
+/* ================= readiness score ================= */
+function readyScore(pid){pid=pid||db.active;const k=dkey(new Date()),sl=db.sleep[pid+"|"+k],parts=[];
+ if(sl){parts.push(["😴 Sleep & energy",Math.round(clamp((sl.h-4)/4,0,1)*45+(sl.q-1)/4*25+(sl.e-1)/4*30),45])}
+ const so=soreToday(pid);if(so){const vals=Object.values(so);const mx=vals.length?Math.max(...vals):0,n=vals.filter(Boolean).length;parts.push(["🩹 Soreness",Math.round(100-mx*22-Math.min(4,n)*5),15])}else if(sl)parts.push(["🩹 Soreness",Math.round(100-(sl.s-1)*25),15]);
+ const now=Date.now(),setsIn=(a,b)=>histOf(pid).filter(w=>{const t=now-new Date(w.date);return t>=a*864e5&&t<b*864e5}).reduce((x,w)=>x+w.exercises.reduce((y,e)=>y+e.sets.length,0),0);
+ const acute=setsIn(0,3)/3,chronic=setsIn(0,28)/28;if(chronic>0){const ratio=acute/chronic;parts.push(["📈 Training load",Math.round(ratio<=1.1?95:ratio<=1.5?80-(ratio-1.1)*60:Math.max(30,56-(ratio-1.5)*40)),25])}
+ const c=cycNow(pid);if(c){parts.push(["🌸 Cycle",c.low?55:c.phase==="Menstrual"||c.lateLut?75:95,10])}
+ if(!parts.length)return null;const tw=parts.reduce((a,p)=>a+p[2],0),score=Math.round(parts.reduce((a,p)=>a+clamp(p[1],0,100)*p[2],0)/tw);return{score,parts,hasSleep:!!sl}}
+function readyAdvice(s){return s>=80?["💪 Push day","Great recovery — go for heavier sets or a PR."]:s>=60?["👍 Train normally","Follow your plan as usual."]:s>=40?["🟡 Go lighter","Keep the session, but lower weights ~10–15% or drop a set."]:["🛌 Recovery day","Rest, walk or do mobility. Your body needs it."]}
+function readyCard(){const box=$("todayBox");if(!box||$("rdyTd"))return;const t=box.querySelector(".tiles");if(!t)return;const R=readyScore();
+ if(!R||!R.hasSleep){t.insertAdjacentHTML("beforebegin",`<div class="card rdyc" id="rdyTd"><div class="row"><div><b>⚡ Readiness</b><p class="small muted" style="margin:3px 0 0">10-second check-in for today's score</p></div><button class="small grow0" id="rdyIn">Check in</button></div></div>`);$("rdyIn").onclick=()=>{showTab("workout");setTimeout(()=>{const c=$("sleepCard");if(c){c.classList.remove("colx");c._edit=1;renderSleepCard();c.scrollIntoView({block:"center"})}},150)};return}
+ const[a,b]=readyAdvice(R.score),col=R.score>=80?"var(--green)":R.score>=60?"#a3e635":R.score>=40?"#fbbf24":"#f87171";
+ t.insertAdjacentHTML("beforebegin",`<div class="card rdyc" id="rdyTd"><div class="rdyRow"><div class="rdyRing" style="--p:${R.score};--c:${col}"><b>${R.score}</b></div><div><b>${a}</b><p class="small" style="margin:3px 0">${b}</p><small class="muted">${R.parts.map(p=>`${p[0].split(" ")[0]} ${clamp(p[1],0,100)}`).join(" · ")}</small></div></div></div>`)}
+function lightenSession(){const pid=session.pids[0];session.exercises.forEach(e=>{const S=e.sets[pid]||[];S.forEach(s=>{if(!s.done&&s.weight)s.weight=Math.round(s.weight*.87*2)/2});const u=S.filter(s=>!s.done);if(S.length>2&&u.length)S.splice(S.indexOf(u[u.length-1]),1)});session.lighter=1;saveActive();renderSession()}
+function readySessionBanner(){const el=$("rdySes");if(!session||session.lighter||$("cySes")){if(el)el.remove();return}const R=readyScore(session.pids[0]);if(!R||!R.hasSleep||R.score>=50){if(el)el.remove();return}if(el)return;
+ const host=$("workoutStatus");if(!host)return;host.insertAdjacentHTML("afterend",`<div class="tip" id="rdySes">⚡ Readiness ${R.score} today — <button class="small" id="rdyLight">Make it lighter</button></div>`);$("rdyLight").onclick=()=>{lightenSession();$("rdySes").remove();toast("Weights −13% and one set less per exercise")}}
+
+/* ================= XP & levels ================= */
+const LV_T=[[1,"🌱 Rookie"],[5,"🏃 Regular"],[10,"💪 Athlete"],[15,"🔥 Beast"],[20,"⚡ Elite"],[30,"👑 Legend"]];
+const lvNeed=n=>Math.round(120*Math.pow(n,1.55));/* XP to reach level n+1 from 0 */
+function xpOf(pid){let xp=0;const H=histOf(pid);H.forEach(w=>{xp+=50+Math.min(40,w.exercises.reduce((a,e)=>a+e.sets.length,0)*2)});
+ recordsOf(pid).forEach(r=>xp+=r.breaks*30);const fd=new Set(db.food.filter(f=>f.pid===pid).map(f=>f.date));xp+=fd.size*10;
+ Object.keys(db.water||{}).forEach(k=>{if(k.startsWith(pid+"|")&&waterOf(pid,k.split("|")[1])>=((person(pid).water)||2500))xp+=5});
+ Object.keys(db.steps||{}).forEach(k=>{if(k.startsWith(pid+"|")&&(db.steps[k]||0)>=((person(pid).stepGoal)||8000))xp+=10});
+ Object.keys(db.sleep||{}).forEach(k=>{if(k.startsWith(pid+"|"))xp+=5});Object.keys(db.habitLog||{}).forEach(k=>{if(k.startsWith(pid+"|"))xp+=5*(db.habitLog[k]||[]).length});
+ xp+=ftOf(pid).length*20+(db.formChecks||[]).filter(f=>f.pid===pid).length*10;
+ const wk={};H.forEach(w=>{const k=weekKey(new Date(w.date));wk[k]=(wk[k]||0)+1});const goal=person(pid).goal||3;xp+=Object.values(wk).filter(n=>n>=goal).length*50;return xp}
+function lvOf(xp){let n=1;while(xp>=lvNeed(n))n++;const prev=n>1?lvNeed(n-1):0,next=lvNeed(n);return{n,prev,next,pct:(xp-prev)/(next-prev),title:LV_T.filter(t=>n>=t[0]).pop()[1]}}
+function xpCard(){const box=$("todayBox");if(!box||$("xpTd"))return;const pid=db.active,xp=xpOf(pid),L=lvOf(xp);db.settings.lvl=db.settings.lvl||{};const was=db.settings.lvl[pid];
+ const h=box.querySelector("h2")||box.firstElementChild;const html=`<button class="xpBox" id="xpTd" aria-label="Level ${L.n}"><span class="xpLv">Lv ${L.n}</span><span class="xpT">${L.title}</span><span class="xpBar"><i style="width:${(L.pct*100).toFixed(1)}%"></i></span><small>${xp-L.prev}/${L.next-L.prev} XP</small></button>`;
+ if(h)h.insertAdjacentHTML("afterend",html);else box.insertAdjacentHTML("afterbegin",html);$("xpTd").onclick=openXP;
+ if(was&&L.n>was){setTimeout(()=>{confetti();toast(`🎉 Level up! You're now level ${L.n} — ${L.title}`);speak(`Level up! Level ${L.n}`)},500)}if(was!==L.n){db.settings.lvl[pid]=L.n;saveDB()}}
+function openXP(){const pid=db.active,xp=xpOf(pid),L=lvOf(xp);
+ openSheet(`<div class="sheetTop"><h2>⭐ Level ${L.n} · ${L.title}</h2><button class="small" data-close>✕</button></div><div class="xpBar big"><i style="width:${(L.pct*100).toFixed(1)}%"></i></div><p class="small">${fmt(xp)} XP total · ${fmt(L.next-xp)} XP to level ${L.n+1}</p>
+ <h3>How to earn XP</h3><ul class="small"><li>🏋️ Workout: 50 XP + 2 per set (up to +40)</li><li>🏆 New personal record: 30 XP</li><li>📅 Weekly workout goal reached: 50 XP</li><li>🍽 Day with food logged: 10 XP</li><li>👟 Step goal: 10 XP · 💧 Water goal: 5 XP · 😴 Recovery check-in: 5 XP</li><li>✅ Each habit done: 5 XP</li><li>🧪 Fitness test: 20 XP · 🎥 Form check: 10 XP</li></ul>
+ <h3>Titles</h3><p class="small">${LV_T.map(([n,t])=>`${L.n>=n?"✅":"🔒"} ${t} (Lv ${n})`).join("<br>")}</p>`)}
+
+/* ================= habit tracker ================= */
+const HAB_SUG=[["🧘","Stretch 5 min"],["💧","Drink 3 L water"],["🥩","Hit protein goal"],["😴","8 h sleep"],["🚫","No junk food"],["🚶","10-min walk after meals"],["💊","Take vitamins"],["📵","No phone before bed"],["🧠","Meditate 5 min"],["🍎","Eat fruit & veg"]];
+function habitsOf(pid){db.habits=db.habits||{};return db.habits[pid]=db.habits[pid]||[]}
+function habDone(pid,k){db.habitLog=db.habitLog||{};return db.habitLog[pid+"|"+k]=db.habitLog[pid+"|"+k]||[]}
+function habStreak(pid,id){let n=0;for(let d=new Date();;d.setDate(d.getDate()-1)){const k=dkey(d),done=((db.habitLog||{})[pid+"|"+k]||[]).includes(id);if(done)n++;else if(k!==dkey(new Date()))break;if(n>999)break}return n}
+function habitCard(){const box=$("todayBox");if(!box||$("habTd"))return;const pid=db.active,H=habitsOf(pid);const t=box.querySelector(".tiles");if(!t)return;const k=dkey(new Date()),D=habDone(pid,k);
+ const html=H.length?`<div class="card" id="habTd"><div class="row"><h3 style="margin:0">✅ Habits ${D.filter(x=>H.some(h=>h.id===x)).length}/${H.length}</h3><button class="small grow0" id="habEdit">Edit</button></div>
+  <div class="habList">${H.map(h=>{const on=D.includes(h.id),st=habStreak(pid,h.id);return`<button class="habB ${on?"on":""}" data-hb="${h.id}"><span>${h.e}</span><b>${esc(h.n)}</b>${st>1?`<small>🔥${st}</small>`:""}</button>`}).join("")}</div>
+  <div class="habWeek">${[6,5,4,3,2,1,0].map(i=>{const d=new Date(Date.now()-i*864e5),dn=((db.habitLog||{})[pid+"|"+dkey(d)]||[]).filter(x=>H.some(h=>h.id===x)).length;return`<span title="${d.toLocaleDateString()}"><i style="opacity:${H.length?.15+.85*dn/H.length:0}"></i>${d.toLocaleDateString(undefined,{weekday:"narrow"})}</span>`}).join("")}</div></div>`
+ :`<div class="card" id="habTd"><div class="row"><div><b>✅ Daily habits</b><p class="small muted" style="margin:3px 0 0">Build small daily wins — stretch, water, sleep…</p></div><button class="small grow0" id="habEdit">Set up</button></div></div>`;
+ t.insertAdjacentHTML("afterend",html);$("habEdit").onclick=openHabits;
+ $("habTd").querySelectorAll("[data-hb]").forEach(b=>b.onclick=()=>{const id=b.dataset.hb,i=D.indexOf(id);if(i<0){D.push(id);if("vibrate"in navigator)navigator.vibrate(20);if(D.filter(x=>H.some(h=>h.id===x)).length===H.length){setTimeout(()=>{confetti();toast("✅ All habits done today!")},150)}}else D.splice(i,1);saveDB();renderToday()})}
+function openHabits(){const pid=db.active,H=habitsOf(pid);
+ const draw=()=>{openSheet(`<div class="sheetTop"><h2>✅ My habits</h2><button class="small" data-close>✕</button></div>
+  ${H.length?H.map((h,i)=>`<div class="row hbRow"><span>${h.e}</span><b class="grow1">${esc(h.n)}</b><small class="grow0">🔥 ${habStreak(pid,h.id)}</small><button class="small grow0" data-hdel="${i}">✕</button></div>`).join(""):`<p class="muted small">No habits yet — tap a suggestion or add your own.</p>`}
+  <h3>Suggestions</h3><div class="chips">${HAB_SUG.filter(s=>!H.some(h=>h.n===s[1])).map((s,i)=>`<button class="chip" data-hs="${i}">${s[0]} ${s[1]}</button>`).join("")}</div>
+  <h3>Add your own</h3><div class="row"><input id="hbE" maxlength="2" value="⭐" style="max-width:56px;text-align:center"><input id="hbN" placeholder="e.g. 20 push-ups" maxlength="30"><button class="primary grow0" id="hbAdd">Add</button></div><p class="muted small">Up to 8 habits works best.</p>`);
+  $("sheetIn").querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>{const s=HAB_SUG.filter(x=>!H.some(h=>h.n===x[1]))[+b.dataset.hs];H.push({id:uid(),e:s[0],n:s[1]});saveDB();draw()});
+  $("sheetIn").querySelectorAll("[data-hdel]").forEach(b=>b.onclick=()=>{H.splice(+b.dataset.hdel,1);saveDB();draw()});
+  $("hbAdd").onclick=()=>{const n=$("hbN").value.trim();if(!n)return;H.push({id:uid(),e:$("hbE").value.trim()||"⭐",n});saveDB();draw()};_sheetCleanup=()=>{try{renderToday()}catch(e){}}};draw()}
+
+/* ================= hands-free voice coach ================= */
+const VC={on:false,rec:null,wasRunning:false,last:"",iv:null};
+function vcNextText(){const n=nbPick();if(!n)return"All sets done! Great workout. Tap save when you're ready.";const e=session.exercises[n.i],s=n.S[n.j],ty=exInfo(e.name).ty,who=session.pids.length>1?person(n.pid).name+", ":"";
+ const w=s.weight?`${wtU(s.weight)} ${isLb()?"pounds":"kilos"}, `:"";const what=ty==="t"?`hold ${s.seconds||30} seconds`:ty==="c"?`${Math.round((s.seconds||600)/60)} minutes`:`${w}${s.reps||10} reps`;return`${who}${e.name}, set ${n.j+1} of ${n.S.length}. ${what}.`}
+function vcSay(t){VC.last=t;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+function vcStart(){if(!session){toast("Start a workout first");return}VC.on=true;vcSay("Voice coach on. Say done after each set, or skip, repeat, or stop. "+vcNextText());
+ clearInterval(VC.iv);VC.wasRunning=!!tInt;VC.iv=setInterval(()=>{if(!VC.on||!session){vcStop(true);return}const run=!!tInt;if(run){const left=Math.round((tEnd-Date.now())/1000);if(left===10&&VC.t10!==tEnd){VC.t10=tEnd;vcSay("10 seconds.")}}
+  if(VC.wasRunning&&!run)setTimeout(()=>vcSay("Rest over. "+vcNextText()),700);VC.wasRunning=run},500);
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){const r=new SR();r.lang=navigator.language||"en-US";r.continuous=true;r.interimResults=false;
+  r.onresult=e=>{const t=e.results[e.results.length-1][0].transcript.toLowerCase().trim();vcCmd(t)};r.onend=()=>{if(VC.on)setTimeout(()=>{try{r.start()}catch(x){}},300)};r.onerror=e=>{if(e.error==="not-allowed"){toast("Microphone blocked — the coach will still talk; tap ✓ to log sets")}};
+  try{r.start();VC.rec=r}catch(e){}}renderVcBtn()}
+function vcStop(silent){VC.on=false;clearInterval(VC.iv);try{VC.rec&&VC.rec.stop()}catch(e){}VC.rec=null;if(!silent)vcSay("Voice coach off.");renderVcBtn()}
+function vcCmd(t){if(/\b(stop coach|coach off|stop)\b/.test(t)){vcStop();return}if(/\b(repeat|again|what)\b/.test(t)){vcSay(VC.last||vcNextText());return}
+ const n=nbPick();if(!n){vcSay("All sets are done.");return}
+ if(/\b(done|finished|finish|complete|next|got it|fertig)\b/.test(t)){const m=t.match(/(\d+)\s*(reps?|times)?/);if(m&&!/kilo|kg|pound/.test(t))n.S[n.j].reps=+m[1];const s=n.S[n.j];if(!(s.reps||s.seconds||s.km)){vcSay("How many reps? Say for example: done 8.");return}
+  const b=document.querySelector(`[data-ok="${n.i}|${n.pid}|${n.j}"]`);if(b)b.click();setTimeout(()=>{const nx=nbPick();if(!nx){vcSay("Last set done! Great workout.");return}if(!tInt)vcSay(vcNextText());else{const left=Math.round((tEnd-Date.now())/1000);vcSay(`Nice. Rest ${left>=60?Math.floor(left/60)+" minute"+(left>=120?"s":"")+(left%60?" "+left%60+" seconds":""):left+" seconds"}.`)}},400);return}
+ if(/\b(skip)\b/.test(t)){n.S[n.j].done=true;saveActive();renderSession();vcSay("Skipped. "+vcNextText());return}
+ if(/\b(rest|timer)\b/.test(t)){startTimer(db.settings.rest||90);vcSay("Rest timer started.");return}}
+function renderVcBtn(){const b=$("vcBtn");if(b){b.textContent=VC.on?"🎧 Coach on — tap to stop":"🎧 Hands-free voice coach";b.classList.toggle("primary",VC.on)}}
+
+/* ================= meal prep planner ================= */
+const PREP=[{n:"🍗 Chicken, rice & broccoli bowls",por:"150g chicken breast raw, 75g rice uncooked, 120g broccoli, 5g olive oil",steps:["Cook all the rice at once.","Season chicken (salt, pepper, paprika) and bake 20–25 min at 200 °C.","Steam or roast the broccoli 8–10 min.","Split into boxes; keeps 4 days in the fridge."]},
+ {n:"🥣 Overnight oats",por:"60g oats, 150g greek yogurt 0% fat, 100ml milk semi-skimmed, 1 banana, 10g chia seeds",steps:["Mix oats, yogurt, milk and chia in jars.","Top with sliced banana in the morning.","Keeps 3–4 days."]},
+ {n:"🍛 Dal & rice",por:"60g lentils dry, 60g rice uncooked, 5g ghee, 50g onion, 50g tomato",steps:["Pressure-cook lentils with turmeric and salt.","Make a tadka: ghee, cumin, garlic, onion, tomato; add to dal.","Cook rice separately; portion into boxes."]},
+ {n:"🧀 Paneer & vegetable wraps",por:"80g paneer, 1 tortilla wrap, 80g bell pepper, 30g onion, 50g greek yogurt 0% fat",steps:["Cube paneer, toss with spices and pan-fry with peppers and onion.","Store filling separately; warm and wrap when eating."]},
+ {n:"🍳 Egg muffins",por:"3 eggs, 30g spinach, 40g bell pepper, 20g cheddar cheese",steps:["Whisk eggs with chopped veg and cheese.","Pour into a muffin tray, bake 20 min at 180 °C.","Keeps 4 days; 3 muffins = 1 portion."]},
+ {n:"🌶 Chili con carne",por:"125g beef mince 10% fat raw, 80g kidney beans cooked, 60g rice uncooked, 80g tomato, 30g onion",steps:["Brown mince with onion, garlic, chili and cumin.","Add tomatoes and beans; simmer 30 min.","Serve with rice; freezes well."]},
+ {n:"🐟 Salmon, potato & green beans",por:"130g fish fillet raw, 200g potato raw, 120g green beans cooked",steps:["Roast potato wedges 30 min at 200 °C.","Add salmon and beans for the last 12–15 min.","Best eaten within 2–3 days."]},
+ {n:"🥗 Chickpea power salad",por:"70g chickpeas dry, 60g feta, 100g cucumber, 100g tomato, 10g olive oil",steps:["Soak and cook chickpeas (or use 2 cans).","Chop veg, mix with chickpeas and feta; dress before eating."]}];
+function prepMacros(por){const rows=parseMeals(por,"lunch");return{S:rowsSum(rows),bad:rows.filter(r=>!r.food).map(r=>r.text)}}
+function openMealPrep(){const pid=db.active;let pick=null,slot="lunch",days=new Set([0,1,2,3,4]);
+ const draw=()=>{openSheet(`<div class="sheetTop"><h2>🥡 Meal prep planner</h2><button class="small" data-close>✕</button></div>
+  ${pick==null?`<p class="small">Cook once, eat all week. Pick a batch recipe — it fills your meal plan and shopping list.</p>${PREP.map((r,i)=>{const{S}=prepMacros(r.por);return`<button class="gsR" data-pp="${i}">${r.n}<small>per portion: ${nf(S.kcal)} kcal · P ${r1(S.p)} g · C ${r1(S.c)} g · F ${r1(S.f)} g</small></button>`}).join("")}`
+  :(()=>{const r=PREP[pick],{S}=prepMacros(r.por),n=days.size;return`<h3>${r.n}</h3><p class="small">Per portion: <b>${nf(S.kcal)} kcal</b> · Protein ${r1(S.p)} g · Carbs ${r1(S.c)} g · Fat ${r1(S.f)} g · Fiber ${r1(S.fi)} g<br><span class="muted">${esc(r.por)}</span></p>
+   <label>Eat it for</label><div class="chips">${MEALS.map(([m,l])=>`<button class="chip ${m===slot?"on":""}" data-ps="${m}">${l}</button>`).join("")}</div>
+   <label>On these days</label><div class="chips">${WD.map((w,i)=>`<button class="chip ${days.has(i)?"on":""}" data-pd="${i}">${w}</button>`).join("")}</div>
+   <div class="card" style="margin:10px 0"><b>🛒 Cook ${n} portion${n===1?"":"s"}:</b><p class="small" style="margin:4px 0">${parseMeals(r.por,"lunch").map(x=>x.food?`${esc(x.food.n)}: <b>${Math.round(x.g*n)} g</b>`:esc(x.text)).join(" · ")}</p><b>👩‍🍳 Steps</b><ol class="small">${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>
+   <div class="actions"><button id="ppBack">← Back</button><button class="primary" id="ppAdd">Add to meal plan</button></div><p class="muted small">This replaces what's planned for that meal on the chosen days. Then open 🛒 Grocery list to shop.</p>`})()}`);
+  const T=$("sheetIn");T.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>{pick=+b.dataset.pp;draw()});T.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{slot=b.dataset.ps;draw()});
+  T.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{const d=+b.dataset.pd;days.has(d)?days.delete(d):days.add(d);draw()});
+  const bk=$("ppBack");if(bk)bk.onclick=()=>{pick=null;draw()};
+  const ad=$("ppAdd");if(ad)ad.onclick=()=>{if(!days.size){toast("Pick at least one day");return}days.forEach(d=>{const day=planOf(pid)[d]=planOf(pid)[d]||{};day[slot]=PREP[pick].por});saveDB();toast(`🥡 Added to ${days.size} days — shopping list updated`);openMealPlan([...days][0])}};draw()}
+
 /* ================= tabs & init ================= */
 function showTab(id){
  document.querySelectorAll("main section").forEach(s=>s.classList.toggle("show",s.id===id));
@@ -4525,7 +4688,7 @@ $("workoutDate").value=nowLocal();
 $("rtStart").innerHTML=routineCards()+`<button class="rcard" id="hiitBtn"><b>⏱ HIIT / Tabata timer</b><span>Work / rest intervals with beeps, voice and animations</span></button>`;$("rtGuide").innerHTML=routineCards();bindRoutineCards(document);$("hiitBtn").onclick=()=>openHIIT();$("repBtn").onclick=()=>openRepCounter();$("bagBtn").onclick=()=>openBag();$("wallBtn").onclick=()=>openRecordsWall($("progPerson").value||db.active);$("genBtn").onclick=()=>openGenerator();$("genBtn2").onclick=()=>openGenerator();db.people.forEach(p=>checkBadges(p.id,true));
 renderLibFilters();renderGuide();refreshAll();showSessionUI();if(session)renderSession();updTimer();
 showTab(session||navigator.webdriver?"workout":"today");/* automated tests start on Workout */
-setTimeout(maybeWeeklyPopup,1500);handleShortcut();setTimeout(maybeCheckin,2500);setTimeout(()=>syncNow(true),1200);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(maybeCheckin,800)});$("settingsBtn").onclick=openSettings;$("searchBtn").onclick=openSearch;applyA11y();a11yLabels();renderTools();applyCollapse();showPgSec(navigator.webdriver&&!window._colTest?"all":db.settings.pgSec||"over");document.querySelectorAll("#pgNav [data-pg]").forEach(b=>b.onclick=()=>showPgSec(b.dataset.pg));$("whenHelp").onclick=()=>alert("Logging a past session (for you or a friend)? Change the date and time first.\n\nTraining together? Tick several names — each person gets their own sets in the same workout.");document.addEventListener("click",e=>{if(e.target&&e.target.id==="gFormChk"){const h=$("sheetIn").querySelector(".sheetTop h2");openFormCheck(h?h.textContent:undefined)}});$("runBtn").onclick=openRunsList;$("formBtn").onclick=()=>openFormCheck();$("gymBtn").onclick=openGym;$("injBtn").onclick=()=>openInjury();$("hrBtn").onclick=openHR;$("sesHr").onclick=()=>HR.dev?openHR():hrConnect();$("eatBtn").onclick=()=>openWhatEat();$("libMine").onchange=renderLibrary;$("snapBtn").onclick=()=>openFoodAdd(guessMeal(),"photo");$("tourBtn").onclick=startTour;setTimeout(maybeAskSex,900);
+setTimeout(maybeWeeklyPopup,1500);handleShortcut();setTimeout(maybeCheckin,2500);setTimeout(()=>syncNow(true),1200);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(maybeCheckin,800)});$("settingsBtn").onclick=openSettings;$("vcBtn").onclick=()=>VC.on?vcStop():vcStart();$("searchBtn").onclick=openSearch;applyA11y();a11yLabels();renderTools();applyCollapse();showPgSec(navigator.webdriver&&!window._colTest?"all":db.settings.pgSec||"over");document.querySelectorAll("#pgNav [data-pg]").forEach(b=>b.onclick=()=>showPgSec(b.dataset.pg));$("whenHelp").onclick=()=>alert("Logging a past session (for you or a friend)? Change the date and time first.\n\nTraining together? Tick several names — each person gets their own sets in the same workout.");document.addEventListener("click",e=>{if(e.target&&e.target.id==="gFormChk"){const h=$("sheetIn").querySelector(".sheetTop h2");openFormCheck(h?h.textContent:undefined)}});$("runBtn").onclick=openRunsList;$("formBtn").onclick=()=>openFormCheck();$("gymBtn").onclick=openGym;$("injBtn").onclick=()=>openInjury();$("hrBtn").onclick=openHR;$("sesHr").onclick=()=>HR.dev?openHR():hrConnect();$("eatBtn").onclick=()=>openWhatEat();$("libMine").onchange=renderLibrary;$("snapBtn").onclick=()=>openFoodAdd(guessMeal(),"photo");$("tourBtn").onclick=startTour;setTimeout(maybeAskSex,900);
 </script>
 </body>
 </html>
